@@ -6,7 +6,6 @@
   --data-warning: #4d0e12;
   --data-yellow: #f5efc6;
   --data-line: rgb(74 46 39 / 24%);
-  --data-highlight: rgb(255 250 239 / 40%);
   --data-depth: 0 2px 6px rgb(74 46 39 / 13%);
   display: grid;
   gap: 1rem;
@@ -58,14 +57,14 @@
   padding-block: 0.2rem 0.35rem;
 }
 .data-intro h1 {
-  font-weight: 700;
-  font-size: clamp(1.6rem, 4vw, 2.1rem);
-  line-height: 1.45;
+  font-weight: 650;
+  font-size: var(--ft-type-title, clamp(1.4rem, 2.6vw, 1.9rem));
+  line-height: 1.4;
 }
 .data-intro p:not(.data-eyebrow),
 .data-section-head p,
 .data-footer p {
-  font-size: 0.875rem;
+  font-size: min(var(--ft-type-body, 0.875rem), 0.875rem);
   line-height: 1.75;
   color: #3c2a22;
 }
@@ -104,9 +103,11 @@
 
 .data-card {
   border-radius: 1rem;
-  border: 1px solid var(--data-highlight);
-  background: #cbbbab;
-  box-shadow: var(--data-depth);
+  border: 1px solid var(--ft-glass-outline, rgb(255 250 239 / 40%));
+  background: var(--ft-glass-surface, #cbbbab);
+  box-shadow: var(--ft-glass-shadow, var(--data-depth));
+  -webkit-backdrop-filter: var(--ft-glass-filter, none);
+  backdrop-filter: var(--ft-glass-filter, none);
 }
 .data-sources,
 .data-summary,
@@ -172,6 +173,7 @@
   padding: 0.65rem;
   border: 1px solid var(--data-line);
   border-radius: 0.7rem;
+  background: var(--ft-glass-inset, #d7c5b4);
 }
 .data-excel-row[data-issue="true"] {
   border-color: #936053;
@@ -185,7 +187,7 @@
   gap: 0.35rem 0.55rem;
 }
 .data-excel-row-head h3 {
-  font-size: 0.92rem;
+  font-size: min(var(--ft-type-body, 0.875rem), 0.875rem);
   font-weight: 700;
 }
 .data-excel-row-controls {
@@ -206,7 +208,7 @@
 }
 .data-source strong {
   font-weight: 700;
-  font-size: 1rem;
+  font-size: var(--ft-type-section, 1rem);
 }
 .data-source span span {
   font-size: 0.82rem;
@@ -292,9 +294,10 @@
   margin-block-end: 0.75rem;
 }
 .data-section-head h2,
-.data-confirm-clear h2 {
+.data-confirm-clear h2,
+.data-empty h2 {
   font-weight: 700;
-  font-size: 1.18rem;
+  font-size: var(--ft-type-section, 1rem);
 }
 .data-grid-row {
   display: grid;
@@ -319,7 +322,7 @@
 .data-row {
   border: 1px solid var(--data-line);
   border-radius: 0.6rem;
-  background: #d7c5b4;
+  background: var(--ft-glass-inset, #d7c5b4);
   min-inline-size: 0;
   overflow-wrap: anywhere;
 }

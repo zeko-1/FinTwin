@@ -11,11 +11,11 @@ import { prepareDemoImport, type DemoImportPreview } from "./import-plan";
 const companyNameLimit = 120;
 const focus =
   "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-soil";
-const button = `inline-flex min-h-11 items-center justify-center rounded-lg border border-soil/75 py-2 ps-4 pe-4 text-center text-sm font-semibold disabled:cursor-not-allowed disabled:opacity-60 ${focus}`;
+const button = `inline-flex min-h-11 items-center justify-center rounded-lg border border-soil/75 py-2 ps-4 pe-4 text-center text-[length:var(--ft-type-body)] font-medium disabled:cursor-not-allowed disabled:opacity-60 ${focus}`;
 const primary = `${button} bg-accent hover:bg-[#b7c9dc]`;
 const secondary = `${button} bg-[#ddcbba] hover:bg-[#e9dac8]`;
 const alert =
-  "rounded-lg border border-[#7c4338] bg-[#e7c8b8] p-3 text-sm text-[#4d0e12]";
+  "rounded-lg border border-[#7c4338] bg-[#e7c8b8] p-3 text-[length:var(--ft-type-body)] text-[#4d0e12]";
 
 type ImportState =
   | {
@@ -111,18 +111,18 @@ export function OnboardingScreen({
   return (
     <main className="site-width grid gap-4 py-8 ps-5 pe-5 sm:py-12 sm:ps-8 sm:pe-8 md:grid-cols-6">
       <section
-        className="grid min-w-0 gap-5 rounded-2xl border border-soil/40 bg-surface p-6 sm:p-8 md:col-span-4"
+        className="ft-glass grid min-w-0 gap-4 rounded-2xl border p-5 text-[length:var(--ft-type-body)] leading-relaxed sm:p-7 md:col-span-4"
         aria-labelledby="onboarding-title"
       >
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="min-w-0 break-words">
             <h1
               id="onboarding-title"
-              className="text-2xl font-bold leading-relaxed sm:text-3xl"
+              className="text-[length:var(--ft-type-title)] font-semibold leading-snug"
             >
               {t(company ? "companyReady" : "createTitle")}
             </h1>
-            <p className="mt-1 text-sm leading-loose text-soil">
+            <p className="mt-1 text-soil">
               {company ? <bdi>{company.name}</bdi> : t("createIntro")}
             </p>
           </div>
@@ -144,10 +144,7 @@ export function OnboardingScreen({
               </p>
             )}
             <form action={createCompanyAction} className="grid gap-2">
-              <label
-                htmlFor="onboarding-company-name"
-                className="text-sm font-semibold"
-              >
+              <label htmlFor="onboarding-company-name" className="font-medium">
                 {t("companyName")}
               </label>
               <input
@@ -176,37 +173,31 @@ export function OnboardingScreen({
             {status === "created" && (
               <p
                 role="status"
-                className="rounded-lg border border-soil/60 bg-[#c8ced3] p-3 text-sm"
+                className="rounded-lg border border-soil/60 bg-[#c8ced3] p-3"
               >
                 {t("companyCreated")}
               </p>
             )}
             {!done && !importError && (
-              <p className="text-sm leading-relaxed text-soil">
-                {t("firstSnapshotBody")}
-              </p>
+              <p className="text-soil">{t("firstSnapshotBody")}</p>
             )}
             <section
-              className="grid gap-3 rounded-xl border border-soil/45 bg-[#d7c8b9] p-4"
+              className="ft-glass-inset grid gap-2 rounded-xl border p-4"
               aria-labelledby="onboarding-import-title"
             >
               <h2
                 id="onboarding-import-title"
-                className="text-lg font-semibold"
+                className="text-[length:var(--ft-type-section)] font-semibold leading-snug"
               >
                 {t("importTitle")}
               </h2>
-              <p className="text-sm leading-relaxed text-soil">
-                {t("importDescription")}
-              </p>
-              <p className="text-sm leading-relaxed text-soil">
-                {t("importScope")}
-              </p>
+              <p className="text-soil">{t("importDescription")}</p>
+              <p className="text-soil">{t("importScope")}</p>
               <p
                 role="status"
                 className={
                   progress
-                    ? "rounded-lg border border-soil/60 bg-[#c8ced3] p-3 text-sm"
+                    ? "rounded-lg border border-soil/60 bg-[#c8ced3] p-3"
                     : "sr-only"
                 }
               >
@@ -228,12 +219,12 @@ export function OnboardingScreen({
                     ref={previewHeading}
                     id="onboarding-preview-title"
                     tabIndex={-1}
-                    className={`font-semibold ${focus}`}
+                    className={`text-[length:var(--ft-type-section)] font-semibold leading-snug ${focus}`}
                   >
                     {t("reviewTitle")}
                   </h3>
                   <table
-                    className="w-full table-fixed border-collapse text-sm"
+                    className="w-full table-fixed border-collapse text-[length:var(--ft-type-caption)] tabular-nums"
                     aria-labelledby="onboarding-preview-title"
                   >
                     <thead>
@@ -310,7 +301,7 @@ export function OnboardingScreen({
             )}
           </>
         )}
-        <p className="text-sm leading-relaxed text-soil">
+        <p className="text-[length:var(--ft-type-caption)] text-soil">
           {t("fictionalOnly")}
         </p>
       </section>

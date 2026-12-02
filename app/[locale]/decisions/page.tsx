@@ -44,7 +44,9 @@ export default async function DecisionsPage({ params }: Props) {
   if (workspace.mode === "unavailable")
     return (
       <main className="site-width space-y-3 ps-5 pe-5 py-10">
-        <h1 className="text-2xl font-semibold">{t("title")}</h1>
+        <h1 className="text-[length:var(--ft-type-title)] font-semibold">
+          {t("title")}
+        </h1>
         <p role="alert">{t("signedLoadFailed")}</p>
         <Link className="underline" href={paths.login}>
           {onboarding("openAccount")}

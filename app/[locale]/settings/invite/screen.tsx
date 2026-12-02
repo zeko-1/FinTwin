@@ -17,7 +17,7 @@ type Props = {
 };
 
 const button =
-  "inline-flex min-h-11 items-center justify-center rounded-lg border border-soil/75 px-4 py-2 text-sm font-semibold disabled:cursor-not-allowed disabled:opacity-60 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-soil";
+  "inline-flex min-h-11 items-center justify-center rounded-lg border border-soil/75 ps-4 pe-4 py-2 text-[length:var(--ft-type-body)] font-medium disabled:cursor-not-allowed disabled:opacity-60 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-soil";
 
 function clearFragment() {
   if (!window.location.hash) return;
@@ -81,20 +81,22 @@ export function InviteScreen({ ready, loginHref, dataHref, accept }: Props) {
     <main className="site-width py-8 ps-5 pe-5 sm:py-12 sm:ps-8 sm:pe-8">
       <section
         aria-labelledby="invite-title"
-        className="grid max-w-2xl gap-4 rounded-2xl border border-soil/40 bg-surface p-6 sm:p-8"
+        className="ft-glass grid max-w-2xl gap-3 rounded-2xl border p-5 text-[length:var(--ft-type-body)] leading-relaxed sm:p-7"
       >
         <h1
           id="invite-title"
-          className="text-2xl font-bold leading-relaxed sm:text-3xl"
+          className="text-[length:var(--ft-type-title)] font-semibold leading-snug"
         >
           {t("title")}
         </h1>
         {outcome === "accepted" ? (
-          <p role="status">{t("accepted")}</p>
+          <p role="status" className="ft-glass-inset rounded-xl border p-3">
+            {t("accepted")}
+          </p>
         ) : token === undefined ? (
           <p role="status">{t("reading")}</p>
         ) : !token ? (
-          <p role="alert" className="leading-relaxed text-soil">
+          <p role="alert" className="font-medium text-[#4d0e12]">
             {t("invalid")}
           </p>
         ) : !ready || outcome === "auth_required" ? (
@@ -128,7 +130,9 @@ export function InviteScreen({ ready, loginHref, dataHref, accept }: Props) {
           <>
             <p className="leading-relaxed text-soil">{t("confirmHint")}</p>
             {outcome === "unavailable" && (
-              <p role="alert">{t("unavailable")}</p>
+              <p role="alert" className="font-medium text-[#4d0e12]">
+                {t("unavailable")}
+              </p>
             )}
             <button
               type="button"

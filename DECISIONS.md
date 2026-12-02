@@ -218,6 +218,11 @@ Purpose: record anything that deviates from, or is not covered by, `PRD.md`, `AR
 - Requested on 2026-12-03. Put a compact, animated tank-inspired character beside the Twin composer and examples. It is the existing microphone control, not a separate recorder or a new audio service. Motion gives pointer, keyboard and listening feedback and respects reduced-motion preferences.
 - Listening starts only from user activation. The browser converts speech into editable text in the current prompt or clarification. Keep the signed-in AI notice, explicit review and run confirmation, and typed fallback unchanged.
 
+### D-036: Compact type and frosted screen surfaces
+
+- Requested on 2026-12-03. Scale down prominent screen titles and figures while preserving readable small text and existing touch targets. Use shared translucent warm card surfaces with backdrop blur and a solid fallback. Keep the brown navigation, blue actions, status colors, and dark Cash Lab stage distinct.
+- Put the existing login form and the optional fictional demo in separate responsive cards. Keep all authentication, demo, cash calculations, and print/PDF behavior unchanged.
+
 ## Pending human decisions (record the answer here)
 
 - **Production data region:** pending selection before creating the project. Sydney (`ap-southeast-2`) is approved for fictional tests only.

@@ -6,6 +6,7 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { routing } from "@/app/locales";
 import { authPaths } from "@/modules/auth/config";
 import { getLoginState } from "@/modules/auth/next-server";
+import { DataIcon } from "../data/data-icon";
 import {
   acceptTestTerms,
   confirmEmail,
@@ -14,6 +15,7 @@ import {
   signUpWithPassword,
   tryDemo,
 } from "./actions";
+import "./login.css";
 
 type Props = {
   params: Promise<{ locale: string }>;
@@ -38,13 +40,10 @@ const statusKeys = {
   "wrong-origin": "status.wrongOrigin",
 } as const;
 
-const panel = "rounded-2xl border border-soil/40 bg-surface p-6 sm:p-8";
-const focus =
-  "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-soil";
-const button = `inline-flex min-h-11 items-center justify-center rounded-lg border border-soil/75 py-2 ps-4 pe-4 text-sm font-semibold disabled:cursor-not-allowed disabled:opacity-60 ${focus}`;
-const primary = `${button} bg-accent hover:bg-[#b7c9dc]`;
-const secondary = `${button} bg-[#ddcbba] hover:bg-[#e9dac8]`;
-const input = `min-h-11 w-full min-w-0 rounded-lg border border-[#6f5749] bg-[#e1d2c3] py-2 ps-3 pe-3 text-base disabled:opacity-60 ${focus}`;
+const primary = "ft-auth-button ft-auth-button--primary";
+const secondary = "ft-auth-button ft-auth-button--secondary";
+const input = "ft-auth-input";
+const notice = "ft-auth-feedback ft-auth-feedback--notice";
 
 // Public display values for the fictional workspace, not account credentials.
 const demoAccess = {
@@ -99,71 +98,71 @@ export default async function LoginPage({ params, searchParams }: Props) {
   const passwordMismatch = status === "password-mismatch";
 
   return (
-    <main className="site-width py-8 ps-5 pe-5 sm:py-12 sm:ps-8 sm:pe-8">
-      <div
-        className={`grid items-start gap-4 ${signedIn ? "max-w-2xl" : "md:grid-cols-5"}`}
-      >
-        <section
-          className={`${panel} ${signedIn ? "" : "md:col-span-3"}`}
-          aria-labelledby="auth-title"
-        >
-          <h1
-            id="auth-title"
-            className="text-2xl font-bold leading-relaxed sm:text-3xl"
-          >
-            {t(
-              signedIn
-                ? "signedIn"
-                : pendingEmail
-                  ? "confirmEmailTitle"
-                  : signingUp
-                    ? "signUpTitle"
-                    : "title",
-            )}
-          </h1>
-          {!signedIn && (
-            <p className="mt-2 text-sm leading-loose text-soil">
-              {t(
-                pendingEmail
-                  ? "confirmEmailDescription"
-                  : signingUp
-                    ? "signUpIntro"
-                    : "intro",
+    <main className="site-width ft-auth-page">
+      <div className={`ft-auth-grid${signedIn ? " ft-auth-grid--single" : ""}`}>
+        <section className="ft-glass ft-auth-card" aria-labelledby="auth-title">
+          <header className="ft-auth-header">
+            <span className="ft-auth-emblem">
+              <DataIcon name="home" />
+            </span>
+            <div className="ft-auth-heading">
+              <h1 id="auth-title" className="ft-auth-title">
+                {t(
+                  signedIn
+                    ? "signedIn"
+                    : pendingEmail
+                      ? "confirmEmailTitle"
+                      : signingUp
+                        ? "signUpTitle"
+                        : "title",
+                )}
+              </h1>
+              {!signedIn && (
+                <p className="ft-auth-description">
+                  {t(
+                    pendingEmail
+                      ? "confirmEmailDescription"
+                      : signingUp
+                        ? "signUpIntro"
+                        : "intro",
+                  )}
+                </p>
               )}
-            </p>
-          )}
+            </div>
+          </header>
           {status && (
             <p
               id="auth-feedback"
               role={informationalStatus ? "status" : "alert"}
-              className={`mt-4 rounded-lg border p-3 text-sm leading-relaxed ${informationalStatus ? "border-soil/60 bg-[#c8ced3]" : "border-[#7c4338] bg-[#e7c8b8] text-[#4d0e12]"}`}
+              className={
+                informationalStatus
+                  ? notice
+                  : "ft-auth-feedback ft-auth-feedback--error"
+              }
             >
               {t(statusKeys[status])}
             </p>
           )}
           {signedIn ? (
-            <div className="mt-5 grid gap-4">
+            <div className="ft-auth-content">
               {account.profileReady && !account.hasAcceptedTestTerms && (
                 <form
                   action={acceptTestTerms.bind(null, locale)}
-                  className="grid justify-items-start gap-3 rounded-xl border border-soil/45 bg-[#d7c8b9] p-4"
+                  className="ft-glass-inset ft-auth-consent"
                 >
-                  <h2 className="text-lg font-semibold">
+                  <h2 className="ft-auth-section-title">
                     {t("testTermsTitle")}
                   </h2>
-                  <p
-                    id="auth-terms-note"
-                    className="text-sm leading-loose text-soil"
-                  >
+                  <p id="auth-terms-note" className="ft-auth-description">
                     {t("testTermsDescription")}
                   </p>
                   <p
                     id="auth-terms-instructions"
-                    className="text-sm font-medium leading-relaxed"
+                    className="ft-auth-instructions"
                   >
                     {t("testTermsInstructions")}
                   </p>
-                  <label className="flex min-h-12 w-full cursor-pointer items-start gap-3 rounded-lg border border-[#6f5749] bg-[#e1d2c3] py-3 ps-3 pe-3 text-sm font-medium hover:bg-[#ebe0d2]">
+                  <label className="ft-auth-checkbox-label">
                     <input
                       type="checkbox"
                       name="accepted"
@@ -175,7 +174,7 @@ export default async function LoginPage({ params, searchParams }: Props) {
                           : "auth-terms-note auth-terms-instructions"
                       }
                       aria-invalid={status === "invalid-terms" || undefined}
-                      className={`mt-0.5 size-5 shrink-0 cursor-pointer accent-[#355476] ${focus}`}
+                      className="ft-auth-checkbox"
                     />
                     <span>{t("testTermsConsent")}</span>
                   </label>
@@ -186,10 +185,7 @@ export default async function LoginPage({ params, searchParams }: Props) {
               )}
               {account.profileReady && account.hasAcceptedTestTerms && (
                 <>
-                  <p
-                    role="status"
-                    className="rounded-lg border border-soil/60 bg-[#c8ced3] p-3 text-sm leading-relaxed"
-                  >
+                  <p role="status" className={notice}>
                     {t("testTermsAccepted")}
                   </p>
                   <Link href={authPaths(locale).onboarding} className={primary}>
@@ -197,25 +193,24 @@ export default async function LoginPage({ params, searchParams }: Props) {
                   </Link>
                 </>
               )}
-              <Link href={authPaths(locale).settings} className={secondary}>
-                {t("settingsLink")}
-              </Link>
-              <form action={signOut.bind(null, locale)}>
-                <button
-                  type="submit"
-                  className={`${secondary} w-full sm:w-auto sm:min-w-[9rem]`}
-                >
-                  {t("signOut")}
-                </button>
-              </form>
+              <div className="ft-auth-account-actions">
+                <Link href={authPaths(locale).settings} className={secondary}>
+                  {t("settingsLink")}
+                </Link>
+                <form action={signOut.bind(null, locale)}>
+                  <button type="submit" className={secondary}>
+                    {t("signOut")}
+                  </button>
+                </form>
+              </div>
             </div>
           ) : (
-            <div className="mt-5 grid gap-4">
+            <div className="ft-auth-content">
               {!account.configured && (
                 <p
                   id="auth-unavailable"
                   role="status"
-                  className="rounded-lg border border-soil/60 bg-[#e2d2c1] p-3 text-sm leading-relaxed text-soil"
+                  className="ft-auth-feedback"
                 >
                   {t("unavailable")}
                 </p>
@@ -237,13 +232,10 @@ export default async function LoginPage({ params, searchParams }: Props) {
                       ? signUpWithPassword
                       : signInWithPassword
                     ).bind(null, locale)}
-                    className="grid gap-3"
+                    className="ft-auth-form"
                   >
-                    <div className="grid gap-2">
-                      <label
-                        htmlFor="auth-email"
-                        className="text-sm font-semibold"
-                      >
+                    <div className="ft-auth-field">
+                      <label htmlFor="auth-email" className="ft-auth-label">
                         {t("email")}
                       </label>
                       <input
@@ -268,11 +260,8 @@ export default async function LoginPage({ params, searchParams }: Props) {
                         className={input}
                       />
                     </div>
-                    <div className="grid gap-2">
-                      <label
-                        htmlFor="auth-password"
-                        className="text-sm font-semibold"
-                      >
+                    <div className="ft-auth-field">
+                      <label htmlFor="auth-password" className="ft-auth-label">
                         {t("password")}
                       </label>
                       <input
@@ -298,19 +287,16 @@ export default async function LoginPage({ params, searchParams }: Props) {
                         className={input}
                       />
                       {signingUp && (
-                        <p
-                          id="auth-password-hint"
-                          className="text-sm leading-relaxed text-soil"
-                        >
+                        <p id="auth-password-hint" className="ft-auth-caption">
                           {t("passwordHint")}
                         </p>
                       )}
                     </div>
                     {signingUp && (
-                      <div className="grid gap-2">
+                      <div className="ft-auth-field">
                         <label
                           htmlFor="auth-password-confirm"
-                          className="text-sm font-semibold"
+                          className="ft-auth-label"
                         >
                           {t("confirmPassword")}
                         </label>
@@ -333,14 +319,14 @@ export default async function LoginPage({ params, searchParams }: Props) {
                     <button
                       type="submit"
                       disabled={!account.configured}
-                      className={`${primary} justify-self-start`}
+                      className={primary}
                     >
                       {t(signingUp ? "signUpTitle" : "title")}
                     </button>
                   </form>
                   <Link
                     href={`/${locale}/login${signingUp ? "" : "?mode=signup"}`}
-                    className={`inline-flex min-h-11 w-fit items-center rounded text-sm font-semibold text-soil underline ${focus}`}
+                    className="ft-auth-switch"
                   >
                     {t(signingUp ? "goToSignIn" : "goToSignUp")}
                   </Link>
@@ -351,40 +337,38 @@ export default async function LoginPage({ params, searchParams }: Props) {
         </section>
         {!signedIn && (
           <section
-            className={`${panel} md:col-span-2`}
+            className="ft-glass ft-auth-card ft-auth-card--demo"
             aria-labelledby="auth-demo-title"
           >
-            <h2 id="auth-demo-title" className="text-xl font-semibold">
-              {t("demoTitle")}
-            </h2>
-            <p className="mt-2 text-sm leading-loose text-soil">
-              {t("demoDescription")}
-            </p>
-            <dl className="mt-4 grid gap-3 rounded-xl border border-soil/45 bg-[#d7c8b9] p-3 text-sm">
-              <div className="min-w-0">
-                <dt className="font-semibold">{t("demoEmail")}</dt>
-                <dd className="mt-1">
-                  <code className="break-all" dir="ltr">
-                    {demoAccess.email}
-                  </code>
+            <header className="ft-auth-header">
+              <span className="ft-auth-emblem ft-auth-emblem--demo">
+                <DataIcon name="lab" />
+              </span>
+              <div className="ft-auth-heading">
+                <h2 id="auth-demo-title" className="ft-auth-section-title">
+                  {t("demoTitle")}
+                </h2>
+                <p className="ft-auth-description">{t("demoDescription")}</p>
+              </div>
+            </header>
+            <dl className="ft-glass-inset ft-auth-demo-values">
+              <div>
+                <dt>{t("demoEmail")}</dt>
+                <dd>
+                  <code dir="ltr">{demoAccess.email}</code>
                 </dd>
               </div>
-              <div className="min-w-0">
-                <dt className="font-semibold">{t("demoPassword")}</dt>
-                <dd className="mt-1">
-                  <code className="break-all" dir="ltr">
-                    {demoAccess.password}
-                  </code>
+              <div>
+                <dt>{t("demoPassword")}</dt>
+                <dd>
+                  <code dir="ltr">{demoAccess.password}</code>
                 </dd>
               </div>
             </dl>
-            <p
-              id="auth-demo-note"
-              className="mt-3 text-sm leading-relaxed text-soil"
-            >
+            <p id="auth-demo-note" className="ft-auth-caption">
               {t("demoAccessNote")}
             </p>
-            <form action={tryDemo.bind(null, locale)} className="mt-4">
+            <form action={tryDemo.bind(null, locale)}>
               <button
                 type="submit"
                 className={secondary}

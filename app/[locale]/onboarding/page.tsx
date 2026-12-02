@@ -37,10 +37,17 @@ export default async function OnboardingPage({ params, searchParams }: Props) {
   ]);
   if (workspace.mode === "unavailable")
     return (
-      <main className="site-width space-y-4 px-5 py-10">
-        <h1 className="text-2xl font-semibold">{t("title")}</h1>
-        <p role="alert">{t("companyUnavailable")}</p>
-        <Link className="underline" href={authPaths(locale).login}>
+      <main className="ft-glass site-width my-8 space-y-2 rounded-2xl border py-5 ps-5 pe-5 text-[length:var(--ft-type-body)] leading-relaxed">
+        <h1 className="text-[length:var(--ft-type-title)] font-semibold leading-snug">
+          {t("title")}
+        </h1>
+        <p role="alert" className="text-[#4d0e12]">
+          {t("companyUnavailable")}
+        </p>
+        <Link
+          className="inline-flex min-h-11 items-center font-medium underline underline-offset-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-soil"
+          href={authPaths(locale).login}
+        >
           {t("openAccount")}
         </Link>
       </main>

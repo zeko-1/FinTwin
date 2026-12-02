@@ -5,7 +5,6 @@
   --dash-yellow: #f5efc6;
   --dash-red: #4d0e12;
   --dash-border: #4a2e2754;
-  --dash-surface: #cbbbab;
   display: grid;
   grid-template-columns: 3rem minmax(0, 1fr);
   gap: clamp(0.75rem, 2.5vw, 1.75rem);
@@ -81,12 +80,12 @@
   margin-block-end: 1rem;
 }
 .dash-intro h1 {
-  font-size: clamp(1.65rem, 3vw, 2.25rem);
+  font-size: var(--ft-type-title, clamp(1.4rem, 2.6vw, 1.9rem));
   font-weight: 650;
 }
 .dash-intro p,
 .dash-muted {
-  font-size: 0.875rem;
+  font-size: min(var(--ft-type-body, 0.875rem), 0.875rem);
   color: var(--dash-soil);
 }
 .dash-intro .dash-eyebrow,
@@ -128,30 +127,33 @@
 
 .dash-card {
   min-inline-size: 0;
-  border: 1px solid var(--dash-border);
+  border: 1px solid var(--ft-glass-outline, var(--dash-border));
   border-radius: 0.95rem;
-  background: var(--dash-surface);
+  background: var(--ft-glass-surface, #cbbbab);
   padding: clamp(0.85rem, 2vw, 1.15rem);
-  box-shadow: 0 3px 12px #2318150b;
+  box-shadow: var(--ft-glass-shadow, 0 3px 12px #2318150b);
+  -webkit-backdrop-filter: var(--ft-glass-filter, none);
+  backdrop-filter: var(--ft-glass-filter, none);
 }
 
 .dash-card h2 {
+  font-size: var(--ft-type-section, 1rem);
   font-weight: 700;
 }
 .dash-stat h2 {
-  font-size: 0.87rem;
+  font-size: var(--ft-type-caption, 0.8125rem);
   color: var(--dash-soil);
 }
 .dash-stat > strong {
   display: block;
   margin-block: 0.2rem;
-  font-size: clamp(1.2rem, 2.3vw, 1.58rem);
+  font-size: var(--ft-type-figure, clamp(1.02rem, 2vw, 1.36rem));
   overflow-wrap: anywhere;
 }
 .dash-stat p,
 .dash-updated {
   color: var(--dash-soil);
-  font-size: 0.8rem;
+  font-size: var(--ft-type-caption, 0.8rem);
 }
 .dash-stat-reserve {
   border-block-start: 3px solid var(--dash-yellow);
@@ -238,7 +240,7 @@
 .dash-plot {
   inline-size: 100%;
   block-size: 14.25rem;
-  background: #bba898;
+  background: var(--ft-glass-inset, #bba898);
   border: 1px solid var(--dash-border);
   border-radius: 0.65rem;
 }
@@ -331,7 +333,7 @@
 .dash-totals > div {
   border-radius: 0.5rem;
   padding: 0.35rem 0.45rem;
-  background: #bda99a;
+  background: var(--ft-glass-inset, #bda99a);
   overflow-wrap: anywhere;
 }
 .dash-totals dt,
@@ -383,7 +385,7 @@
   margin-block-end: 0.4rem;
   padding: 0.45rem;
   border-radius: 0.5rem;
-  background: #dacabc;
+  background: var(--ft-glass-inset, #dacabc);
   font-size: 0.76rem;
 }
 .dash-movement-detail > div {

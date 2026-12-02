@@ -9,7 +9,7 @@ export type LegalPageProps = { params: Promise<{ locale: string }> };
 type Document = "privacy" | "terms";
 
 const link =
-  "inline-flex min-h-11 items-center text-sm font-semibold underline underline-offset-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-soil";
+  "inline-flex min-h-11 items-center text-[length:var(--ft-type-body)] font-medium underline underline-offset-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-soil";
 
 async function legalLocale(params: LegalPageProps["params"]) {
   const { locale } = await params;
@@ -63,13 +63,16 @@ export async function LegalDraft({
     <main className="site-width ps-5 pe-5 py-8 sm:ps-8 sm:pe-8 sm:py-12">
       <article
         aria-labelledby="legal-title"
-        className="max-w-3xl space-y-5 rounded-2xl border border-soil/40 bg-surface p-5 sm:p-8"
+        className="ft-glass max-w-3xl space-y-4 rounded-2xl border p-5 text-[length:var(--ft-type-body)] leading-relaxed sm:p-7"
       >
         <header className="space-y-2">
-          <p className="inline-block rounded-md bg-[#f5efc6] ps-2 pe-2 py-1 text-sm font-bold">
+          <p className="inline-block rounded-md border border-[#8f763d] bg-[#f5efc6] ps-2 pe-2 py-1 text-[length:var(--ft-type-caption)] font-semibold">
             {t("draft")}
           </p>
-          <h1 id="legal-title" className="text-2xl font-bold sm:text-3xl">
+          <h1
+            id="legal-title"
+            className="text-[length:var(--ft-type-title)] font-semibold leading-snug"
+          >
             {t(`${document}.title`)}
           </h1>
           <p className="leading-relaxed">{t("intro")}</p>
@@ -77,9 +80,11 @@ export async function LegalDraft({
         {sections.map(({ title, paragraphs }) => (
           <section
             key={title}
-            className="space-y-2 border-t border-soil/40 pt-4"
+            className="ft-glass-inset space-y-2 rounded-xl border p-3 sm:p-4"
           >
-            <h2 className="text-lg font-bold">{title}</h2>
+            <h2 className="text-[length:var(--ft-type-section)] font-semibold leading-snug">
+              {title}
+            </h2>
             {paragraphs.map((paragraph) => (
               <p key={paragraph} className="leading-relaxed">
                 {paragraph}

@@ -16,9 +16,8 @@
   gap: 0.45rem;
 }
 .dec-list p,
-.dec-metadata,
-.dec-choice time {
-  font-size: 0.83rem;
+.dec-metadata {
+  font-size: var(--ft-type-caption, 0.83rem);
 }
 .dec-choice {
   display: grid;
@@ -26,8 +25,9 @@
   min-block-size: 2.75rem;
   border: 1px solid var(--lab-border);
   border-radius: 0.55rem;
-  background: #d9c8b8;
+  background: var(--ft-glass-inset, #d9c8b8);
   padding: 0.4rem 0.65rem;
+  font-size: var(--ft-type-body, 0.875rem);
   overflow-wrap: anywhere;
 }
 .dec-choice:hover {
@@ -39,6 +39,7 @@
 }
 .dec-choice time {
   color: #4a2e27;
+  font-size: var(--ft-type-caption, 0.83rem);
 }
 .dec-summary h2 {
   overflow-wrap: anywhere;

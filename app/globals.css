@@ -10,8 +10,83 @@
   font-display: swap;
 }
 
+:root {
+  --ft-type-title: clamp(1.35rem, 1.19rem + 0.62vw, 1.78rem);
+  --ft-type-section: 1rem;
+  --ft-type-body: 0.875rem;
+  --ft-type-caption: 0.8125rem;
+  --ft-type-figure: clamp(1.05rem, 0.9rem + 0.58vw, 1.38rem);
+  --ft-glass-surface: #d5c2b1;
+  --ft-glass-inset: #dfcdbb;
+  --ft-glass-outline: rgb(255 244 231 / 52%);
+  --ft-glass-shadow:
+    inset 0 1px 0 rgb(255 247 236 / 35%), 0 8px 22px rgb(69 43 32 / 9%);
+  --ft-glass-filter: none;
+}
+
 body {
   font-family: "Noto Sans Arabic", sans-serif;
+}
+
+@media screen {
+  body {
+    background-image:
+      radial-gradient(ellipse at 82% 0%, #ede0d0 0%, transparent 48rem),
+      radial-gradient(ellipse at 8% 22%, #c6ccd0 0%, transparent 40rem),
+      linear-gradient(155deg, #c8b7a8 0%, #b6a596 72%, #ad998b 100%);
+    font-size: var(--ft-type-body);
+  }
+}
+
+@supports (
+  (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))
+) {
+  :root {
+    --ft-glass-surface: rgb(230 212 194 / 68%);
+    --ft-glass-inset: rgb(252 237 221 / 40%);
+    --ft-glass-filter: blur(12px) saturate(1.1);
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  :root {
+    --ft-glass-surface: #d5c2b1;
+    --ft-glass-inset: #dfcdbb;
+    --ft-glass-filter: none;
+  }
+}
+
+.ft-glass,
+.ft-glass-inset {
+  background-color: var(--ft-glass-surface);
+  border: 1px solid var(--ft-glass-outline);
+  box-shadow: var(--ft-glass-shadow);
+}
+
+.ft-glass {
+  -webkit-backdrop-filter: var(--ft-glass-filter);
+  backdrop-filter: var(--ft-glass-filter);
+}
+
+.ft-glass-inset {
+  background-color: var(--ft-glass-inset);
+  box-shadow: inset 0 1px 0 rgb(255 247 236 / 35%);
+}
+
+.ft-shell-header {
+  border-block-start: 0;
+  border-inline: 0;
+  box-shadow: 0 3px 14px rgb(69 43 32 / 7%);
+}
+
+@media (forced-colors: active) {
+  :root {
+    --ft-glass-surface: Canvas;
+    --ft-glass-inset: Canvas;
+    --ft-glass-outline: CanvasText;
+    --ft-glass-shadow: none;
+    --ft-glass-filter: none;
+  }
 }
 
 .site-width {

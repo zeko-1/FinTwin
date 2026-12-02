@@ -39,12 +39,12 @@ export type MemberManagement = {
 const roles = ["owner", "editor", "viewer"] as const;
 const focus =
   "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-soil";
-const control = `min-h-11 max-w-full rounded-lg border border-soil/75 ps-3 pe-3 py-2 text-base disabled:cursor-not-allowed disabled:opacity-60 ${focus}`;
-const button = `${control} inline-flex items-center text-sm font-semibold`;
+const control = `min-h-11 max-w-full rounded-lg border border-soil/75 ps-3 pe-3 py-2 disabled:cursor-not-allowed disabled:opacity-60 ${focus}`;
+const button = `${control} inline-flex items-center text-[length:var(--ft-type-body)] font-medium`;
 const primary = `${button} bg-accent hover:bg-[#b7c9dc]`;
 const muted = `${button} bg-[#ddcbba] hover:bg-[#e9dac8]`;
 const danger = `${button} bg-[#e7c8b8] text-[#4d0e12] hover:bg-[#e8bcb0]`;
-const input = `${control} min-w-0 bg-[#e1d2c3]`;
+const input = `${control} min-w-0 bg-[#e1d2c3] text-base`;
 
 function MemberRow({
   member,
@@ -73,21 +73,26 @@ function MemberRow({
   }
 
   return (
-    <li className="space-y-2 rounded-xl border border-soil/40 bg-[#d5c8bc] p-3">
+    <li className="ft-glass-inset space-y-2 rounded-xl border p-3">
       <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
         <div className="min-w-0">
-          <p className="font-semibold">
+          <p className="font-medium">
             {t(self ? "members.you" : "members.memberId")}
           </p>
-          <bdi className="block break-all text-sm" dir="ltr">
+          <bdi
+            className="block break-all text-[length:var(--ft-type-caption)] text-soil"
+            dir="ltr"
+          >
             {member.userId}
           </bdi>
         </div>
-        <span className="rounded-lg bg-[#e1d2c3] ps-2 pe-2 py-1 font-semibold">
+        <span className="rounded-lg border border-soil/40 bg-[#e1d2c3] ps-2 pe-2 py-1 text-[length:var(--ft-type-caption)] font-semibold">
           {t(`roles.${member.role}`)}
         </span>
       </div>
-      {lastOwner && <p className="font-semibold">{t("members.lastOwner")}</p>}
+      {lastOwner && (
+        <p className="font-medium text-[#4d0e12]">{t("members.lastOwner")}</p>
+      )}
       {changeRole && (
         <form
           method="post"
@@ -95,7 +100,7 @@ function MemberRow({
           className="flex flex-wrap items-end gap-2"
         >
           <div className="grid min-w-0 gap-1">
-            <label className="font-semibold" htmlFor={roleId}>
+            <label className="font-medium" htmlFor={roleId}>
               {t("members.newRole")}
             </label>
             <select
@@ -252,10 +257,13 @@ export function MembersPanel({
 
   return (
     <section
-      className="space-y-3 rounded-2xl border border-soil/40 bg-surface p-4 text-sm leading-relaxed sm:p-5"
+      className="ft-glass space-y-3 rounded-2xl border p-4 text-[length:var(--ft-type-body)] leading-relaxed sm:p-5"
       aria-labelledby="settings-members"
     >
-      <h2 id="settings-members" className="text-lg font-bold">
+      <h2
+        id="settings-members"
+        className="text-[length:var(--ft-type-section)] font-semibold leading-snug"
+      >
         {t("members.title")}
       </h2>
       {error && (
@@ -307,8 +315,8 @@ export function MembersPanel({
             })}
           </ul>
           {canManage && createInvitationAction && !!invitationRoles?.length && (
-            <div className="space-y-2 border-t border-soil/40 pt-3">
-              <h3 className="text-base font-bold">
+            <div className="ft-glass-inset space-y-2 rounded-xl border p-3">
+              <h3 className="text-[length:var(--ft-type-section)] font-semibold leading-snug">
                 {t("members.inviteTitle")}
               </h3>
               <p>{t("members.inviteHint")}</p>
@@ -319,10 +327,7 @@ export function MembersPanel({
                 className="flex flex-wrap items-end gap-2"
               >
                 <div className="grid min-w-0 gap-1">
-                  <label
-                    className="font-semibold"
-                    htmlFor="invited-member-role"
-                  >
+                  <label className="font-medium" htmlFor="invited-member-role">
                     {t("members.inviteRole")}
                   </label>
                   <select
@@ -349,10 +354,7 @@ export function MembersPanel({
               </form>
               {link && (
                 <div className="grid gap-2">
-                  <label
-                    className="font-semibold"
-                    htmlFor="new-invitation-link"
-                  >
+                  <label className="font-medium" htmlFor="new-invitation-link">
                     {t("members.inviteLink")}
                   </label>
                   <input

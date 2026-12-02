@@ -53,10 +53,13 @@ export function WorkspacePicker({
 
   return (
     <section
-      className="space-y-2 rounded-2xl border border-soil/40 bg-surface p-4 text-sm sm:p-5"
+      className="ft-glass space-y-2 rounded-2xl border p-4 text-[length:var(--ft-type-body)] leading-relaxed sm:p-5"
       aria-labelledby="settings-workspace"
     >
-      <h2 id="settings-workspace" className="text-lg font-bold">
+      <h2
+        id="settings-workspace"
+        className="text-[length:var(--ft-type-section)] font-semibold leading-snug"
+      >
         {t("title")}
       </h2>
       <form
@@ -65,7 +68,7 @@ export function WorkspacePicker({
         className="flex flex-wrap items-end gap-2"
       >
         <div className="grid min-w-0 max-w-full gap-1">
-          <label htmlFor="settings-workspace-choice" className="font-semibold">
+          <label htmlFor="settings-workspace-choice" className="font-medium">
             {t("choose")}
           </label>
           <select
@@ -86,7 +89,7 @@ export function WorkspacePicker({
         </div>
         <button
           type="submit"
-          className={`${control} bg-accent font-semibold hover:bg-[#b7c9dc]`}
+          className={`${control} bg-accent font-medium hover:bg-[#b7c9dc]`}
           disabled={busy || selected === selection.currentId}
         >
           {t("open")}

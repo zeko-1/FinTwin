@@ -36,12 +36,15 @@ type Props = {
 
 const focus =
   "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-soil";
-const outline = "rounded-2xl border border-soil/40 bg-surface p-4 sm:p-5";
-const detail = "space-y-2 text-sm leading-relaxed";
-const button = `inline-flex min-h-11 items-center rounded-lg border border-soil/75 ps-4 pe-4 py-2 text-center text-sm font-semibold disabled:cursor-not-allowed disabled:opacity-60 ${focus}`;
+const outline = "ft-glass rounded-2xl border p-4 sm:p-5";
+const detail = "space-y-2 text-[length:var(--ft-type-body)] leading-relaxed";
+const heading =
+  "text-[length:var(--ft-type-section)] font-semibold leading-snug";
+const button = `inline-flex min-h-11 items-center rounded-lg border border-soil/75 ps-4 pe-4 py-2 text-center text-[length:var(--ft-type-body)] font-medium disabled:cursor-not-allowed disabled:opacity-60 ${focus}`;
 const danger = `${button} bg-[#e7c8b8] text-[#4d0e12] hover:bg-[#e8bcb0]`;
-const errorText = "text-sm font-semibold text-[#4d0e12]";
-const link = `inline-flex min-h-11 items-center text-sm font-semibold underline underline-offset-4 ${focus}`;
+const errorText =
+  "text-[length:var(--ft-type-body)] font-medium text-[#4d0e12]";
+const link = `inline-flex min-h-11 items-center text-[length:var(--ft-type-body)] font-medium underline underline-offset-4 ${focus}`;
 
 export function SettingsScreen({
   locale,
@@ -132,9 +135,11 @@ export function SettingsScreen({
   return (
     <main className="site-width ps-5 pe-5 py-8 sm:ps-8 sm:pe-8 sm:py-12">
       <div className="max-w-3xl space-y-4">
-        <header className="space-y-1">
-          <h1 className="text-2xl font-bold sm:text-3xl">{t("title")}</h1>
-          <p className="text-sm leading-relaxed">{t("description")}</p>
+        <header className={`${outline} ${detail}`}>
+          <h1 className="text-[length:var(--ft-type-title)] font-semibold leading-snug">
+            {t("title")}
+          </h1>
+          <p>{t("description")}</p>
           <div className="flex flex-wrap gap-x-4">
             <Link className={link} href={`/${locale}/login`}>
               {t("openAccount")}
@@ -159,14 +164,14 @@ export function SettingsScreen({
           className={`${outline} ${detail}`}
           aria-labelledby="settings-company"
         >
-          <h2 id="settings-company" className="text-lg font-bold">
+          <h2 id="settings-company" className={heading}>
             {t("companyTitle")}
           </h2>
           <p
             ref={companyStatus}
             role="status"
             tabIndex={-1}
-            className="font-semibold empty:hidden"
+            className="font-medium empty:hidden"
           >
             {deleteState === "companyDeleted" && t("companyDeleted")}
           </p>
@@ -174,7 +179,7 @@ export function SettingsScreen({
             <p>{t("noCompany")}</p>
           ) : (
             <>
-              <p className="break-words text-base font-semibold">
+              <p className="break-words font-semibold">
                 <bdi>{company.name}</bdi>
               </p>
               <dl className="flex flex-wrap gap-x-2">
@@ -182,7 +187,7 @@ export function SettingsScreen({
                 <dd className="font-semibold">{t(`roles.${company.role}`)}</dd>
               </dl>
               {exportCompanyAction && (
-                <div className="space-y-2">
+                <div className="ft-glass-inset space-y-2 rounded-xl border p-3">
                   <p>{t("exportHint")}</p>
                   <button
                     type="button"
@@ -206,7 +211,7 @@ export function SettingsScreen({
                 </div>
               )}
               {company.role === "owner" && deleteCompanyAction && (
-                <details className="border-t border-soil/40 pt-2">
+                <details className="ft-glass-inset rounded-xl border ps-3 pe-3">
                   <summary
                     className={`min-h-11 cursor-pointer content-center font-semibold text-[#4d0e12] ${focus}`}
                   >
@@ -214,7 +219,7 @@ export function SettingsScreen({
                   </summary>
                   <form
                     method="post"
-                    className="space-y-2 pb-1"
+                    className="space-y-2 pb-3"
                     onSubmit={deleteCompany}
                   >
                     <p>{t("companyDeleteHint")}</p>
@@ -284,7 +289,7 @@ export function SettingsScreen({
           className={`${outline} ${detail}`}
           aria-labelledby="settings-account"
         >
-          <h2 id="settings-account" className="text-lg font-bold">
+          <h2 id="settings-account" className={heading}>
             {t("accountTitle")}
           </h2>
           {status && (
@@ -292,7 +297,10 @@ export function SettingsScreen({
               {t(accountStatuses[status])}
             </p>
           )}
-          <details open={status ? true : undefined}>
+          <details
+            className="ft-glass-inset rounded-xl border ps-3 pe-3"
+            open={status ? true : undefined}
+          >
             <summary
               className={`min-h-11 cursor-pointer content-center font-semibold text-[#4d0e12] ${focus}`}
             >
@@ -301,7 +309,7 @@ export function SettingsScreen({
             <form
               method="post"
               action="/api/account/delete"
-              className="space-y-2"
+              className="space-y-2 pb-3"
             >
               <input type="hidden" name="locale" value={locale} />
               <p>{t("accountDeleteHint")}</p>
@@ -327,7 +335,7 @@ export function SettingsScreen({
           className={`${outline} ${detail}`}
           aria-labelledby="settings-legal"
         >
-          <h2 id="settings-legal" className="text-lg font-bold">
+          <h2 id="settings-legal" className={heading}>
             {t("legalTitle")}
           </h2>
           <p>{t("legalHint")}</p>

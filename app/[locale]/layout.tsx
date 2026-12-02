@@ -45,9 +45,12 @@ export default async function LocaleLayout({
   return (
     <html lang={locale} dir={directionFor(locale)}>
       <body className="min-h-screen bg-shell text-ink">
-        <header className="border-b border-soil/25 bg-surface">
-          <div className="site-width flex items-center justify-between gap-4 py-4 ps-5 pe-5 sm:ps-8 sm:pe-8">
-            <span className="text-lg font-medium" dir="ltr">
+        <header className="ft-glass ft-shell-header">
+          <div className="site-width flex items-center justify-between gap-4 py-2 ps-5 pe-5 sm:ps-8 sm:pe-8">
+            <span
+              className="text-[length:var(--ft-type-section)] font-semibold tracking-wide"
+              dir="ltr"
+            >
               {t("brand")}
             </span>
             <LanguageSwitcher locale={locale} label={t("switchLabel")} />

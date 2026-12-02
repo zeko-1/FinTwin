@@ -19,11 +19,14 @@
   min-inline-size: 0;
 }
 .lab-card {
-  background: #cbbbab;
-  border: 1px solid var(--lab-border);
+  background: var(--ft-glass-surface, #cbbbab);
+  border: 1px solid var(--ft-glass-outline, var(--lab-border));
   border-radius: 0.95rem;
   padding: clamp(0.9rem, 2vw, 1.2rem);
   min-inline-size: 0;
+  box-shadow: var(--ft-glass-shadow, none);
+  -webkit-backdrop-filter: var(--ft-glass-filter, none);
+  backdrop-filter: var(--ft-glass-filter, none);
 }
 .lab-state {
   display: grid;
@@ -31,7 +34,7 @@
   gap: 0.65rem;
 }
 .lab-card h2 {
-  font-size: 1.13rem;
+  font-size: var(--ft-type-section, 1rem);
   font-weight: 700;
 }
 #lab-result-heading {
@@ -48,7 +51,7 @@
 .lab-panel > p,
 .lab-disclosure > p {
   color: var(--lab-muted);
-  font-size: 0.84rem;
+  font-size: min(var(--ft-type-body, 0.875rem), 0.875rem);
 }
 
 .lab-button,
@@ -104,10 +107,11 @@
   border: 1px solid var(--lab-border);
   border-radius: 0.65rem;
   padding: 0.65rem 0.75rem;
-  background: #c3afa0;
+  background: var(--ft-glass-inset, #c3afa0);
 }
 .lab-panel legend {
   padding-inline: 0.4rem;
+  font-size: var(--ft-type-body, 0.875rem);
   font-weight: 700;
 }
 .lab-fields {
@@ -371,12 +375,12 @@
 .lab-twin-review {
   border: 1px solid var(--lab-border);
   border-radius: 0.65rem;
-  background: #d5c8bc;
+  background: var(--ft-glass-inset, #d5c8bc);
   padding: 0.65rem 0.75rem;
   font-size: 0.85rem;
 }
 .lab-twin-review h3 {
-  font-size: 1rem;
+  font-size: var(--ft-type-body, 0.875rem);
   font-weight: 700;
 }
 .lab-twin-assumptions {
@@ -481,7 +485,7 @@
 }
 .lab-min strong {
   display: block;
-  font-size: clamp(1.05rem, 3vw, 1.65rem);
+  font-size: var(--ft-type-figure, clamp(1.02rem, 2vw, 1.36rem));
   overflow-wrap: anywhere;
 }
 .lab-options,
@@ -644,7 +648,7 @@
   border: 1px dashed var(--lab-border);
   border-radius: 0.55rem;
   padding: 0.45rem;
-  background: #d2c0af;
+  background: var(--ft-glass-inset, #d2c0af);
 }
 .lab-purchase-card span {
   display: block;
@@ -695,7 +699,7 @@
 }
 .lab-breaches {
   border: 1px solid var(--lab-border);
-  background: #d2c0af;
+  background: var(--ft-glass-inset, #d2c0af);
   border-radius: 0.55rem;
   padding: 0.55rem 0.65rem;
 }
@@ -732,13 +736,13 @@
   gap: 0.4rem;
 }
 .lab-next > p {
-  font-size: 0.9rem;
+  font-size: min(var(--ft-type-body, 0.875rem), 0.875rem);
 }
 .lab-next .lab-recommendation {
   padding: 0.55rem 0.75rem;
   border-radius: 0.55rem;
   background: var(--lab-blue);
-  font-size: 1.05rem;
+  font-size: var(--ft-type-section, 1rem);
   font-weight: 730;
 }
 .lab-next .lab-hold {
@@ -756,7 +760,7 @@
 }
 .lab-next-detail > div {
   border-radius: 0.45rem;
-  background: #d9c8b7;
+  background: var(--ft-glass-inset, #d9c8b7);
   padding: 0.45rem 0.6rem;
 }
 .lab-next-detail dt {
@@ -800,7 +804,7 @@
   padding: 0.55rem 0.7rem;
   border: 1px solid var(--lab-border);
   border-radius: 0.55rem;
-  background: #d9c8b8;
+  background: var(--ft-glass-inset, #d9c8b8);
   font-size: 0.88rem;
 }
 .lab-review-block li {
