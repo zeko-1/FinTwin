@@ -4,6 +4,7 @@ import { accountRemover } from "@/modules/auth/account-admin";
 import { authPaths } from "@/modules/auth/config";
 import { getVerifiedUser } from "@/modules/auth/identity";
 import { authStore, forgetAuthCookies } from "@/modules/auth/next-server";
+import { logApiRoute } from "../../route-log";
 import { readDeleteConfirmation } from "./confirmation";
 
 export const runtime = "nodejs";
@@ -21,7 +22,7 @@ async function deletionStatus(client: AccountStore["client"]) {
   }
 }
 
-export async function POST(request: Request) {
+async function deleteAccount(request: Request) {
   const store = await authStore(true);
   // Verify the configured origin, not an origin or destination supplied
   // by browser form fields. GET is not a destructive operation.
@@ -69,3 +70,5 @@ export async function POST(request: Request) {
   }
   return go(`${settings}?status=account-unavailable`);
 }
+
+export const POST = logApiRoute("/api/account/delete", deleteAccount);

@@ -47,10 +47,32 @@ function publicApiKey(value: string | undefined): value is string {
   }
 }
 
+export function deploymentSupabaseUrl(
+  env: Readonly<Record<string, string | undefined>> = process.env,
+) {
+  const supabaseUrl = canonicalOrigin(env.NEXT_PUBLIC_SUPABASE_URL);
+  const stage = env.VERCEL_ENV;
+  if (stage === "preview" || stage === "production") {
+    const preview = canonicalOrigin(env.SUPABASE_PREVIEW_URL);
+    const production = canonicalOrigin(env.SUPABASE_PRODUCTION_URL);
+    if (
+      !preview?.startsWith("https://") ||
+      !production?.startsWith("https://") ||
+      preview === production ||
+      supabaseUrl !== (stage === "preview" ? preview : production)
+    )
+      return null;
+  } else if (env.VERCEL === "1" && stage !== "development") {
+    // An unlabelled hosted runtime must not use an unverified project.
+    return null;
+  }
+  return supabaseUrl;
+}
+
 export function authConfig(
   env: Readonly<Record<string, string | undefined>> = process.env,
 ): AuthConfig | null {
-  const supabaseUrl = canonicalOrigin(env.NEXT_PUBLIC_SUPABASE_URL);
+  const supabaseUrl = deploymentSupabaseUrl(env);
   const publicKey = env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
   const appOrigin = canonicalOrigin(env.AUTH_APP_ORIGIN || defaultAppOrigin);
   if (!supabaseUrl || !appOrigin || !publicApiKey(publicKey)) return null;

@@ -381,7 +381,7 @@ Priorities follow `PRD.md` section 3: **P0** = T1 to T9, **P1** = T10 to T14, ha
 
 **Verification (2026-12-03):** Lint, typecheck, 472 local tests and the production build passed. All 205 transactional pgTAP assertions passed on the approved Sydney test database, including hash storage, expiry, reuse, role authorization and last-owner protections. The local production app was exercised over HTTP with three disposable accounts. The owner issued editor and viewer links, both invitees joined with the intended roles, reuse failed, and an existing member switched between their two companies. Viewers could not append a snapshot or start a write-based preview. Editors could not manage members. The app refused last-owner demotion and removal, then let the owner promote a joined member who could remove a viewer. Both public invite locales loaded and all disposable records were verified removed. No invitation emails were sent and no dependencies, migration or app deployment were added. Interactive browser and clipboard testing were unavailable because the browser automation host could not connect.
 
-### [ ] T23: Operations and observability
+### [x] T23: Operations and observability
 **Scope**
 - Error monitoring (`@sentry/nextjs`) with data scrubbing; structured logs with route, status and duration only.
 - `/api/health` and an uptime check on the main page and the Twin routes.
@@ -395,6 +395,8 @@ Priorities follow `PRD.md` section 3: **P0** = T1 to T9, **P1** = T10 to T14, ha
 - The restore test is documented.
 
 **Out of scope:** new features.
+
+**Verification (2026-12-03):** Lint, typecheck, 490 Vitest tests, five Node probe tests, dependency audit, and the production build passed. One pre-existing opt-in Vitest test was skipped. The production app passed all four anonymous liveness checks, served Arabic RTL and English LTR markup, and logged only route, status, and duration. A synthetic Next.js request error reached a local Sentry HTTP receiver without private fields. The database CI steps propagated mock migration and RLS failure exit codes. The approved isolated PostgreSQL drill restored five migrations and matched data in nine relations, with RLS and append-only checks preserved. See [the runbook](docs/OPERATIONS.md) for results and limits. GitHub-hosted CI, interactive browser regression, hosted Sentry and managed backups/PITR were not verified. Nothing was deployed.
 
 ### [ ] T24: Production hardening and launch checklist
 **Scope**

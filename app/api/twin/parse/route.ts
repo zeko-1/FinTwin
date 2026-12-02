@@ -6,6 +6,7 @@ import {
 import { HORIZON_MONTHS } from "@/modules/schemas";
 import { TWIN_ITEM_LIMIT } from "@/modules/twin/parse-contract";
 import { authorizeTwinRoute } from "../route-access";
+import { logApiRoute } from "../../route-log";
 import { createTwinHandler } from "./handler";
 
 export const runtime = "nodejs";
@@ -68,7 +69,7 @@ const instructions = [
   "Unsupported requests, including making payments, contacting anyone or generating financing, must not produce a proposal. Return the closest clarification reason. Do not include free text in function arguments.",
 ].join("\n");
 
-export const POST = createTwinHandler(
+const handler = createTwinHandler(
   () => {
     const key = process.env.GEMINI_API_KEY?.trim();
     if (!key) return null;
@@ -115,3 +116,5 @@ export const POST = createTwinHandler(
   process.env.VERCEL === "1",
   authorizeTwinRoute,
 );
+
+export const POST = logApiRoute("/api/twin/parse", handler);

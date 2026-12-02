@@ -1,0 +1,127 @@
+# FinTwin operations runbook
+
+Applies to the T23 test build and a future approved release. It does not authorize a deployment, a hosted change, real company data, or a production restore. The setup and tests use fictional data until the human signs off on T24.
+
+## 1. Environments and access
+
+| Environment                     | App and storage                                                  | Operating rule                                                                                                                                                                                                                                       |
+| ------------------------------- | ---------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Browser demo                    | Local app or an explicitly approved hosted demo, IndexedDB       | No account or real company data.                                                                                                                                                                                                                     |
+| Local or CI                     | Local app, disposable Supabase stack for migration and RLS tests | No production keys. The separately approved Sydney test project is available only for authorized fictional signed-in checks, not as production. Local signup and the Sydney test project may skip email confirmation under [D-027](../DECISIONS.md). |
+| Vercel Preview, when authorized | Preview app and a dedicated preview Supabase project             | Set only preview project credentials. Keep test data fictional and do not point at the production database or use its admin key.                                                                                                                     |
+| Production, pending T24         | Canonical HTTPS app and its own Supabase project                 | Choose the region before creating the project. Require signup confirmation through custom SMTP, plan-level backup verification, and recorded launch approval.                                                                                        |
+
+Set `AUTH_APP_ORIGIN` to the exact origin without a path, query, or fragment. Local development defaults to `http://127.0.0.1:3031`. For Vercel, configure `SUPABASE_PREVIEW_URL` and `SUPABASE_PRODUCTION_URL` as distinct HTTPS project origins. The target's `NEXT_PUBLIC_SUPABASE_URL` must match the correct origin for that environment. These origin markers are not credentials. An absent or mismatched hosted configuration fails closed for signed-in access. Keep preview and production environment settings separate and build the target with its own variables. [Vercel environment variables](https://vercel.com/docs/environment-variables)
+
+Use [.env.example](../.env.example) for variable names only. The human enters approved local values in the ignored `.env.local` or the intended provider dashboard. Never put values in commits, command output, tickets, or chat.
+
+- `NEXT_PUBLIC_SUPABASE_ANON_KEY` accepts the project-specific publishable key or legacy anon key. It is a public credential, so RLS must be in force. Never put an elevated key in this variable.
+- `SUPABASE_SERVICE_ROLE_KEY` accepts a Supabase secret key or legacy service-role key and is read only in `app/api/account/delete`. Leave it unset when testing flows that don't delete accounts.
+- `GEMINI_API_KEY` and optional `SENTRY_DSN` are server-only. Without Gemini, use the manual comparison and local explanation. Without a Sentry DSN, there is no connection to a hosted monitoring project.
+- SMTP credentials live in the selected environment's Supabase/SMTP dashboards, not in application files.
+
+FinTwin uses server-managed Supabase sessions with HttpOnly, SameSite=Lax cookies and Secure cookies on HTTPS. Refresh and access-token expiry are managed by Supabase. The app does not impose a fixed absolute sign-in lifetime. Local sign-out revokes the current session where possible and clears its local cookies even if the provider is unavailable. It does not sign out other devices. Record the production access-token TTL, any maximum session lifetime or inactivity limit, and the configured policy owner before launch. Do not infer those values from the cookie expiry or the Sydney test project. [Supabase user sessions](https://supabase.com/docs/guides/auth/sessions)
+
+## 2. Build and checks
+
+Use a Node.js version supported by `package.json`. From a clean checkout run:
+
+```sh
+npm ci
+npm run lint
+npm run typecheck
+npm run test
+npm run build
+```
+
+For the local signed-in test origin, start the app with `npm run dev -- --hostname 127.0.0.1 --port 3031`. This only launches the web app. The local Supabase stack, if selected, is a separate Docker-backed process. In CI or a disposable local stack, use the pinned Supabase CLI from this repository:
+
+```sh
+npx --no-install supabase start > /dev/null
+npx --no-install supabase db reset --no-seed
+npx --no-install supabase test db
+```
+
+The pinned Supabase CLI 3.2.0 targets local by default for these commands. Use an unlinked checkout, do not pass `--remote`, and suppress startup stdout because it can contain local credentials. In Windows PowerShell use `npx.cmd` and `> $null` for that redirect. The reset recreates only the disposable local database and applies the checked-in migrations. Keep the seed off for the pgTAP suite, which creates its own fixture rows. A migration error or a pgTAP failure must fail [CI](../.github/workflows/ci.yml). Before an explicitly approved release, check the intended target separately and apply only reviewed files from `supabase/migrations`. [Supabase CLI reference](https://supabase.com/docs/reference/cli/introduction)
+
+## 3. Health, probes, and monitoring
+
+| Probe                                               | Expected on a clean session                                                                                                                            |
+| --------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `GET /`                                             | Same-origin localized redirect, ending at `/ar/login` with HTTP 200.                                                                                   |
+| `GET /api/health`                                   | HTTP 200 and `{"status":"ok"}`. It is a liveness check and does not confirm that Auth, the database, or Gemini is healthy.                             |
+| `POST /api/twin/parse` and `POST /api/twin/explain` | Content type `application/json`, body `{}`, no session or demo cookie. Expect HTTP 401 and `auth_required`, with no model call or signed-in quota use. |
+
+With the local production build running on its loopback origin, run the same probe used by CI:
+
+```powershell
+$env:FINTWIN_UPTIME_ORIGIN = 'http://127.0.0.1:3031'
+node .github/scripts/check-uptime.mjs
+```
+
+The script follows only the expected same-origin redirect path and prints route, status, and elapsed time, never request or response bodies. The [external uptime workflow](../.github/workflows/uptime.yml) is manual only. Invoke it only when approved, set `FINTWIN_UPTIME_ORIGIN` to the intended canonical public HTTPS origin, and use no real accounts, credentials, or content. A successful unauthenticated probe confirms the route and its gate, not Gemini availability. For provider failure, separately test the documented manual and local-explanation paths with fictional data.
+
+Keep the monitoring project and credentials scoped to the intended environment. API request logs contain only the fixed route label, HTTP status, and duration. The Sentry error event contains a fixed message and route label plus technical event metadata. Neither channel sends original exceptions, stack traces, bodies, user or company data, user identifiers, credentials, query strings, cookies, or provider errors. Verify one synthetic error using the sanitized server-side path. Inspect the received event or an isolated local relay envelope for forbidden fields and record the destination type, test date, and pass/fail without including the payload or credential. Do not add a public error-trigger endpoint. [Sentry SDK and server-side data scrubbing](https://docs.sentry.io/platforms/javascript/guides/nextjs/data-management/sensitive-data/)
+
+**T23 monitoring rehearsal (2026-12-02 UTC):** Passed. The real Node SDK sent one synthetic Next.js request-error event to an HTTP receiver on loopback. The receiver confirmed the approved fields and no injected financial amount, private error text, cookie, or request authorization data. Hosted Sentry delivery was not exercised.
+
+## 4. Custom SMTP and signup confirmation
+
+1. In the approved target environment, have the human set up a verified sender domain with the mail provider and follow its DNS authentication requirements. Enter that environment's custom SMTP connection and sender settings in Supabase Auth. Keep the SMTP credential in the provider and Supabase dashboards, and disable email link tracking or rewriting that would break the confirmation URL. [Supabase custom SMTP](https://supabase.com/docs/guides/auth/auth-smtp)
+2. In Supabase Auth, set the site URL to the canonical app origin and allow the exact `/ar/login` and `/en/login` callback URLs on that origin. Do not share a production redirect with preview or permit a wildcard. Enable email confirmation for production. FinTwin uses email and password; the link verifies signup, not passwordless sign-in. [Supabase redirect URLs](https://supabase.com/docs/guides/auth/redirect-urls)
+3. FinTwin handles both the default PKCE code callback and the app's explicit confirmation flow. If configuring an app confirmation template, use the locale-preserving `{{ .RedirectTo }}?token_hash={{ .TokenHash }}&type=email` link. The app moves the hash to a short-lived HttpOnly cookie, removes it from the visible URL and requires a user click to confirm. Do not forward confirmation links, put them in logs, or paste them into a ticket. [Supabase Auth template variables](https://supabase.com/docs/guides/local-development/customizing-email-templates)
+4. When authorized, register a disposable account with a controlled inbox on the confirmation-enabled environment. Confirm it cannot sign in before verification, the sender and target locale are correct, the real email arrives, and following the link and completing confirmation permits the intended sign-in. Verify a reload and local sign-out, then remove the fixture and record only the result and date. Successful auto-confirm on Sydney does not satisfy this check.
+
+## 5. Rotate credentials
+
+1. Identify the exact environment, credential type, and affected deployment. If a key may have leaked, contain the affected path and revoke the exposed credential promptly. Review access and provider logs for the relevant time window without copying request contents. Log only the incident outcome in [DECISIONS.md](../DECISIONS.md).
+2. Issue a replacement in the same provider project. Use a dedicated current Supabase secret key for account deletion and a publishable key for RLS-protected clients. For legacy Supabase keys or JWT signing key incidents, follow the provider procedure and assess their wider effect on sessions and clients before a rotation. Never attempt to rotate a Supabase legacy key by editing application code or weakening RLS. [Supabase API keys](https://supabase.com/docs/guides/getting-started/api-keys)
+3. Replace the value only in the intended local or hosted environment. Restart a local app. On Vercel, changed environment values take effect only in new deployments. Any hosted rebuild needs approval. For routine rotation, exercise the replacement on its target before retiring the old key. A compromised value is not a rollback option. [Vercel environment variables](https://vercel.com/docs/environment-variables)
+4. Check signed-in isolation and the affected flow with fictional data. For Gemini, check the manual fallback as well. For SMTP, check signup confirmation. For account deletion, use only an intentionally disposable account. Remove old values from the approved store, revoke them in the provider, and record the environment, date, owner, and sanitized result.
+
+## 6. Backups and restore
+
+### Managed project plan, pending before launch
+
+In the intended Supabase project's database backup dashboard, verify what backups actually exist, frequency, retention, access, and whether PITR is enabled and covered by the plan. Record the backup owner, applicable restore window, acceptable data loss (RPO), and target recovery time (RTO). The retention rule published after review must describe the provider backup window as well as active records. Database backups do not include files stored through the Storage API. The Settings company JSON download is a user export, not a database backup. Never assume the Sydney test project or a local SQL dump establishes production coverage. [Supabase backups and PITR](https://supabase.com/docs/guides/platform/backups)
+
+When authorized to rehearse with hosted data, select the intended backup or recovery timestamp and restore into a separate recovery target if supported. Verify the new project is isolated and has the expected migrations, constraints, permissions, RLS policies, and saved results before routing any traffic. Supabase database restoration does not configure all services, credentials, or settings on a new project. Verify Auth/SMTP and other settings independently. An in-place restore takes the target offline and replaces later state, so reserve it for an approved incident operation with a preservation and reconciliation plan. [Supabase restore to a new project](https://supabase.com/docs/guides/platform/clone-project)
+
+### Isolated logical drill
+
+Use PostgreSQL 17 to match [supabase/config.toml](../supabase/config.toml). Prefer the disposable local Supabase runtime when available. If Windows lacks it, use the PostgreSQL project's linked EDB binary ZIP only if the operator approves the download. Verify the vendor checksum before extracting. Run a throwaway server bound to loopback with its own data directory and test credentials. Native Postgres needs the auth roles, `auth.users`, `auth.uid()`, and extensions used by the migrations. A minimal test-only compatibility setup can verify Postgres restoration of the application's state and rules. It does not validate the hosted Auth service or PITR. [PostgreSQL Windows downloads](https://www.postgresql.org/download/windows/), [EDB binary archives and checksums](https://www.enterprisedb.com/download-postgresql-binaries)
+
+1. Create distinct source and empty target databases in the isolated environment. Verify the host, port, role, and both database names. Apply the repository migrations to the source and seed one or more fictional companies, memberships, snapshots, scenarios, and runs. Record row counts and a known saved-run value without recording emails, IDs, or payloads outside the drill.
+2. Store a custom-format archive in a restricted scratch location outside the repository. Using PostgreSQL tools already provisioned and a locally configured connection that does not put passwords in command history:
+
+   ```powershell
+   $drillPort = 65431
+   pg_dump --host=127.0.0.1 --port=$drillPort --dbname=fintwin_drill_source --format=custom --file=$drillArchive
+   pg_restore --list $drillArchive
+   pg_restore --host=127.0.0.1 --port=$drillPort --dbname=fintwin_drill_target --single-transaction --exit-on-error $drillArchive
+   ```
+
+   Set `$drillArchive` to the restricted scratch path before running the commands. Stop if a command fails. Keep the matching global roles and extensions available at the target. Do not use full database restore commands against an existing hosted project. [PostgreSQL 17 pg_dump](https://www.postgresql.org/docs/17/app-pgdump.html), [PostgreSQL 17 pg_restore](https://www.postgresql.org/docs/17/app-pgrestore.html)
+
+3. Confirm source and restored table counts, the known saved-run data, referential constraints, and RLS. For example, verify a fixture owner can read its company records, a member of a different company cannot read them, and a viewer cannot write. Run the complete pgTAP suite if the runtime includes pgTAP. Record exactly which checks ran.
+4. Tear down the disposable runtime and remove the synthetic backup once findings are recorded. Do not keep a temporary archive in the repository, or allow a recovery system to restore access to data already deleted under the approved retention policy without review.
+
+**T23 restore drill record (2026-12-02 UTC, 2026-12-03 local):** Passed. The project agent ran PostgreSQL 17.12 on Windows loopback using a vendor-checksum-verified EDB archive and an isolated test cluster. Five checked-in migrations (`20261202000100` through `20261203000100`) were applied to `fintwin_drill_source`. Its 56,687-byte custom archive took 327 ms to write and 406 ms to restore into the initially empty `fintwin_drill_restored`.
+
+Row counts and row-content digests matched for nine relations, including all eight app tables and the fictional Auth users. The saved result and parent snapshot lineage matched. RLS remained enabled on all eight app tables, cross-company reads and viewer writes were denied, and the tested update/delete grants remained unavailable to signed-in users. The temporary server was stopped and the cluster and archive were removed. It used a minimal test Auth schema and did not exercise hosted Supabase Auth, the full Docker Supabase workflow, provider backups, or PITR. No Sydney or production database was contacted by the drill.
+
+## 7. Incident response and rollback
+
+| Responsibility                       | Contact to fill before launch                     |
+| ------------------------------------ | ------------------------------------------------- |
+| Incident lead and app releases       | `[Owner and private on-call channel]`             |
+| Supabase database, backups, and auth | `[Project admin and provider support owner]`      |
+| Credential and SMTP rotation         | `[Credential custodian and mail provider admin]`  |
+| Privacy and legal review             | `[Designated reviewer / qualified legal contact]` |
+
+1. Open an incident record in the private channel. Capture UTC time, affected environment, route, status, release/migration versions, and non-identifying codes. Do not collect or paste customer records, logs with unredacted fields, or keys.
+2. Contain the problem. Pause affected releases, isolate affected routes or projects under operator control, and revoke exposed credentials. If only Gemini is affected, leave the manual path available. Preserve sanitized diagnostics for the affected interval and check whether preview, production, or both were touched.
+3. Evaluate scope by environment and impact. Have the authorized human and qualified advisor decide whether and how to notify people, providers, or authorities under the applicable obligations. Record decisions and corrective actions without sensitive content.
+4. For an app regression, choose the last known-good compatible release. Verify it targets the right Supabase project and does not carry a revoked key. An approved Vercel instant rollback restores a previous deployment, including build-time assumptions. It does not revert database migrations. If credentials changed, rebuild the known-good source with current values rather than reactivating an old credential. [Vercel Instant Rollback](https://vercel.com/docs/deployments/instant-rollback)
+5. For a schema regression, prefer a reviewed forward corrective migration tested on a clean local stack and a restored copy. Do not edit the hosted schema by hand. If a database restore is necessary, use the approved recovery procedure above and account for writes and deletions since the recovery point before reopening traffic.
+6. Repeat health checks, both locales, session and cross-tenant checks, the fictional golden flow and manual fallback, and confirm that incident data did not enter monitoring. Record the recovery, what remains open, and release approval in [DECISIONS.md](../DECISIONS.md).

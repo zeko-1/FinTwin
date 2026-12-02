@@ -1,5 +1,6 @@
 import type { NextRequest } from "next/server";
 import { applyAuthProxy } from "./modules/auth/proxy-session";
+import { deploymentSupabaseUrl } from "./modules/auth/config";
 import { contentSecurityPolicy } from "./app/security";
 
 export async function proxy(request: NextRequest) {
@@ -7,7 +8,7 @@ export async function proxy(request: NextRequest) {
   const policy = contentSecurityPolicy(
     nonce,
     process.env.NODE_ENV === "development",
-    process.env.NEXT_PUBLIC_SUPABASE_URL,
+    deploymentSupabaseUrl() ?? undefined,
   );
   const requestHeaders = new Headers(request.headers);
 

@@ -197,6 +197,12 @@ Purpose: record anything that deviates from, or is not covered by, `PRD.md`, `AR
 - Use existing RLS and owner-only RPCs. Owners see their own company's roster. Other roles see only their own row, without access to accounts' email addresses. The new workspace preference never grants membership or write access.
 - Keep the token out of the invite page's HTTP URL and persistent browser storage. Share the link manually, sign in separately if needed, and explicitly accept in the original invite tab. The existing seven-day expiry, one-time redemption and last-owner protections are unchanged.
 
+### D-032: Rehearse monitoring and PostgreSQL recovery locally
+
+- Approved by the human on 2026-12-03 for T23. Use a loopback Sentry receiver and a disposable PostgreSQL cluster with distinct source and restore databases and fictional data. Do not use the hosted Sydney test database for either rehearsal.
+- Server monitoring sends only fixed event and route labels and technical event metadata. Hosted preview and production must use distinct configured Supabase project origins. Run uptime checks locally in CI and leave the hosted uptime workflow manual until an approved target is available.
+- The [operations runbook](docs/OPERATIONS.md) records the rehearsals. Results do not establish delivery to hosted Sentry, a managed backup policy, or PITR, and do not authorize deployment.
+
 ## Pending human decisions (record the answer here)
 
 - **Data region** for the Supabase production project (choose before creating it): ______
@@ -212,6 +218,7 @@ Purpose: record anything that deviates from, or is not covered by, `PRD.md`, `AR
 - `@types/node` 22.20.5 and `@types/react` 19.3.0. Development-only types required by Next.js to type-check a strict TypeScript App Router project. Approved by the human for T0 on 2026-12-02.
 - `jspdf` 4.2.1. Generate a one-page Arabic/English PDF directly from a stored run without WebAssembly or CSP changes. Approved by the human for T9 on 2026-12-02 as a replacement for `@react-pdf/renderer` (D-004).
 - `@types/three` 0.186.0. Development-only declarations matching Three.js r186, which has no bundled declarations. Approved by the human for T13 on 2026-12-02 (D-021).
+- `@sentry/nextjs` 11.14.0. Server error monitoring explicitly allowed by T23 and AGENTS.md from T23 onwards. Exercised through a local HTTP receiver only (D-032).
 
 ## Ideas (not approved, not to be implemented)
 (Agent: add ideas here instead of building them.)
