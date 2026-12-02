@@ -89,6 +89,7 @@ P1 items are part of the demo target. If a mic, Gemini session or 3D rendering f
 
 - The TypeScript engine is the only place that calculates balances and ranks tested alternatives. Gemini interprets and explains. It does not invent amounts, forecast a customer’s actual payment date or decide on behalf of the business.
 - Use identical period and reserve definitions in the UI and report. Say **“below the reserve”**, not “out of cash” when the balance is still positive. Do not present month-end estimates as day-level liquidity alerts or profitability assessments.
+- Month 1 is the calendar month after the one containing the as-of date. Exclude and flag occurrences on or before that date, but include future occurrences of an ongoing monthly schedule starting in Month 1. Roll a later occurrence in the as-of month into Month 1 and flag it. Exclude and flag anything after Month 6. A recurring item appears once per projected month from its first projected occurrence through Month 6.
 - Generate the report locally for the public demo. Use IndexedDB for saved results in the same browser. Supabase stays disabled by default. If cross-device storage is required later, enable it only with authentication and company-scoped access rules.
 - Do not build payment or collection execution, live bank feeds, real loan offers, lending recommendations, or physically simulated water. Use fictional data for the public demo. Financing scenarios, if added later, depend on terms provided by the user.
 

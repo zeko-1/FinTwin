@@ -1,6 +1,7 @@
 import { z } from "zod";
 import {
   amountSchema,
+  dateSchema,
   directionSchema,
   halalasSchema,
   HORIZON_MONTHS,
@@ -50,6 +51,15 @@ const driverSchema = z
   })
   .readonly();
 
+const windowFlagSchema = z
+  .strictObject({
+    transactionId: idSchema,
+    expectedDate: dateSchema,
+    reason: z.enum(["onOrBeforeAsOf", "rolledForward", "outsideWindow"]),
+    firstProjectedMonth: monthSchema.nullable(),
+  })
+  .readonly();
+
 export const planResultSchema = z
   .strictObject({
     months: z
@@ -64,6 +74,7 @@ export const planResultSchema = z
     minBalanceMonth: monthSchema,
     endingCash: halalasSchema,
     drivers: z.array(driverSchema).readonly(),
+    windowFlags: z.array(windowFlagSchema).readonly(),
   })
   .readonly();
 

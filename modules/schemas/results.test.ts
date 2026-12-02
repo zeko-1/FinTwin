@@ -20,6 +20,7 @@ const plan = {
   minBalanceMonth: 1,
   endingCash: -1,
   drivers: [],
+  windowFlags: [],
 };
 
 const message = {

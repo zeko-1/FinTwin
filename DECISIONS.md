@@ -49,8 +49,8 @@ Purpose: record anything that deviates from, or is not covered by, `PRD.md`, `AR
 - Decision: one movable purchase, permitted months, locked items fixed, earliest passing month. If none passes, Hold and the remaining gap. No ranking engine.
 
 ### D-007: Month 1 and window rules
-- Task: T2 · Proposed by: agent (drafted) · Status: **proposed, human to confirm and mirror in PRD**
-- Decision: Month 1 is the calendar month after the month containing the as-of date. Items on or before the as-of date are excluded; items after it within the as-of month roll into Month 1 (flagged); items after Month 6 are excluded (flagged). Monthly recurrence runs from `max(1, month of expectedDate)` through Month 6.
+- Task: T2 · Proposed by: agent · Status: approved by the human on 2026-12-02
+- Decision: Month 1 is the calendar month after the month containing the as-of date. Occurrences on or before the as-of date are excluded and flagged. A monthly schedule that started on or before that date still recurs from Month 1 through Month 6. Items after the as-of date but still in its month roll into Month 1 and are flagged. Items after Month 6 are excluded and flagged. This rule is mirrored in `PRD.md`.
 
 ### D-008: Arabic and English, switchable
 - Task: T0 · Proposed by: human · Status: approved

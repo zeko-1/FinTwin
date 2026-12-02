@@ -49,7 +49,7 @@ Priorities follow `PRD.md` section 3: **P0** = T1 to T9, **P1** = T10 to T14, ha
 
 **Out of scope:** simulation, storage, UI.
 
-### [ ] T2: Simulation engine and golden tests
+### [~] T2: Simulation engine and golden tests
 **Scope**
 - `months.ts` and `simulate(snapshot, overrides) -> PlanResult` per `ARCHITECTURE.md` sections 7.1 and 7.2.
 - `fixtures/`: fictional distributor. Opening SAR 200,000; reserve SAR 100,000; operating payments SAR 85,000 per month; receipts SAR 100,000 per month where Month 1's includes a SAR 90,000 invoice moved to Month 3 (Month 1 receives 10,000, Month 2 receives 100,000, Month 3 receives 190,000).

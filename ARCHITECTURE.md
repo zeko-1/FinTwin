@@ -189,7 +189,9 @@ PlanResult {
   months: { month, opening, receipts, payments, closing }[]     // 6 entries
   firstBreachMonth: number | null     // first month with closing < reserve
   minBalance, minBalanceMonth, endingCash,
-  drivers: { transactionId, label, month, amount, direction }[] // movements behind the first breach
+  drivers: { transactionId, label, month, amount, direction }[], // movements behind the first breach
+  windowFlags: { transactionId, expectedDate, reason: "onOrBeforeAsOf" | "rolledForward" | "outsideWindow",
+                 firstProjectedMonth: number | null }[] // null means there are no occurrences in the projection
 }
 
 OptionResult { movableMonth: number; plan: PlanResult; feasible: boolean;
@@ -235,10 +237,10 @@ The before/after hero comparison is **tested vs recommended** (both growth plans
 - The model covers **six calendar months**.
 - **Month 1 = the calendar month after the month that contains `asOfDate`.**
 - A transaction is placed by the month of its `expectedDate`:
-  - On or before `asOfDate`: excluded (already in opening cash).
+  - On or before `asOfDate`: exclude and flag that occurrence (already in opening cash). An ongoing monthly schedule still contributes future occurrences from Month 1.
   - After `asOfDate` but within the as-of month: **rolled forward into Month 1** and flagged "rolled forward".
   - After Month 6: excluded and flagged "outside window".
-- **Monthly recurrence:** the item occurs in every month from `max(1, month of expectedDate)` through Month 6. Day-of-month is irrelevant in the monthly model.
+- **Monthly recurrence:** the item occurs once in every month from `max(1, month of expectedDate)` through Month 6. A rolled-forward first occurrence counts once in Month 1. Day-of-month is irrelevant in the monthly model after window placement.
 - Excluded and rolled-forward items are listed in the import preview and on the dashboard.
 
 ### 7.2 Calculation
