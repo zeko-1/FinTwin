@@ -7,7 +7,7 @@ import { useStore } from "zustand";
 import { createStore } from "zustand/vanilla";
 import type { AppLocale } from "@/app/locales";
 import { formatSar } from "@/modules/cash-engine/money";
-import { createIndexedDbAdapter } from "@/modules/storage";
+import { storageForSession } from "@/modules/storage";
 import { DataIcon } from "../data/data-icon";
 import { loadDashboard, type DashboardData } from "./baseline";
 import { Forecast } from "./forecast";
@@ -41,7 +41,7 @@ export function DashboardScreen({
 
   useEffect(() => {
     let current = true;
-    loadDashboard(createIndexedDbAdapter()).then(
+    loadDashboard(storageForSession({ mode: "demo" })).then(
       (data) => {
         if (current)
           setState(data ? { kind: "ready", data } : { kind: "empty" });

@@ -4,11 +4,15 @@ export const BASELINE_SCENARIO_PREFIX = "baseline:";
 export const LAB_PREVIEW_SCENARIO_PREFIX = "lab-preview:";
 
 export function isSavedScenario(scenario: Scenario) {
-  return (
-    !scenario.id.startsWith(BASELINE_SCENARIO_PREFIX) &&
-    (!scenario.id.startsWith(LAB_PREVIEW_SCENARIO_PREFIX) ||
-      scenario.savedAt !== undefined)
-  );
+  if (
+    scenario.kind === "baseline" ||
+    scenario.id.startsWith(BASELINE_SCENARIO_PREFIX)
+  )
+    return false;
+  const preview =
+    scenario.kind === "preview" ||
+    scenario.id.startsWith(LAB_PREVIEW_SCENARIO_PREFIX);
+  return !preview || scenario.savedAt !== undefined;
 }
 
 export type ExportBundle = {

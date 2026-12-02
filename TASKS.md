@@ -286,7 +286,7 @@ Priorities follow `PRD.md` section 3: **P0** = T1 to T9, **P1** = T10 to T14, ha
 
 **Hosted verification (2026-12-02):** The human selected the existing, empty FinTwin project in Sydney for testing (D-023). Both migrations applied from zero, all 158 pgTAP assertions passed, and a separate read confirmed RLS on all eight app tables and zero remaining test rows. App lint, type check, 166 Vitest tests and build passed. Local `supabase db reset` and the Docker-based test runner were not run on the chosen hosted path. The application still uses the demo adapter until T17 and was not deployed.
 
-### [ ] T17: SupabaseAdapter and mode switching
+### [x] T17: SupabaseAdapter and mode switching
 **Scope**
 - `SupabaseAdapter` implementing `StorageAdapter` in `modules/storage`; adapter chosen by session state (signed in: Supabase; demo mode: IndexedDB).
 - One shared **contract test suite** run against both adapters.
@@ -299,6 +299,8 @@ Priorities follow `PRD.md` section 3: **P0** = T1 to T9, **P1** = T10 to T14, ha
 - No page or view imports a Supabase client directly.
 
 **Out of scope:** login screens.
+
+**Verification (2026-12-02):** The shared contract passed for IndexedDB and Sydney Supabase with a real session for a temporary fictional owner. The migration and RLS checks passed, and all fixture records were removed. Tests confirm one mode cannot read or clear the other mode's records, unsafe reads are rejected, and exports include hidden previews only as data, not saved decisions. Lint, type check, and 201 local tests passed with two test workers. The hosted test is opt-in and passed separately. Next.js produced and served the production build using `npm run build -- --webpack` after Turbopack hit Windows resource error 1450. Local Arabic and English routes returned 200 with the configured CSP. The browser access host was unavailable for a fresh interactive walkthrough. Existing pages still use demo mode until T18 provides sign-in. No application deployment.
 
 ### [ ] T18: Authentication and demo mode
 **Scope**

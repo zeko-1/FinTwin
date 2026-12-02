@@ -10,7 +10,7 @@ import {
   reportFilename,
   type ReportSource,
 } from "@/modules/reports/report-model";
-import { createIndexedDbAdapter } from "@/modules/storage";
+import { storageForSession } from "@/modules/storage";
 import { loadReportSource } from "../../report-source";
 import { decisionHref } from "../history";
 
@@ -31,7 +31,7 @@ export function PrintScreen({
   useEffect(() => {
     if (!runId) return;
     let active = true;
-    loadReportSource(createIndexedDbAdapter(), runId, unnamed).then(
+    loadReportSource(storageForSession({ mode: "demo" }), runId, unnamed).then(
       (data) => {
         if (active) setSource(data);
       },

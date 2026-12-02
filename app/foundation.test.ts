@@ -34,9 +34,71 @@ describe("security headers", () => {
     const policy = contentSecurityPolicy("page-nonce", false);
     expect(policy).toContain("script-src 'self' 'nonce-page-nonce';");
     expect(policy).toContain("font-src 'self';");
+    expect(policy).toContain("connect-src 'self';");
     expect(policy).toContain("frame-ancestors 'none'");
     expect(policy).not.toContain("'unsafe-eval'");
   });
+
+  it.each([
+    "https://project.supabase.co",
+    "https://project.supabase.co/",
+    "https://db.example.test:8443",
+  ])(
+    "adds %s as a single connection origin without widening other directives",
+    (url) => {
+      const baseline = contentSecurityPolicy("page-nonce", false);
+      const origin = new URL(url).origin;
+      expect(contentSecurityPolicy("page-nonce", false, url)).toBe(
+        baseline.replace(
+          "connect-src 'self';",
+          `connect-src 'self' ${origin};`,
+        ),
+      );
+    },
+  );
+
+  it.each([
+    "",
+    "https://*.supabase.co",
+    "https://project.supabase.co; script-src *",
+    "https://project.supabase.co\n*",
+    " https://project.supabase.co",
+    "https://project.supabase.co/api",
+    "https://project.supabase.co/?query=1",
+    "https://project.supabase.co/#fragment",
+    "https://name:dummy@project.supabase.co",
+    "https://project%2esupabase.co",
+    "https://project.supabase.co\\",
+    "https://project..supabase.co",
+    "https://project.supabase.co:invalid",
+    "http://project.supabase.co",
+    "wss://project.supabase.co",
+    "//project.supabase.co",
+    "data:text/plain,hello",
+    "http://127.1:54321",
+  ])("ignores a non-origin or unsafe Supabase setting %j", (url) => {
+    for (const development of [false, true]) {
+      expect(contentSecurityPolicy("page-nonce", development, url)).toBe(
+        contentSecurityPolicy("page-nonce", development),
+      );
+    }
+  });
+
+  it.each(["localhost", "127.0.0.1", "[::1]"])(
+    "permits local HTTP at %s only in development",
+    (host) => {
+      const url = `http://${host}:54321`;
+      expect(contentSecurityPolicy("page-nonce", true, url)).toBe(
+        contentSecurityPolicy("page-nonce", true).replace(
+          "connect-src 'self';",
+          `connect-src 'self' ${url};`,
+        ),
+      );
+      expect(contentSecurityPolicy("page-nonce", false, url)).toBe(
+        contentSecurityPolicy("page-nonce", false),
+      );
+    },
+  );
 
   it("adds HSTS in production only", () => {
     expect(

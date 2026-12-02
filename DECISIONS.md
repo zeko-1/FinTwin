@@ -140,6 +140,12 @@ Purpose: record anything that deviates from, or is not covered by, `PRD.md`, `AR
 - Decision: The human deferred deployment of the FinTwin application and selected the existing, empty FinTwin project in Sydney (`ap-southeast-2`) instead of creating one in Singapore or setting up Docker. This project is used only for testing even though Supabase labels a standalone project's main database `production`. The application remains local. No other project, hosted config, auth provider, or application environment key was changed. The app adapter and authentication are later tasks. The hosted app check for Milestone B has not been performed.
 - **Verification:** The approved database had no public app relations, migration history or auth users before the two migrations were applied. Both SQL suites ran through the Supabase Management query command with TAP counts and failure checks inside transactions that rolled back. All 97 RLS/integrity and 61 RPC checks passed. A separate read confirmed both migration versions, RLS on all eight app tables, and zero remaining application or auth user rows. No remote reset was performed. Local `db reset` and the Docker-based Windows runner were not used. Supabase CLI 3.2.0 config validation, lint, type check, 166 Vitest tests and the app build passed. The demo's IndexedDB storage remains unchanged.
 
+### D-024: Preserve saved-decision metadata in Supabase
+- Date: 2026-12-02
+- Task: T17 · Status: user-approved and verified on the Sydney test project
+- Decision: Add `scenario_kind` and `saved_at` in a forward-only migration. Supabase uses UUIDs, so it cannot infer scenario purpose from the legacy demo ID prefixes. Baselines remain hidden, previews appear in decision history only after an explicit save, and exports include all scenarios. Keep existing demo records and IDs unchanged. RLS remains enabled and only `saved_at`, not the scenario kind, is editable by writers.
+- Verification: The shared adapter contract passed against IndexedDB and the hosted Supabase Data API with a signed-in fictional owner and a publishable key. The fictional account and company were removed, and separate queries confirmed the account, company and storage rows were gone, RLS stayed enabled, and the new column privileges were correct. T17 does not expose a login screen or move demo data to Supabase. The application was not deployed.
+
 ## Pending human decisions (record the answer here)
 
 - **Data region** for the Supabase production project (choose before creating it): ______

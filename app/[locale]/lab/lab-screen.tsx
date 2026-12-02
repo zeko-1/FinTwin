@@ -9,7 +9,7 @@ import { formatSar, halalasToSar } from "@/modules/cash-engine/money";
 import { LabComparison } from "@/modules/cash-lab/comparison";
 import { NextStepCard } from "@/modules/cash-lab/next-step-card";
 import type { Snapshot } from "@/modules/schemas";
-import { createIndexedDbAdapter } from "@/modules/storage";
+import { storageForSession } from "@/modules/storage";
 import { monthLabel } from "../dashboard/labels";
 import { ReportDownload } from "../report-download";
 import { ReportPlanStats } from "../report-plan-stats";
@@ -41,7 +41,7 @@ export function LabScreen({
 
   useEffect(() => {
     let current = true;
-    loadLabSnapshot(createIndexedDbAdapter()).then(
+    loadLabSnapshot(storageForSession({ mode: "demo" })).then(
       (snapshot) => {
         if (!current) return;
         if (!snapshot) {
@@ -137,7 +137,7 @@ export function LabScreen({
     store.setState({ busy: true, errors: {}, failed: false });
     try {
       const stored = await runLabPreview(
-        createIndexedDbAdapter(),
+        storageForSession({ mode: "demo" }),
         snapshot,
         result.overrides,
       );

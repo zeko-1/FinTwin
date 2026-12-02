@@ -2,7 +2,7 @@ import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import type { AppLocale } from "@/app/locales";
-import { createIndexedDbAdapter } from "@/modules/storage";
+import { storageForSession } from "@/modules/storage";
 import { decisionHref } from "../decisions/history";
 import { saveLabDecision } from "./preview";
 
@@ -32,7 +32,7 @@ export function SaveDecision({
           setState("busy");
           try {
             const { scenario, run } = await saveLabDecision(
-              createIndexedDbAdapter(),
+              storageForSession({ mode: "demo" }),
               runId,
             );
             router.push(decisionHref(locale, scenario.id, run.id));

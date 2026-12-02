@@ -5,7 +5,7 @@ import { useTranslations } from "next-intl";
 import { useState } from "react";
 import type { AppLocale } from "@/app/locales";
 import { formatSar } from "@/modules/cash-engine/money";
-import { createIndexedDbAdapter } from "@/modules/storage";
+import { storageForSession } from "@/modules/storage";
 import { loadReportSource } from "./report-source";
 
 export function ReportDownload({
@@ -27,7 +27,11 @@ export function ReportDownload({
     setState("busy");
     try {
       const [source, { downloadReport }] = await Promise.all([
-        loadReportSource(createIndexedDbAdapter(), runId, t("report.unnamed")),
+        loadReportSource(
+          storageForSession({ mode: "demo" }),
+          runId,
+          t("report.unnamed"),
+        ),
         import("@/modules/reports/report-document"),
       ]);
       await downloadReport({

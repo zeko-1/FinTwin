@@ -6,7 +6,7 @@ import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 import type { AppLocale } from "@/app/locales";
 import { formatSar } from "@/modules/cash-engine/money";
-import { createIndexedDbAdapter } from "@/modules/storage";
+import { storageForSession } from "@/modules/storage";
 import { monthLabel } from "../dashboard/labels";
 import { decisionHref } from "../decisions/history";
 import { RecordDate } from "../decisions/record-date";
@@ -36,7 +36,7 @@ export function RerunScreen({
   useEffect(() => {
     let current = true;
     const request = id
-      ? prepareRerun(createIndexedDbAdapter(), id)
+      ? prepareRerun(storageForSession({ mode: "demo" }), id)
       : Promise.resolve(null);
     request.then(
       (result) => {
@@ -103,7 +103,7 @@ export function RerunScreen({
     setStatus("working");
     try {
       const result = await rerunSavedDecision(
-        createIndexedDbAdapter(),
+        storageForSession({ mode: "demo" }),
         scenario.id,
         latest.id,
       );

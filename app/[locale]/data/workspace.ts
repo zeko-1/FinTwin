@@ -2,7 +2,7 @@ import { createStore, type StoreApi } from "zustand/vanilla";
 import { DEMO_DISTRIBUTOR_SNAPSHOT } from "@/fixtures/saudi-distributor";
 import type { ExcelColumn, ExcelRow } from "@/modules/inputs/excel-contract";
 import { snapshotSchema, type Snapshot } from "@/modules/schemas";
-import { createIndexedDbAdapter } from "@/modules/storage";
+import { storageForSession } from "@/modules/storage";
 import {
   blankRow,
   buildSnapshot,
@@ -39,7 +39,7 @@ type Workspace = {
 };
 export type WorkspaceStore = StoreApi<Workspace>;
 
-const storage = createIndexedDbAdapter();
+const storage = storageForSession({ mode: "demo" });
 const demo = DEMO_DISTRIBUTOR_SNAPSHOT;
 let browserStore: WorkspaceStore | undefined;
 

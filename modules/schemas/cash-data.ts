@@ -78,15 +78,21 @@ export const scenarioOverridesSchema = z.strictObject({
   lockedTransactionIds: z.array(idSchema),
 });
 
-export const scenarioSchema = z.strictObject({
-  id: idSchema,
-  companyId: idSchema,
-  snapshotId: idSchema,
-  name: nonBlankText(160),
-  overrides: scenarioOverridesSchema,
-  createdAt: timestampSchema,
-  savedAt: timestampSchema.optional(),
-});
+export const scenarioSchema = z
+  .strictObject({
+    id: idSchema,
+    companyId: idSchema,
+    snapshotId: idSchema,
+    name: nonBlankText(160),
+    overrides: scenarioOverridesSchema,
+    createdAt: timestampSchema,
+    savedAt: timestampSchema.optional(),
+    // Ordinary decisions omit kind. Older local records use the existing ID prefixes.
+    kind: z.enum(["baseline", "preview"]).optional(),
+  })
+  .refine(({ kind, savedAt }) => kind !== "baseline" || savedAt === undefined, {
+    path: ["savedAt"],
+  });
 
 export type Transaction = z.infer<typeof transactionSchema>;
 export type Snapshot = z.infer<typeof snapshotSchema>;

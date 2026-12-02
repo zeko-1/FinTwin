@@ -6,7 +6,7 @@ import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 import type { AppLocale } from "@/app/locales";
 import type { RunResult, Scenario, Snapshot } from "@/modules/schemas";
-import { createIndexedDbAdapter } from "@/modules/storage";
+import { storageForSession } from "@/modules/storage";
 import { DecisionSummary } from "./decision-summary";
 import {
   decisionCompanyId,
@@ -49,7 +49,7 @@ export function DecisionsScreen({ locale }: { locale: AppLocale }) {
 
   useEffect(() => {
     let current = true;
-    createIndexedDbAdapter()
+    storageForSession({ mode: "demo" })
       .listScenarios(decisionCompanyId)
       .then(
         (rows) => {
@@ -67,7 +67,7 @@ export function DecisionsScreen({ locale }: { locale: AppLocale }) {
   useEffect(() => {
     if (!scenarioId) return;
     let current = true;
-    listDecisionHistory(createIndexedDbAdapter(), scenarioId).then(
+    listDecisionHistory(storageForSession({ mode: "demo" }), scenarioId).then(
       (rows) => {
         if (current) setHistory({ scenarioId, runs: rows });
       },
@@ -86,10 +86,10 @@ export function DecisionsScreen({ locale }: { locale: AppLocale }) {
     const finish = (snapshot: Snapshot | null) => {
       if (current) setSource({ key: snapshotId, snapshot });
     };
-    readHistoricalSnapshot(createIndexedDbAdapter(), snapshotId).then(
-      finish,
-      () => finish(null),
-    );
+    readHistoricalSnapshot(
+      storageForSession({ mode: "demo" }),
+      snapshotId,
+    ).then(finish, () => finish(null));
     return () => {
       current = false;
     };
