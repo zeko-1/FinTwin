@@ -294,6 +294,26 @@
     "blockedReview": "The saved decision cannot be applied as-is to the latest data. No new result was created. You can set up a new test in the Lab.",
     "rerunError": "Could not rerun the decision. Older results are unchanged. Try again."
   },
+  "report": {
+    "title": "Cash decision report",
+    "download": "Download PDF report",
+    "preparing": "Preparing report…",
+    "started": "The report download has started.",
+    "downloadFailed": "The download could not start. Try again or open the printable report.",
+    "openPrint": "Open printable report",
+    "print": "Print or save PDF",
+    "printHint": "Choose Save as PDF in your browser’s print dialog.",
+    "unavailable": "This stored run is not available for a report in this browser.",
+    "backLab": "Back to Cash Lab",
+    "minimum": "Lowest month-end balance",
+    "firstBreach": "First month below reserve",
+    "endingCash": "Month 6 closing balance",
+    "none": "None",
+    "breachMonth": "Month {month}",
+    "unnamed": "Cash Lab decision",
+    "additionalAssumptions": "Additional assumptions in the stored run: {count}.",
+    "footer": "Month-end projections use the assumptions recorded at the time of the run."
+  },
   "decision": {
     "option": {
       "belowReserve": "The projected balance at the end of month {breachMonth} is {shortfallHalalas} below the reserve."

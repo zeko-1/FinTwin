@@ -11,6 +11,8 @@ import { NextStepCard } from "@/modules/cash-lab/next-step-card";
 import type { Snapshot } from "@/modules/schemas";
 import { createIndexedDbAdapter } from "@/modules/storage";
 import { monthLabel } from "../dashboard/labels";
+import { ReportDownload } from "../report-download";
+import { ReportPlanStats } from "../report-plan-stats";
 import { parseDraft, receiptFields } from "./draft";
 import { ManualForm } from "./manual-form";
 import { loadLabSnapshot, runLabPreview } from "./preview";
@@ -30,6 +32,7 @@ export function LabScreen({
 }) {
   const t = useTranslations("lab");
   const shared = useTranslations("data");
+  const report = useTranslations("report");
   const [state, setState] = useState<Load>({ kind: "loading" });
   const [attempt, setAttempt] = useState(0);
   const [store] = useState(getLabWorkspace);
@@ -198,6 +201,16 @@ export function LabScreen({
             }
           />
           <NextStepCard run={run} money={money} />
+          <section className="lab-card" aria-labelledby="lab-report-heading">
+            <h2 id="lab-report-heading">{report("title")}</h2>
+            <ReportPlanStats run={run} locale={locale} />
+            <ReportDownload
+              key={run.id}
+              locale={locale}
+              runId={run.id}
+              from="lab"
+            />
+          </section>
           <SaveDecision locale={locale} runId={run.id} />
         </div>
       )}

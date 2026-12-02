@@ -73,6 +73,7 @@ export default async function DecisionsPage({ params }: Props) {
             dashboard: messages.dashboard,
             lab: messages.lab,
             decision: messages.decision,
+            report: messages.report,
           }}
           timeZone="UTC"
         >

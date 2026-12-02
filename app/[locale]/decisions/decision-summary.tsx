@@ -4,6 +4,8 @@ import type { AppLocale } from "@/app/locales";
 import { formatSar } from "@/modules/cash-engine/money";
 import { NextStepCard } from "@/modules/cash-lab/next-step-card";
 import type { RunResult, Scenario, Snapshot } from "@/modules/schemas";
+import { ReportDownload } from "../report-download";
+import { ReportPlanStats } from "../report-plan-stats";
 import { RecordDate } from "./record-date";
 
 export function DecisionSummary({
@@ -19,7 +21,6 @@ export function DecisionSummary({
 }) {
   const t = useTranslations("decisions");
   const shared = useTranslations("dashboard");
-  const lab = useTranslations("lab.result");
   const reserve = run.explanationFacts.reserveHalalas;
   const money = (value: number) => formatSar(value, locale);
   return (
@@ -67,31 +68,16 @@ export function DecisionSummary({
             </div>
           )}
         </dl>
-        <h3 className="lab-min-title">{lab("minimum")}</h3>
-        <div className="lab-mins">
-          <div className="lab-min lab-min-tested">
-            <p>{lab("tested")}</p>
-            <strong>
-              <bdi>{money(run.tested.minBalance)}</bdi>
-            </strong>
-          </div>
-          {run.recommended && (
-            <div className="lab-min lab-min-alternative">
-              <p>
-                {t("recommendedPlan", { month: run.recommended.movableMonth })}
-              </p>
-              <strong>
-                <bdi>{money(run.recommended.plan.minBalance)}</bdi>
-              </strong>
-            </div>
-          )}
+        <ReportPlanStats run={run} locale={locale} />
+        <div className="report-actions">
+          <ReportDownload key={run.id} locale={locale} runId={run.id} />
+          <Link
+            className="lab-button lab-secondary"
+            href={`/${locale}/lab?${new URLSearchParams({ rerun: scenario.id })}`}
+          >
+            {t("rerun")}
+          </Link>
         </div>
-        <Link
-          className="lab-button lab-primary"
-          href={`/${locale}/lab?${new URLSearchParams({ rerun: scenario.id })}`}
-        >
-          {t("rerun")}
-        </Link>
       </section>
       <NextStepCard run={run} money={money} />
     </div>

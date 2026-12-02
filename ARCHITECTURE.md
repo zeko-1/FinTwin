@@ -53,7 +53,7 @@ It is a **planning tool only**. It never moves or holds money, sends collection 
 | Excel | SheetJS (`xlsx`), client-side, with preview |
 | LLM | **Gemini, server-side only**, function calling |
 | Speech | Web Speech API (`ar-SA`) on the chosen demo browser (Chrome desktop). Typed input always available |
-| PDF | `@react-pdf/renderer` **in the browser**, embedded Arabic and Latin fonts, language follows the active locale. Fallback: print-optimized HTML view (`window.print()`) fed by the same stored run |
+| PDF | `jspdf` **in the browser** (D-004), embedded Arabic and Latin fonts, language follows the active locale. Fallback: print-optimized HTML view (`window.print()`) fed by the same stored run |
 | Auth | **Supabase Auth**: email magic link and Google sign-in. No passwords stored by us. Roles: owner, editor, viewer |
 | Database | **Supabase Postgres** with RLS (section 8). `@supabase/supabase-js` and `@supabase/ssr` |
 | Storage | `StorageAdapter` with two implementations: **IndexedDB** (demo mode) and **Supabase** (signed-in mode) |
@@ -482,7 +482,7 @@ Use separate Supabase projects for preview and production. Never point preview d
 
 ## 12. PDF export (browser only)
 
-- Generated in the browser from a **stored `RunResult`** via `@react-pdf/renderer` (dynamic import), embedded Arabic font. **No recalculation. No server route.**
+- Generated in the browser from a **stored `RunResult`** via `jspdf` (dynamic import, D-004), with embedded Arabic and Latin fonts. **No recalculation. No server route.**
 - Contents: decision compared, reserve and key results, cash chart, next-step card, snapshot and run dates, projection label.
 - The PDF is produced in the active language. Arabic is RTL and must have correct shaping; English is LTR with the same template. Verify Arabic shaping and RTL early using the golden run, then check the English version.
 - Numbers use Latin digits in both languages.

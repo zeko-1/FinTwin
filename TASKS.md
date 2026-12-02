@@ -146,9 +146,9 @@ Priorities follow `PRD.md` section 3: **P0** = T1 to T9, **P1** = T10 to T14, ha
 
 **Out of scope:** PDF, Supabase, cross-device sync.
 
-### [ ] T9: PDF in the browser (Arabic and English)
+### [x] T9: PDF in the browser (Arabic and English)
 **Scope**
-- One-page PDF generated **in the browser** from a stored `RunResult` using `@react-pdf/renderer` (dynamic import) and embedded Arabic and Latin fonts in `public/fonts`. The PDF follows the active language. No recalculation, no server route.
+- One-page PDF generated **in the browser** from a stored `RunResult` using `jspdf` (dynamic import, approved in D-004) and embedded Arabic and Latin fonts in `public/fonts`. The PDF follows the active language. No recalculation, no server route.
 - Contents per `ARCHITECTURE.md` section 12. Download buttons on `/decisions` and `/lab`.
 - If direct rendering cannot meet Arabic quality, build the print-optimized HTML view fed by the same stored run and **stop for approval**; log in `DECISIONS.md` (D-004).
 

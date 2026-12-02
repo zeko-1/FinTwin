@@ -87,6 +87,7 @@ export default async function LabPage({ params, searchParams }: Props) {
             dashboard: messages.dashboard,
             decision: messages.decision,
             decisions: messages.decisions,
+            report: messages.report,
           }}
           timeZone="UTC"
         >

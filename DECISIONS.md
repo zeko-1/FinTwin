@@ -38,7 +38,9 @@ Purpose: record anything that deviates from, or is not covered by, `PRD.md`, `AR
 
 ### D-004: PDF generated in the browser from a stored run
 - Task: T9 · Proposed by: human · Status: approved (per PRD FR-10)
-- Decision: `@react-pdf/renderer` in the browser with embedded fonts, no recalculation, no server route. Fallback: print-optimized HTML view of the same run. Log the outcome here if the fallback is used.
+- Decision: generate the report in the browser with embedded fonts, without recalculation or a server route. The human approved replacing `@react-pdf/renderer` with `jspdf@4.2.1` on 2026-12-02 for one-click downloading. Keep the print-optimized HTML view of the same run available if direct generation fails.
+- T9 investigation (2026-12-02): in production Chrome, the unchanged CSP rejected Yoga's embedded `data:` WebAssembly input and WASM compilation. The approved PDF generator uses the browser's existing CSP as-is.
+- Milestone A handoff (2026-12-02): the human confirmed that the browser PDF download worked and authorized starting T10. The automated tests cover both locales and the unchanged historical run after a rerun.
 
 ### D-005: Monthly engine only
 - Task: T2 · Proposed by: human · Status: approved
@@ -121,6 +123,7 @@ Purpose: record anything that deviates from, or is not covered by, `PRD.md`, `AR
 (name, version, reason, task, date)
 
 - `@types/node` 22.20.5 and `@types/react` 19.3.0. Development-only types required by Next.js to type-check a strict TypeScript App Router project. Approved by the human for T0 on 2026-12-02.
+- `jspdf` 4.2.1. Generate a one-page Arabic/English PDF directly from a stored run without WebAssembly or CSP changes. Approved by the human for T9 on 2026-12-02 as a replacement for `@react-pdf/renderer` (D-004).
 
 ## Ideas (not approved, not to be implemented)
 (Agent: add ideas here instead of building them.)

@@ -1,0 +1,222 @@
+@font-face {
+  font-family: "FinTwin Report Latin";
+  src: url("/fonts/NotoSans-Regular.ttf") format("truetype");
+  font-display: swap;
+}
+
+.report-page {
+  max-inline-size: 202mm;
+  margin-inline: auto;
+  padding: 1rem;
+}
+.print-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem 1rem;
+  justify-content: space-between;
+  align-items: start;
+  margin-block-end: 0.75rem;
+}
+.print-toolbar :is(a, button) {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 2.75rem;
+  padding-inline: 0.8rem;
+  border: 1px solid #70584d;
+  border-radius: 0.5rem;
+  background: #cbbbab;
+}
+.print-toolbar button {
+  background: #a5bcd6;
+  font-weight: 700;
+}
+.print-toolbar p {
+  margin-block-start: 0.2rem;
+  font-size: 0.8rem;
+}
+.print-toolbar :is(a, button):focus-visible {
+  outline: 2px solid #231815;
+  outline-offset: 3px;
+}
+
+.print-report {
+  color: #231815;
+  background: #fff;
+  padding: clamp(0.8rem, 3vw, 1.5rem);
+  border-radius: 0.7rem;
+  font-family: "FinTwin Report Latin", "Noto Sans Arabic", sans-serif;
+  font-size: 14px;
+  line-height: 1.45;
+}
+.print-report[dir="rtl"] {
+  font-family: "Noto Sans Arabic", "FinTwin Report Latin", sans-serif;
+}
+.print-report h1 {
+  font-size: 1.85em;
+  line-height: 1.2;
+  font-weight: 750;
+}
+.print-report h2 {
+  font-size: 1.15em;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+.print-report h3,
+.print-report figcaption {
+  font-weight: 680;
+}
+.print-number,
+.print-brand {
+  font-family: "FinTwin Report Latin", "Noto Sans Arabic", sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+.print-brand {
+  letter-spacing: 0.12em;
+  font-size: 0.8em;
+}
+.print-muted {
+  color: #5d4b42;
+  font-size: 0.86em;
+}
+.print-report-header {
+  border-block-end: 2px solid #4a2e27;
+  padding-block-end: 0.55em;
+  margin-block-end: 0.55em;
+}
+.print-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.2em 1em;
+  margin-block-start: 0.5em;
+}
+.print-meta dt {
+  color: #5d4b42;
+  font-size: 0.82em;
+}
+.print-plans,
+.print-next-grid,
+.print-assumptions ul {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.35em 0.65em;
+}
+.print-panel {
+  border: 1px solid #d8cabc;
+  border-radius: 0.45em;
+  padding: 0.45em 0.65em;
+  background: #f9f5ef;
+}
+.print-plans dl > div {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 0.35em;
+}
+.print-plans dd {
+  font-weight: 680;
+}
+.print-chart,
+.print-next {
+  margin-block-start: 0.55em;
+}
+.print-chart svg {
+  display: block;
+  inline-size: 100%;
+  block-size: 8em;
+}
+.print-legend,
+.print-months {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.2em 0.9em;
+  font-size: 0.8em;
+}
+.print-legend li {
+  display: flex;
+  align-items: center;
+  gap: 0.28em;
+}
+.print-legend i {
+  inline-size: 1em;
+  block-size: 0.2em;
+}
+.print-months {
+  justify-content: space-between;
+  padding-inline: 2.8%;
+}
+.print-headline {
+  margin-block: 0.2em;
+  padding: 0.2em 0.5em;
+  background: #d8e5f2;
+  border-radius: 0.35em;
+  font-size: 1.12em;
+  font-weight: 700;
+}
+.print-hold {
+  color: #4d0e12;
+  background: #f5e6e5;
+}
+.print-next-grid {
+  margin-block: 0.35em;
+}
+.print-next-grid dt {
+  font-weight: 700;
+  color: #4a2e27;
+  font-size: 0.86em;
+}
+.print-assumptions {
+  border-block-start: 1px solid #d8cabc;
+  padding-block-start: 0.2em;
+  font-size: 0.83em;
+}
+.print-assumptions span {
+  color: #5d4b42;
+}
+.print-report footer {
+  border-block-start: 1px solid #d8cabc;
+  margin-block-start: 0.55em;
+  padding-block-start: 0.25em;
+}
+
+@media screen and (max-width: 500px) {
+  .print-report {
+    font-size: 13px;
+  }
+  .print-plans,
+  .print-next-grid,
+  .print-assumptions ul {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@page {
+  size: A4;
+  margin: 12mm;
+}
+@media print {
+  body:has(.report-page) {
+    min-block-size: 0;
+    background: white;
+  }
+  body:has(.report-page) > header,
+  .print-toolbar {
+    display: none;
+  }
+  .report-page,
+  .print-report {
+    inline-size: auto;
+    max-inline-size: none;
+    padding: 0;
+    margin: 0;
+    border-radius: 0;
+  }
+  .print-report {
+    font-size: 9.5pt;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+  .print-panel,
+  .print-report-header {
+    break-inside: avoid;
+  }
+}

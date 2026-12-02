@@ -1,21 +1,8 @@
 import { useTranslations } from "next-intl";
 import type { RunResult } from "@/modules/schemas";
+import { RunNextStep } from "@/modules/reports/result-content";
 
-export function localizeParams(
-  params: Readonly<Record<string, number | string>>,
-  money: (halalas: number) => string,
-) {
-  return Object.fromEntries(
-    Object.entries(params).map(([key, value]) => [
-      key,
-      typeof value === "number" && key.endsWith("Halalas")
-        ? money(value)
-        : typeof value === "string" && /^\d{4}-\d{2}-\d{2}$/u.test(value)
-          ? `\u2066${value}\u2069`
-          : value,
-    ]),
-  );
-}
+export { localizeParams } from "@/modules/reports/result-content";
 
 export function NextStepCard({
   run,
@@ -24,61 +11,58 @@ export function NextStepCard({
   run: RunResult;
   money: (halalas: number) => string;
 }) {
-  const t = useTranslations();
-  const { nextStep, assumptions } = run;
-  const params = localizeParams(nextStep.params, money);
+  const translate = useTranslations();
   return (
-    <section className="lab-card lab-next" aria-labelledby="lab-next-heading">
-      <h2 id="lab-next-heading">{t("lab.next.title")}</h2>
-      <p
-        className={`lab-recommendation${nextStep.action === "hold" ? " lab-hold" : ""}`}
-      >
-        {t(nextStep.headlineKey, params)}
-      </p>
-      <p>{t(nextStep.reasonKey, params)}</p>
-      {nextStep.remainingGap !== undefined && (
-        <p className="lab-remaining">
-          <span>{t("lab.next.gap")}</span>{" "}
-          <strong>
-            <bdi>{money(nextStep.remainingGap)}</bdi>
-          </strong>
-        </p>
+    <RunNextStep run={run} money={money} translate={translate}>
+      {(card) => (
+        <section
+          className="lab-card lab-next"
+          aria-labelledby="lab-next-heading"
+        >
+          <h2 id="lab-next-heading">{card.title}</h2>
+          <p
+            className={
+              card.action === "hold"
+                ? "lab-recommendation lab-hold"
+                : "lab-recommendation"
+            }
+          >
+            {card.headline}
+          </p>
+          <p>{card.reason}</p>
+          {card.gap && (
+            <p className="lab-remaining">
+              <span>{card.gap.label}</span>{" "}
+              <strong>
+                <bdi>{card.gap.money}</bdi>
+              </strong>
+            </p>
+          )}
+          <dl className="lab-next-detail">
+            {card.rows.map((row) => (
+              <div key={row.heading}>
+                <dt>{row.heading}</dt>
+                <dd>{row.text}</dd>
+              </div>
+            ))}
+          </dl>
+          <details className="lab-disclosure">
+            <summary>{card.rerun.heading}</summary>
+            <p>{card.rerun.text}</p>
+          </details>
+          <details className="lab-disclosure">
+            <summary>{card.assumptions.heading}</summary>
+            <ul className="lab-assumptions">
+              {card.assumptions.rows.map((item, index) => (
+                <li key={index}>
+                  {item.text}
+                  <small>{item.status}</small>
+                </li>
+              ))}
+            </ul>
+          </details>
+        </section>
       )}
-      <dl className="lab-next-detail">
-        <div>
-          <dt>{t("lab.next.tradeOff")}</dt>
-          <dd>{t(nextStep.tradeOffKey, params)}</dd>
-        </div>
-        <div>
-          <dt>{t("lab.next.action")}</dt>
-          <dd>{t(nextStep.nextActionKey, params)}</dd>
-        </div>
-        <div>
-          <dt>{t("lab.next.verify")}</dt>
-          <dd>{t(nextStep.assumptionToVerifyKey, params)}</dd>
-        </div>
-      </dl>
-      <details className="lab-disclosure">
-        <summary>{t("lab.next.rerun")}</summary>
-        <p>{t(nextStep.rerunConditionKey, params)}</p>
-      </details>
-      <details className="lab-disclosure">
-        <summary>{t("lab.next.assumptions")}</summary>
-        <ul className="lab-assumptions">
-          {assumptions.map((item, index) => (
-            <li key={`${item.key}-${index}`}>
-              {t(item.key, localizeParams(item.params, money))}
-              <small>
-                {t(
-                  item.confirmedByUser
-                    ? "lab.next.reviewed"
-                    : "lab.next.unreviewed",
-                )}
-              </small>
-            </li>
-          ))}
-        </ul>
-      </details>
-    </section>
+    </RunNextStep>
   );
 }
