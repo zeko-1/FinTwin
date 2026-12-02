@@ -137,6 +137,69 @@
 .data-source-demo {
   background: #c6cdd2;
 }
+.data-excel-source {
+  display: grid;
+  align-content: start;
+  gap: 0.35rem;
+}
+.data-excel-source .data-source[data-targeted="true"] {
+  border-color: var(--data-blue-ink);
+  background: var(--data-blue);
+}
+.data-excel-template {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.55rem 0.8rem;
+  padding: 0.65rem 0.8rem;
+}
+.data-excel-template p {
+  flex: 1 1 20rem;
+  font-size: 0.82rem;
+  overflow-wrap: anywhere;
+}
+.data-excel-review,
+.data-excel-rows,
+.data-excel-row {
+  display: grid;
+  gap: 0.65rem;
+}
+.data-excel-filename,
+.data-excel-values > div {
+  overflow-wrap: anywhere;
+}
+.data-excel-row {
+  padding: 0.65rem;
+  border: 1px solid var(--data-line);
+  border-radius: 0.7rem;
+}
+.data-excel-row[data-issue="true"] {
+  border-color: #936053;
+}
+.data-excel-row-head,
+.data-excel-flags,
+.data-excel-row-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem 0.55rem;
+}
+.data-excel-row-head h3 {
+  font-size: 0.92rem;
+  font-weight: 700;
+}
+.data-excel-row-controls {
+  margin-inline-start: auto;
+}
+.data-excel-values {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.45rem 0.75rem;
+  font-size: 0.83rem;
+}
+.data-excel-values dt {
+  font-weight: 650;
+}
 .data-source strong,
 .data-source span span {
   display: block;
@@ -451,8 +514,11 @@
   .data-summary {
     grid-template-columns: repeat(6, minmax(0, 1fr));
   }
-  .data-source {
-    grid-column: span 3;
+  .data-sources > :is(.data-source, .data-excel-source) {
+    grid-column: span 2;
+  }
+  .data-excel-values {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
   }
   .data-summary-card {
     grid-column: span 2;
@@ -463,10 +529,9 @@
 }
 @media (min-width: 960px) {
   .data-grid-row {
-    grid-template-columns: minmax(0, 1.45fr) minmax(0, 0.85fr) minmax(
-        0,
-        1.05fr
-      ) minmax(0, 0.88fr) auto;
+    grid-template-columns:
+      minmax(0, 1.45fr) minmax(0, 0.85fr) minmax(0, 1.05fr)
+      minmax(0, 0.88fr) auto;
   }
   .data-grid-head {
     display: grid;

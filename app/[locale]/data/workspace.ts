@@ -1,6 +1,7 @@
 import { createStore, type StoreApi } from "zustand/vanilla";
 import { DEMO_DISTRIBUTOR_SNAPSHOT } from "@/fixtures/saudi-distributor";
-import type { Snapshot } from "@/modules/schemas";
+import type { ExcelColumn, ExcelRow } from "@/modules/inputs/excel-contract";
+import { snapshotSchema, type Snapshot } from "@/modules/schemas";
 import { createIndexedDbAdapter } from "@/modules/storage";
 import {
   blankRow,
@@ -13,6 +14,7 @@ import {
   type DraftRow,
   type RowField,
 } from "./draft";
+import { reviewExcelRows } from "./excel-review";
 
 type Notice =
   | "demoLoaded"
@@ -20,15 +22,17 @@ type Notice =
   | "canceled"
   | "cleared"
   | "invalid"
+  | "excelChanged"
   | "saveFailed"
   | "clearFailed";
 type Workspace = {
   phase: "idle" | "loading" | "ready" | "failed";
-  source: "demo" | "manual" | null;
+  source: "demo" | "manual" | "excel" | null;
   busy: boolean;
   confirmClear: boolean;
   latest: Snapshot | null;
   draft: Draft | null;
+  excel: { fileName: string; rows: ExcelRow[] } | null;
   openRow: string | null;
   errors: DraftErrors | null;
   notice: Notice | null;
@@ -47,6 +51,7 @@ function newStore(): WorkspaceStore {
     confirmClear: false,
     latest: null,
     draft: null,
+    excel: null,
     openRow: null,
     errors: null,
     notice: null,
@@ -75,13 +80,74 @@ export async function loadLatest(store: WorkspaceStore) {
 }
 
 export function selectSource(store: WorkspaceStore, source: "demo" | "manual") {
-  const { draft } = store.getState();
+  const { draft, latest, excel } = store.getState();
+  const manualDraft = excel
+    ? latest
+      ? fromSnapshot(latest)
+      : emptyDraft()
+    : (draft ?? emptyDraft());
   store.setState({
     source,
-    draft: source === "demo" ? fromSnapshot(demo) : (draft ?? emptyDraft()),
+    excel: null,
+    draft: source === "demo" ? fromSnapshot(demo) : manualDraft,
+    ...(excel ? { errors: null, openRow: null } : {}),
     ...(source === "demo"
       ? { openRow: null, errors: null, notice: "demoLoaded" as const }
       : { notice: null }),
+  });
+}
+
+export function previewExcel(
+  store: WorkspaceStore,
+  fileName: string,
+  rows: ExcelRow[],
+) {
+  const { latest, draft, source, busy } = store.getState();
+  if (busy) return;
+  store.setState({
+    source: "excel",
+    excel: { fileName, rows },
+    draft:
+      source === "excel" && draft
+        ? draft
+        : latest
+          ? fromSnapshot(latest)
+          : emptyDraft(),
+    errors: null,
+    openRow: null,
+    notice: null,
+  });
+}
+
+export function editExcelRow(
+  store: WorkspaceStore,
+  rowNumber: number,
+  column: ExcelColumn,
+  value: string,
+) {
+  const { excel } = store.getState();
+  if (!excel) return;
+  const rows = excel.rows.map((row) =>
+    row.number === rowNumber
+      ? {
+          ...row,
+          values: { ...row.values, [column]: value },
+          invalidCells: row.invalidCells.filter((field) => field !== column),
+        }
+      : row,
+  );
+  store.setState({ excel: { ...excel, rows }, notice: null });
+}
+
+export function removeExcelRow(store: WorkspaceStore, rowNumber: number) {
+  const { excel } = store.getState();
+  if (!excel) return;
+  store.setState({
+    excel: {
+      ...excel,
+      rows: excel.rows.filter(({ number }) => number !== rowNumber),
+    },
+    notice: null,
   });
 }
 
@@ -152,6 +218,7 @@ export function cancelDraft(store: WorkspaceStore) {
   store.setState({
     draft: latest ? fromSnapshot(latest) : null,
     source: null,
+    excel: null,
     openRow: null,
     errors: null,
     notice: "canceled",
@@ -159,8 +226,8 @@ export function cancelDraft(store: WorkspaceStore) {
 }
 
 export async function saveDraft(store: WorkspaceStore) {
-  const { draft, latest, busy } = store.getState();
-  if (!draft || busy) return;
+  const { draft, latest, busy, excel } = store.getState();
+  if (!draft || busy || excel) return;
   const result = buildSnapshot(draft, {
     id: crypto.randomUUID(),
     companyId: demo.companyId,
@@ -192,6 +259,62 @@ export async function saveDraft(store: WorkspaceStore) {
   }
 }
 
+export async function saveExcel(store: WorkspaceStore) {
+  const { draft, excel, latest, busy } = store.getState();
+  if (!draft || !excel || busy) return;
+  const reviewed = reviewExcelRows(excel.rows, draft.asOfDate, latest);
+  const createdAt = new Date().toISOString();
+  const base = buildSnapshot(
+    { ...draft, rows: [] },
+    {
+      id: crypto.randomUUID(),
+      companyId: demo.companyId,
+      createdAt,
+      ...(latest ? { parentSnapshotId: latest.id } : {}),
+    },
+  );
+  if (
+    !base.success ||
+    reviewed.length === 0 ||
+    reviewed.some(({ transaction }) => !transaction)
+  ) {
+    store.setState({
+      errors: base.success ? null : base.errors,
+      notice: "invalid",
+    });
+    return;
+  }
+  store.setState({ busy: true, notice: null, errors: null });
+  try {
+    const [current] = await storage.listSnapshots(demo.companyId);
+    if (current?.id !== latest?.id) {
+      store.setState({ latest: current ?? null, notice: "excelChanged" });
+      return;
+    }
+    const transactions = reviewed.flatMap(({ transaction }) =>
+      transaction
+        ? [{ ...transaction, id: crypto.randomUUID(), updatedAt: createdAt }]
+        : [],
+    );
+    const snapshot = snapshotSchema.parse({
+      ...base.snapshot,
+      transactions: [...(current?.transactions ?? []), ...transactions],
+    });
+    await storage.saveSnapshot(snapshot);
+    store.setState({
+      latest: snapshot,
+      draft: fromSnapshot(snapshot),
+      source: null,
+      excel: null,
+      notice: "saved",
+    });
+  } catch {
+    store.setState({ notice: "saveFailed" });
+  } finally {
+    store.setState({ busy: false });
+  }
+}
+
 export async function clearDemo(store: WorkspaceStore) {
   if (store.getState().busy) return;
   store.setState({ busy: true, notice: null });
@@ -201,6 +324,7 @@ export async function clearDemo(store: WorkspaceStore) {
       latest: null,
       draft: null,
       source: null,
+      excel: null,
       confirmClear: false,
       openRow: null,
       errors: null,

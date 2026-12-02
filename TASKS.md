@@ -166,9 +166,9 @@ Priorities follow `PRD.md` section 3: **P0** = T1 to T9, **P1** = T10 to T14, ha
 
 ## Phase 3: Inputs and the Twin · P1
 
-### [ ] T10: Excel template and import preview
+### [x] T10: Excel template and import preview
 **Scope**
-- Downloadable `.xlsx` template and client-side importer in `modules/inputs`, following `SECURITY.md` section 4.
+- Downloadable `.xlsx` template and client-side importer in `modules/inputs`, following `SECURITY.md` section 6.
 - Preview shows amount, direction, category, due date, expected date, recurrence and movable status; flags invalid values, missing required fields, possible duplicates, rolled-forward and excluded items. User can **confirm or cancel**; nothing imports until confirmed; confirmation creates a new snapshot.
 
 **Acceptance criteria**

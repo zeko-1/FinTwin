@@ -14,7 +14,7 @@
     "description": "Review the opening balance, reserve, and scheduled movements before confirming.",
     "demoOnly": "Fictional data only",
     "loading": "Loading local data…",
-    "chooseSource": "Load the sample or enter fictional data manually.",
+    "chooseSource": "Try the sample, import an Excel file, or enter fictional data manually.",
     "storageNote": "Data is saved in this browser only.",
     "datePlaceholder": "YYYY-MM-DD",
     "emptyValue": "—",
@@ -28,6 +28,36 @@
     "sources": {
       "demo": "Load the distributor example and review it before saving.",
       "manual": "Enter the balance and add receipts and payments."
+    },
+    "excel": {
+      "upload": "Upload Excel",
+      "drop": "Choose an .xlsx file or drop it here.",
+      "reading": "Reading workbook…",
+      "template": "Download Excel template",
+      "templateHelp": "Keep the template headers and use one worksheet. Enter amounts in SAR and dates as YYYY-MM-DD. Use receipt or payment, none or monthly, and fixed or flexible. A blank expected date uses the due date.",
+      "preview": "Review Excel import",
+      "summary": "{count} movements to import. The current snapshot has {existing} movements.",
+      "notSaved": "Confirm to add the reviewed rows to the current movements and save a new snapshot. Nothing has been imported yet.",
+      "fixRows": "Rows needing correction or removal before confirming: {count}.",
+      "duplicate": "Possible duplicate",
+      "duplicateHelp": "Check possible duplicates against this file and the current snapshot. Remove duplicates you don’t want to count twice.",
+      "noRows": "No rows remain. Choose another workbook or cancel.",
+      "row": "Workbook row {number}",
+      "required": "Required value is missing.",
+      "chooseValue": "Choose a value",
+      "remove": "Remove row",
+      "cancel": "Cancel import",
+      "errors": {
+        "type": "Use an .xlsx file. .xls and .xlsm files are not accepted.",
+        "size": "The workbook must be 2 MB or smaller.",
+        "limits": "The worksheet may contain up to 1,000 rows including its header and 20 columns.",
+        "macros": "Workbooks with macros are not accepted.",
+        "format": "This file is not a readable .xlsx workbook for FinTwin.",
+        "headers": "Use the template’s column headers. Move any extra data outside the workbook before importing.",
+        "empty": "The worksheet has no movement rows to preview.",
+        "multiple": "Use one worksheet with the template’s headers.",
+        "chooseOne": "Choose one workbook at a time."
+      }
     },
     "actions": {
       "loadDemo": "Try sample data",
@@ -117,6 +147,7 @@
       "canceled": "Draft edits canceled. Saved data has not changed.",
       "cleared": "FinTwin demo data was cleared from this browser.",
       "invalid": "Review the marked fields before saving.",
+      "excelChanged": "The current snapshot changed in another tab. Review the updated movements and warnings before confirming again.",
       "saveFailed": "Data could not be saved. Your draft is still here.",
       "clearFailed": "Data could not be cleared.",
       "loadFailed": "Could not read local data from this browser."

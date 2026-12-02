@@ -110,6 +110,12 @@ Purpose: record anything that deviates from, or is not covered by, `PRD.md`, `AR
 - Task: T8 · Proposed by: agent · Status: approved by the human
 - Decision: The local scenario gains an optional `savedAt`. Explicit saving sets it on the existing record and keeps the original `RunResult` and its ID unchanged. Baselines are never shown. Reruns review the newest snapshot and then append a run under the same saved decision without rewriting the scenario's original snapshot or any older run. No IndexedDB migration or production schema change is required.
 
+### D-019: Append imported Excel rows to the current snapshot
+- Date: 2026-12-02
+- Task: T10 · Proposed by: agent · Status: approved by the human
+- Decision: After preview and confirmation, append reviewed Excel movements to the current schedule in a new immutable snapshot. Flag possible duplicates both within the workbook and against the current snapshot. Cancellation leaves the current and historical snapshots intact.
+- T10 handoff (2026-12-02): all 109 automated tests, lint, type check, and production build passed. Browser automation was unavailable for the manual picker and drag-and-drop check. With that limitation disclosed, the human explicitly directed closing T10 and starting T11.
+
 ## Pending human decisions (record the answer here)
 
 - **Data region** for the Supabase production project (choose before creating it): ______

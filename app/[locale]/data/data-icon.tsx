@@ -1,4 +1,5 @@
 const paths = {
+  upload: "M12 16V3m-5 5 5-5 5 5M4 16v5h16v-5",
   home: "M3 10.5 12 3l9 7.5V21h-6v-6H9v6H3z",
   layers: "m12 3 9 5-9 5-9-5 9-5Zm-9 9 9 5 9-5M3 16l9 5 9-5",
   chart: "M3 4v16h18M6 15l4-5 4 2 6-7",

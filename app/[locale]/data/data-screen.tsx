@@ -6,6 +6,9 @@ import { useEffect, useState } from "react";
 import { useStore } from "zustand";
 import type { AppLocale } from "@/app/locales";
 import type { DraftField } from "./draft";
+import { ExcelPreview } from "./excel-preview";
+import { reviewExcelRows } from "./excel-review";
+import { ExcelSource } from "./excel-source";
 import { TextField } from "./field";
 import { DataIcon } from "./data-icon";
 import { Transactions } from "./transactions";
@@ -14,7 +17,9 @@ import {
   clearDemo,
   getWorkspaceStore,
   loadLatest,
+  previewExcel,
   saveDraft,
+  saveExcel,
   selectSource,
   updateField,
 } from "./workspace";
@@ -33,10 +38,12 @@ export function DataScreen({ locale }: { locale: AppLocale }) {
   const t = useTranslations("data");
   const router = useRouter();
   const [store] = useState(getWorkspaceStore);
+  const [readingExcel, setReadingExcel] = useState(false);
   const {
     phase,
     source,
     draft,
+    excel,
     latest,
     openRow,
     errors,
@@ -70,14 +77,19 @@ export function DataScreen({ locale }: { locale: AppLocale }) {
     );
 
   const warning =
-    notice === "invalid" || notice === "saveFailed" || notice === "clearFailed";
+    notice === "invalid" ||
+    notice === "saveFailed" ||
+    notice === "clearFailed" ||
+    notice === "excelChanged";
+  const excelRows =
+    excel && draft ? reviewExcelRows(excel.rows, draft.asOfDate, latest) : null;
   return (
     <>
       <div className="data-sources">
         <button
           className="data-card data-source data-source-demo"
           type="button"
-          disabled={busy}
+          disabled={busy || readingExcel}
           aria-pressed={source === "demo"}
           onClick={() => {
             selectSource(store, "demo");
@@ -92,10 +104,16 @@ export function DataScreen({ locale }: { locale: AppLocale }) {
             <span>{t("sources.demo")}</span>
           </span>
         </button>
+        <ExcelSource
+          active={source === "excel"}
+          disabled={busy}
+          onReadingChange={setReadingExcel}
+          onPreview={(name, rows) => previewExcel(store, name, rows)}
+        />
         <button
           className="data-card data-source"
           type="button"
-          disabled={busy}
+          disabled={busy || readingExcel}
           aria-pressed={source === "manual"}
           onClick={() => {
             selectSource(store, "manual");
@@ -110,6 +128,17 @@ export function DataScreen({ locale }: { locale: AppLocale }) {
             <span>{t("sources.manual")}</span>
           </span>
         </button>
+      </div>
+
+      <div className="data-card data-excel-template">
+        <a
+          className="data-button data-quiet"
+          href="/fintwin-excel-template.xlsx"
+          download
+        >
+          {t("excel.template")}
+        </a>
+        <p>{t("excel.templateHelp")}</p>
       </div>
 
       {notice && (
@@ -127,7 +156,7 @@ export function DataScreen({ locale }: { locale: AppLocale }) {
           noValidate
           onSubmit={(event) => {
             event.preventDefault();
-            void saveDraft(store).then(() => {
+            void (excel ? saveExcel(store) : saveDraft(store)).then(() => {
               const outcome = store.getState().notice;
               if (outcome === "saved")
                 router.push(`/${locale}/dashboard?saved=1`);
@@ -142,7 +171,7 @@ export function DataScreen({ locale }: { locale: AppLocale }) {
             });
           }}
         >
-          <fieldset disabled={busy} className="data-form">
+          <fieldset disabled={busy || readingExcel} className="data-form">
             <div className="data-summary">
               {summary.map(({ field, icon }) => (
                 <div
@@ -167,15 +196,35 @@ export function DataScreen({ locale }: { locale: AppLocale }) {
                 </div>
               ))}
             </div>
-            <Transactions
-              draft={draft}
-              openRow={openRow}
-              errors={errors}
-              locale={locale}
-              store={store}
-            />
+            {excel && excelRows ? (
+              <ExcelPreview
+                key={excel.fileName}
+                fileName={excel.fileName}
+                rows={excelRows}
+                existing={latest?.transactions.length ?? 0}
+                locale={locale}
+                store={store}
+              />
+            ) : (
+              <Transactions
+                draft={draft}
+                openRow={openRow}
+                errors={errors}
+                locale={locale}
+                store={store}
+              />
+            )}
             <div className="data-form-actions">
-              <button className="data-button data-primary" type="submit">
+              <button
+                className="data-button data-primary"
+                type="submit"
+                disabled={
+                  excelRows
+                    ? excelRows.length === 0 ||
+                      excelRows.some(({ transaction }) => !transaction)
+                    : undefined
+                }
+              >
                 <DataIcon name="check" />
                 {t(busy ? "actions.saving" : "actions.confirm")}
               </button>
@@ -184,7 +233,7 @@ export function DataScreen({ locale }: { locale: AppLocale }) {
                 type="button"
                 onClick={() => cancelDraft(store)}
               >
-                {t("actions.cancel")}
+                {t(excel ? "excel.cancel" : "actions.cancel")}
               </button>
             </div>
           </fieldset>
@@ -199,7 +248,7 @@ export function DataScreen({ locale }: { locale: AppLocale }) {
           <button
             className="data-button data-quiet data-danger"
             type="button"
-            disabled={busy}
+            disabled={busy || readingExcel}
             onClick={() => store.setState({ confirmClear: true })}
           >
             {t("actions.clear")}
@@ -217,7 +266,7 @@ export function DataScreen({ locale }: { locale: AppLocale }) {
             <button
               className="data-button data-danger"
               type="button"
-              disabled={busy}
+              disabled={busy || readingExcel}
               onClick={() => void clearDemo(store)}
             >
               {t("actions.confirmClear")}
@@ -225,7 +274,7 @@ export function DataScreen({ locale }: { locale: AppLocale }) {
             <button
               className="data-button data-quiet"
               type="button"
-              disabled={busy}
+              disabled={busy || readingExcel}
               onClick={() => store.setState({ confirmClear: false })}
             >
               {t("actions.cancelClear")}
