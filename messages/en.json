@@ -28,6 +28,7 @@
     "tryDemo": "Try the demo",
     "signedIn": "You're signed in",
     "signOut": "Sign out",
+    "settingsLink": "Open Settings",
     "testTermsTitle": "Test-use terms",
     "testTermsDescription": "Draft for testing. Use fictional company data when trying FinTwin.",
     "testTermsInstructions": "Select the checkbox, then choose Confirm acceptance.",
@@ -36,6 +37,7 @@
     "testTermsAccepted": "Your acceptance of the test-use terms has been saved.",
     "status": {
       "signedOut": "Signed out.",
+      "accountDeleted": "Your account was deleted.",
       "verifyEmail": "Check your inbox and spam folder. If you receive a confirmation email, open its link. If you already confirmed your email, select Return to sign in.",
       "signupError": "Account creation could not be completed. Check your details or select Return to sign in.",
       "invalidEmail": "Enter a valid email address.",
@@ -82,6 +84,76 @@
     "firstSnapshotBody": "Enter the opening balance, reserve, and expected movements. Review and save the data to run your first simulation.",
     "companyStorage": "Data is saved in the company workspace.",
     "openAccount": "Open account page"
+  },
+  "settings": {
+    "title": "Settings",
+    "description": "Manage your company data, account, and privacy.",
+    "loadError": "Settings could not be loaded. Try opening them again from your account.",
+    "openAccount": "Open account page",
+    "openData": "Back to Company Data",
+    "companyTitle": "Company data",
+    "yourRole": "Your role",
+    "roles": {
+      "owner": "Owner",
+      "editor": "Editor",
+      "viewer": "Viewer"
+    },
+    "noCompany": "There is no company workspace to export or delete.",
+    "exportHint": "Download the company’s saved snapshots, scenarios, and runs as JSON.",
+    "exportButton": "Download company JSON",
+    "exporting": "Preparing the download…",
+    "downloadStarted": "The JSON download has started.",
+    "exportDenied": "You no longer have access to export this company’s data. Refresh and try again.",
+    "exportFailed": "The company data could not be downloaded. Try again.",
+    "companyDelete": "Delete company",
+    "companyDeleteHint": "This permanently deletes the company’s active records and removes its workspace access for all members. Download a copy first if you need one.",
+    "companyConfirmation": "Type the company name exactly as shown",
+    "companyConfirm": "Confirm company deletion",
+    "companyDeleting": "Deleting the company…",
+    "companyDeleted": "The company was deleted.",
+    "companyNameMismatch": "The name did not match. Enter the company name shown above.",
+    "companyDeleteDenied": "Only an owner can delete the company.",
+    "companyDeleteFailed": "Company deletion could not be confirmed. Refresh to check the workspace before trying again.",
+    "accountTitle": "Account",
+    "accountDelete": "Delete account",
+    "accountDeleteHint": "This permanently deletes your account and any company where you are the only member. Shared companies with another owner remain. FinTwin clears your creator reference and removes invitations you created in those companies.",
+    "accountOwnerHint": "If you are the only owner of a company with other members, transfer ownership before deleting your account.",
+    "accountConfirmation": "I understand what will be deleted.",
+    "accountConfirm": "Confirm account deletion",
+    "accountStatus": {
+      "invalid": "Account deletion was not confirmed. Check the confirmation and try again from FinTwin’s main address.",
+      "unavailable": "Account deletion could not be completed. Try again.",
+      "transferRequired": "Your account was not deleted. Transfer ownership of any company where you are the only owner and other members remain."
+    },
+    "legalTitle": "Privacy and terms",
+    "legalHint": "Both documents are drafts requiring legal review. The privacy draft includes the planned retention rule and the backup details still to confirm.",
+    "privacyLink": "Privacy policy draft",
+    "termsLink": "Terms of use draft"
+  },
+  "legal": {
+    "draft": "DRAFT · Requires legal review",
+    "intro": "This placeholder is for fictional-data testing. The document must be completed and legally reviewed before launch.",
+    "navigation": "Legal drafts and account",
+    "openAccount": "Open account page",
+    "privacy": {
+      "title": "Privacy policy",
+      "dataTitle": "Data in the test environment",
+      "dataBody": "The demo stores snapshots and decisions in this browser. Signed-in test workspaces store them with company-scoped access. Use fictional company data only.",
+      "aiTitle": "Optional use of Gemini",
+      "aiBody": "FinTwin asks signed-in users to accept an AI notice before using the Twin. When you submit a request, Gemini receives the typed text or speech transcript, any clarification in your own words, the chosen language, and the item IDs and labels needed for matching. For AI explanations, Gemini receives confirmed assumption types and suggested wording with value placeholders, without stored balances, dates, or transaction tables. Manual comparisons and the local explanation work without accepting the notice.",
+      "controlsTitle": "Export and deletion",
+      "controlsBody": "Members can download the company’s stored data as JSON. Owners can delete a company. A signed-in user can delete their account after resolving any sole ownership of a company with other members.",
+      "retentionTitle": "Retention and backups",
+      "retentionBody": "Planned retention rule for active company records, pending legal review. FinTwin keeps the records until an owner deletes the company.",
+      "backupBody": "Backup copies follow the provider’s retention rules. The backup duration and restore arrangements still need to be confirmed before launch."
+    },
+    "terms": {
+      "title": "Terms of use",
+      "testTitle": "Testing with fictional data",
+      "testBody": "The current FinTwin environment is for testing with fictional company data only. The terms for launch are pending legal review.",
+      "planningTitle": "Planning and projections",
+      "planningBody": "FinTwin compares projected month-end cash balances based on the data and assumptions you provide. Review those assumptions before deciding what to do. FinTwin does not move money, send collection messages, or make commitments for you."
+    }
   },
   "data": {
     "title": "Company Data",

@@ -48,6 +48,7 @@ export async function applyAuthProxy(
     routes.data,
     routes.dashboard,
     routes.lab,
+    routes.settings,
   ].some((route) => path === route || path === `${route}/`);
   const workspace = demoWorkspacePath(path);
   if (!isLogin && !workspace && !signedInRoute) return plain();

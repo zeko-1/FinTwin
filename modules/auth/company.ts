@@ -24,7 +24,7 @@ const membershipRows = z.array(
     companies: z.strictObject({
       id: uuidSchema,
       name: companySchema.shape.name,
-      created_by: uuidSchema,
+      created_by: uuidSchema.nullable(),
       created_at: companySchema.shape.createdAt,
     }),
   }),

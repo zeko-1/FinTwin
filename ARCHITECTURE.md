@@ -324,7 +324,7 @@ create table profiles (
 create table companies (
   id uuid primary key default gen_random_uuid(),
   name text not null check (char_length(name) between 1 and 120),
-  created_by uuid not null references auth.users(id),
+  created_by uuid references auth.users(id) on delete set null,
   created_at timestamptz not null default now()
 );
 
@@ -355,7 +355,7 @@ create table snapshots (
   opening_cash bigint not null,
   reserve bigint not null check (reserve >= 0),
   data jsonb not null check (pg_column_size(data) < 524288),
-  created_by uuid not null default auth.uid(),
+  created_by uuid default auth.uid() references auth.users(id) on delete set null,
   created_at timestamptz not null default now()
 );
 
@@ -365,7 +365,7 @@ create table scenarios (
   snapshot_id uuid not null references snapshots(id),
   name text not null check (char_length(name) between 1 and 160),
   overrides jsonb not null check (pg_column_size(overrides) < 65536),
-  created_by uuid not null default auth.uid(),
+  created_by uuid default auth.uid() references auth.users(id) on delete set null,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
@@ -377,7 +377,7 @@ create table runs (
   snapshot_id uuid not null references snapshots(id),
   engine_version text not null,
   result jsonb not null check (pg_column_size(result) < 524288),
-  created_by uuid not null default auth.uid(),
+  created_by uuid default auth.uid() references auth.users(id) on delete set null,
   created_at timestamptz not null default now()
 );
 
@@ -418,7 +418,7 @@ Invitations are **links the owner shares manually**. The app sends no email invi
 ### 8.6 Data rights, retention and deletion
 - **Export:** any member can download their company's data as JSON (`exportCompany`).
 - **Delete company:** owner only, via `delete_company`. Removes all rows for that company.
-- **Delete account:** `/api/account/delete` verifies the session, refuses if the user is the sole owner of a company that still has other members (they must transfer ownership first), deletes the user's owned data as above, then deletes the auth user with the service-role key.
+- **Delete account:** `/api/account/delete` requires explicit confirmation, a verified session and the configured same origin. It makes a hard delete through Auth with the server credential, with an atomic database guard and cascade (D-030). If the user is the sole owner of a company with other members, the entire deletion is refused until ownership is transferred. Sole-member owned companies are deleted. Shared companies with another owner stay and their financial records do not change, except the departing user's creator ID is cleared by foreign keys. The user's memberships, profile, quota rows and authored invitations are removed.
 - **Retention:** stored data is kept until the owner deletes it. Database backups follow the provider's backup retention; document this in the privacy policy. Define and publish the retention rule before launch.
 - **Region and legal:** choose the Supabase project region deliberately **before creating the project** (it is hard to change later). Verify current region options, Saudi PDPL obligations, and cross-border transfer rules with qualified legal advice. This document makes no compliance claim.
 

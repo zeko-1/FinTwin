@@ -102,7 +102,13 @@ describe("authentication proxy", () => {
     expect(getVerifiedUser).not.toHaveBeenCalled();
   });
 
-  it.each(["/ar/onboarding", "/en/data", "/en/dashboard", "/ar/lab"])(
+  it.each([
+    "/ar/onboarding",
+    "/en/data",
+    "/en/dashboard",
+    "/ar/lab",
+    "/ar/settings",
+  ])(
     "checks the session before opening %s and leaves membership to the page",
     async (path) => {
       const anonymous = await request(path);

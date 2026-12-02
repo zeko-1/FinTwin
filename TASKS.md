@@ -352,7 +352,7 @@ Priorities follow `PRD.md` section 3: **P0** = T1 to T9, **P1** = T10 to T14, ha
 
 **Verification (2026-12-02):** Lint, typecheck, 382 local tests, and the production build passed. Both routes rejected anonymous requests and signed-in requests without the AI notice. HTTP tests on the local production build and the approved Sydney test project verified explicit notice persistence across logins, the shared cap after 20 calls to the quota RPC, and an unchanged stored count after denial by either route. The signed-in manual preview stored the expected golden result before consent and after the cap. Demo calls kept their existing six-call rate limit. The keyless preview returned manual and deterministic-explanation fallbacks, and a live fictional Gemini parse returned the equipment item and two hiring locks. Mock SDK tests checked the exact outbound fields and the absence of stored values. Local preview logs contained none of the fixture or build secret markers. The disposable account, company and quota row were removed and verified absent. Interactive browser, microphone and visual checks were unavailable because the browser automation host could not connect. No schema, dependencies, hosted settings or deployment changed.
 
-### [ ] T21: Privacy and data rights
+### [x] T21: Privacy and data rights
 **Scope**
 - `/legal` pages (privacy policy, terms) as **clearly marked DRAFT placeholders that require legal review**. Do not present them as final or claim compliance.
 - Settings: export company data (JSON), delete company (owner), delete account (`/api/account/delete`, the only user of the service-role key; blocks a sole owner of a company that still has other members).
@@ -364,6 +364,8 @@ Priorities follow `PRD.md` section 3: **P0** = T1 to T9, **P1** = T10 to T14, ha
 - Service-role key is read only in `app/api/account/delete`.
 
 **Out of scope:** writing final legal text.
+
+**Verification (2026-12-03):** Lint, typecheck, 424 local tests and the production build passed. The T21 migration was applied only to the approved Sydney test project. All 205 hosted pgTAP assertions passed, including owner transfers, refusal without side effects, shared-record preservation, removal of creator references and invitation revocation. HTTP tests on the local build exported schema-valid JSON, refused a wrong company-name confirmation, then deleted the company and its test account. A separate HTTP test deleted a disposable account with a populated sole-member company and confirmed its old credentials no longer authenticated. Direct readback confirmed both fixtures were absent from the checked Auth and application tables. The service-role environment variable is read only in the account-delete route, and the client bundles and preview logs contained no secret markers. The four localized draft pages rendered over HTTP. Interactive browser inspection and clicking the download button were not verified because the browser host could not connect. The download bytes and filename were covered by a unit test. No dependencies were added and the app was not deployed.
 
 ### [ ] T22: Members and roles
 **Scope**

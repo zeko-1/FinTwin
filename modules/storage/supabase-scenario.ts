@@ -14,7 +14,7 @@ const scenarioWriteSchema = z.strictObject({
   saved_at: databaseTimestampSchema.nullable(),
 });
 const scenarioReadSchema = scenarioWriteSchema.extend({
-  created_by: databaseUuidSchema,
+  created_by: databaseUuidSchema.nullable(),
 });
 
 export function scenarioFromRow(input: unknown): Scenario | null {

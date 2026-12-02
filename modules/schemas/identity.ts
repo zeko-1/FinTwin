@@ -4,7 +4,7 @@ import { idSchema, nonBlankText, timestampSchema } from "./primitives";
 export const companySchema = z.strictObject({
   id: idSchema,
   name: nonBlankText(120),
-  createdBy: idSchema,
+  createdBy: idSchema.nullable(),
   createdAt: timestampSchema,
 });
 

@@ -56,7 +56,7 @@ const snapshotWriteSchema = z.strictObject({
   }),
 });
 const snapshotReadSchema = snapshotWriteSchema.extend({
-  created_by: databaseUuidSchema,
+  created_by: databaseUuidSchema.nullable(),
 });
 
 const runWriteSchema = z.strictObject({
@@ -66,7 +66,9 @@ const runWriteSchema = z.strictObject({
   engine_version: runResultSchema.unwrap().shape.engineVersion,
   result: runResultSchema,
 });
-const runReadSchema = runWriteSchema.extend({ created_by: databaseUuidSchema });
+const runReadSchema = runWriteSchema.extend({
+  created_by: databaseUuidSchema.nullable(),
+});
 
 function forWrite<T>(parsed: z.ZodSafeParseResult<T>): T {
   if (!parsed.success) throw new Error("storage_invalid_record");

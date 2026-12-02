@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { DEMO_DISTRIBUTOR_SNAPSHOT } from "@/fixtures/saudi-distributor";
 import { HORIZON_MONTHS, runResultSchema } from "@/modules/schemas";
+import { contractFixtures } from "./contract-fixture";
+import { scenarioFromRow, scenarioToRow } from "./supabase-scenario";
 import {
   databaseTimestampSchema,
   databaseUuidSchema,
@@ -63,6 +65,23 @@ const result = runResultSchema.parse({
 });
 
 describe("Supabase rows", () => {
+  it("keeps shared records identical when only the creator has been removed", () => {
+    const { preview } = contractFixtures(company);
+    const snapshotRow = snapshotToRow(snapshot);
+    const scenarioRow = scenarioToRow(preview);
+    const runRow = runToRow(result);
+    expect(snapshotFromRow({ ...snapshotRow, created_by: null })).toEqual(
+      snapshotFromRow({ ...snapshotRow, created_by: actor }),
+    );
+    expect(scenarioFromRow({ ...scenarioRow, created_by: null })).toEqual(
+      scenarioFromRow({ ...scenarioRow, created_by: actor }),
+    );
+    expect(runFromRow({ ...runRow, created_by: null })).toEqual(
+      runFromRow({ ...runRow, created_by: actor }),
+    );
+    expect(snapshotFromRow(snapshotRow)).toBeNull();
+  });
+
   it("normalizes SQL UUIDs and dates without losing sub-millisecond precision", () => {
     expect(databaseUuidSchema.parse(company.toUpperCase())).toBe(company);
     expect(databaseTimestampSchema.parse("2025-01-31T12:00:00+00:00")).toBe(

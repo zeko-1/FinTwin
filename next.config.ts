@@ -30,6 +30,21 @@ const config: NextConfig = {
         destination: `/${routing.defaultLocale}/onboarding`,
         permanent: false,
       },
+      {
+        source: "/settings",
+        destination: `/${routing.defaultLocale}/settings`,
+        permanent: false,
+      },
+      {
+        source: "/legal",
+        destination: `/${routing.defaultLocale}/legal/privacy`,
+        permanent: false,
+      },
+      {
+        source: "/legal/:document(privacy|terms)",
+        destination: `/${routing.defaultLocale}/legal/:document`,
+        permanent: false,
+      },
     ];
   },
 };

@@ -26,6 +26,7 @@ type Props = {
 const statusKeys = {
   "verify-email": "status.verifyEmail",
   "signed-out": "status.signedOut",
+  "account-deleted": "status.accountDeleted",
   "signup-error": "status.signupError",
   "invalid-email": "status.invalidEmail",
   "invalid-password": "status.invalidPassword",
@@ -49,7 +50,8 @@ function loginStatus(
   value: string | string[] | undefined,
   signedIn: boolean,
 ): keyof typeof statusKeys | undefined {
-  if (value === "signed-out" && signedIn) return undefined;
+  if ((value === "signed-out" || value === "account-deleted") && signedIn)
+    return undefined;
   return typeof value === "string" && Object.hasOwn(statusKeys, value)
     ? (value as keyof typeof statusKeys)
     : undefined;
@@ -81,7 +83,9 @@ export default async function LoginPage({ params, searchParams }: Props) {
     loginStatus(query.status, signedIn) ??
     (signedIn && !account.profileReady ? "profile-error" : undefined);
   const informationalStatus =
-    status === "verify-email" || status === "signed-out";
+    status === "verify-email" ||
+    status === "signed-out" ||
+    status === "account-deleted";
   const emailError =
     status === "invalid-email" || status === "invalid-credentials";
   const passwordError =
@@ -187,6 +191,9 @@ export default async function LoginPage({ params, searchParams }: Props) {
                   </Link>
                 </>
               )}
+              <Link href={authPaths(locale).settings} className={secondary}>
+                {t("settingsLink")}
+              </Link>
               <form action={signOut.bind(null, locale)}>
                 <button
                   type="submit"

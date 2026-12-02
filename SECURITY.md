@@ -82,6 +82,7 @@ Applies to all code in this repository. The agent must follow these rules and mu
 ## 11. Privacy and data rights
 - Members can **export** their company's data (JSON). Owners can **delete** the company; users can **delete** their account.
 - Account deletion is blocked for the sole owner of a company that still has other members until ownership is transferred.
+- During account deletion only, the database clears the departing user's creator reference in retained shared records. The company figures, snapshots, runs and lineage are preserved. This does not give the application or users any permission to edit saved snapshots or runs (D-030).
 - Retention: data is kept until the owner deletes it. Backups follow the provider's retention. Publish the rule in the privacy policy before launch.
 - Privacy policy and terms exist as DRAFT placeholders; the human obtains legal review before launch. The agent never marks them final.
 - Data region is chosen deliberately before the Supabase project is created.

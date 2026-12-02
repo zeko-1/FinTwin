@@ -184,6 +184,13 @@ Purpose: record anything that deviates from, or is not covered by, `PRD.md`, `AR
 - In fictional-data testing, parsing sends the typed request or voice transcript, an optional clarification and the locale. From company records it sends only the necessary item IDs and labels. The AI notice says the authored text is sent as entered. Explanation candidates use references instead of stored values. No stored balances, dates, movement rows or full run are sent to Gemini.
 - Signed-in users must accept the notice before either route can use Gemini. Accepting the notice records only its first timestamp and does not call the model. Manual calculation and the local explanation remain available before consent and after quota exhaustion. This decision does not authorize sending real data or deploying FinTwin.
 
+### D-030: Preserve shared company records when an account is deleted
+
+- Approved by the human on 2026-12-03 for T21. Delete a company when its only member is the departing owner. Block the entire deletion if the account is the only owner of any company that has other members. Otherwise preserve the shared company and its financial records.
+- Remove the departing account's membership, profile, usage and invitations it created. In retained companies, clear only its relational creator ID in company, snapshot, scenario and run metadata. This identity-only change is performed by database foreign keys during the account deletion, not by the user or application storage adapter. Financial payloads, dates, scenario contents, run IDs and lineage are untouched. Normal tenant grants, RLS and insert-only rules remain unchanged.
+- The verified self-service route uses the server-only Auth admin credential for hard deletion. The database serializes against ownership and membership changes and applies the checks and cascade in the same transaction. A friendly read-only precheck is not the authorization boundary.
+- Draft pages describe the planned retention policy and backup review only. No final legal notice, real-data use or deployment is approved.
+
 ## Pending human decisions (record the answer here)
 
 - **Data region** for the Supabase production project (choose before creating it): ______
