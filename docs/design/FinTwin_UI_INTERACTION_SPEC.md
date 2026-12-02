@@ -6,13 +6,13 @@
 
 Build the four approved FinTwin screens as a responsive, interactive product. The images define the visual direction, not the data, the implementation or the entire behavior. **The dashboard must feel as responsive as the Cash Lab.** The goal is immediate, meaningful feedback when the user explores data, changes a scenario or saves a decision. The dashboard is reactive to user actions and data updates, not a live bank feed.
 
-Read [PRD.md](./PRD.md) for product requirements and [FinTwin_ARCHITECTURE.md](./FinTwin_ARCHITECTURE.md) for calculation, storage and deployment boundaries. This document defines UI behavior. Preserve the existing release scope. Do not turn a mockup artifact, mislabeled value or extra icon into a new feature.
+Read [PRD.md](../../PRD.md) for product requirements and [ARCHITECTURE.md](../../ARCHITECTURE.md) for calculation, storage and deployment boundaries. This document defines UI behavior. Preserve the existing release scope. Do not turn a mockup artifact, mislabeled value or extra icon into a new feature.
 
 ### How to use the attached references
 
 | Reference | What to take from it |
 |---|---|
-| **Latest four-screen board with a medium taupe background** | The approved UI direction. Company Data is top-right, Dashboard top-left, Cash Lab bottom-right, and Saved Decisions bottom-left. Use this for layout and color balance. Do not revert to the cream-heavy or all-dark iterations. |
+| **[Latest four-screen board with a medium taupe background](FinTwin_UI.png)** | The approved UI direction. Company Data is top-right, Dashboard top-left, Cash Lab bottom-right, and Saved Decisions bottom-left. Use this for layout and color balance. Do not revert to the cream-heavy or all-dark iterations. |
 | **Original standalone Cash Lab screenshot** | The structure and appearance of the 3D hero: two equal clear glass tanks, transparent liquid, visible bubbles, inlet/outlet pipes, and one shared reserve marker. Use the approved palette, not the old turquoise theme. |
 | **User-supplied swatch sheet** | Java Brown `#231815`, Cerulean Blue `#A5BCD6`, Transparent Yellow `#F5EFC6`, Sceptre Red `#4D0E12`, and Potting Soil `#4A2E27`. Mid-tone taupe surfaces are derived from these tones. |
 | **FinTwin_CashLab_Motion.html, if supplied** | A preview of the pointer ripples, rising bubbles and level transitions. Use it for interaction direction, not as the final renderer. |

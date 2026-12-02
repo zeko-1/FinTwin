@@ -79,7 +79,7 @@ Purpose: record anything that deviates from, or is not covered by, `PRD.md`, `AR
 ### D-013: Ownership is granted separately from invitations
 - Date: 2026-12-02
 - Task: T16, T22 · Proposed by: agent · Status: approved (decision delegated by the human)
-- Context: `PRD_ADDITIONS.md` FR-13 lists owner as an invitation role, while `ARCHITECTURE.md` section 8.4 explicitly disallows owner invitations.
+- Context: [PRD_ADDITIONS.md](docs/PRD_ADDITIONS.md) FR-13 lists owner as an invitation role, while `ARCHITECTURE.md` section 8.4 explicitly disallows owner invitations.
 - Decision: Invitation links grant editor or viewer membership only. An existing owner may explicitly promote an existing member to owner through `change_member_role`. Owner-only authorization and last-owner protection remain enforced by the database.
 - Alternatives considered: Allow an invitation link to directly grant ownership.
 - Impact: Supersedes only the direct owner invitation part of FR-13. Possession of an invitation link cannot grant ownership. Implementation stays in the production tasks after Milestone B.
@@ -125,7 +125,7 @@ Purpose: record anything that deviates from, or is not covered by, `PRD.md`, `AR
 ### D-021: Build the Cash Lab scene from the approved board and motion spec
 - Date: 2026-12-02
 - Task: T13 · Proposed by: agent · Status: approved by the human
-- Decision: The standalone Cash Lab reference and optional motion preview were not supplied in the workspace. Use the approved `FinTwin_UI` four-screen board and the written interaction spec for the scene. Add matching development-only Three.js type declarations for strict TypeScript checking.
+- Decision: The standalone Cash Lab reference and optional motion preview were not supplied in the workspace. Use the approved [FinTwin four-screen board](docs/design/FinTwin_UI.png) and the written interaction spec for the scene. Add matching development-only Three.js type declarations for strict TypeScript checking.
 
 ### D-022: Local demo-hardening verification
 - Date: 2026-12-02
@@ -228,7 +228,7 @@ Purpose: record anything that deviates from, or is not covered by, `PRD.md`, `AR
 ## Ideas (not approved, not to be implemented)
 (Agent: add ideas here instead of building them.)
 
-- Dashboard scope discrepancy for future review: `FinTwin_UI_INTERACTION_SPEC.md` §2 calls for a separate expense donut and cash-in/cash-out bars. `PRD.md` FR-03 and T6 require the baseline forecast and movement detail without those two widgets, and T15 explicitly excludes new features. They were not added in hardening.
+- Dashboard scope discrepancy for future review: the [UI interaction spec](docs/design/FinTwin_UI_INTERACTION_SPEC.md) §2 calls for a separate expense donut and cash-in/cash-out bars. `PRD.md` FR-03 and T6 require the baseline forecast and movement detail without those two widgets, and T15 explicitly excludes new features. They were not added in hardening.
 
 ## Deviations and incidents
 (Rule exceptions, leaked secrets, rotated keys, reverted work.)
