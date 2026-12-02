@@ -270,7 +270,7 @@ Priorities follow `PRD.md` section 3: **P0** = T1 to T9, **P1** = T10 to T14, ha
 
 **Human prerequisites before T16 (the agent cannot do these):** create separate Supabase projects for preview and production and **choose the region deliberately** (hard to change later; verify current options and Saudi PDPL implications with qualified advice); obtain Google OAuth credentials and a custom SMTP provider with a verified sender domain; set the keys in Vercel and `.env.local` yourself (never paste them into chat).
 
-### [ ] T16: Supabase schema, RLS and RPCs
+### [x] T16: Supabase schema, RLS and RPCs
 **Scope**
 - Supabase CLI config and `supabase/migrations` implementing `ARCHITECTURE.md` sections 8.4 and 8.5: tables, indexes, size checks, helper `has_role`, RPCs (`create_company`, `create_invitation`, `accept_invitation`, `change_member_role`, `remove_member`, `delete_company`, `consume_ai_quota`), RLS on **every** table, revoked `UPDATE`/`DELETE` on `snapshots` and `runs`.
 - `supabase/tests`: automated RLS and RPC tests per `ARCHITECTURE.md` section 14, runnable against a local Supabase in CI.
@@ -283,6 +283,8 @@ Priorities follow `PRD.md` section 3: **P0** = T1 to T9, **P1** = T10 to T14, ha
 - No service-role key in any client file.
 
 **Out of scope:** UI, adapter, auth screens.
+
+**Hosted verification (2026-12-02):** The human selected the existing, empty FinTwin project in Sydney for testing (D-023). Both migrations applied from zero, all 158 pgTAP assertions passed, and a separate read confirmed RLS on all eight app tables and zero remaining test rows. App lint, type check, 166 Vitest tests and build passed. Local `supabase db reset` and the Docker-based test runner were not run on the chosen hosted path. The application still uses the demo adapter until T17 and was not deployed.
 
 ### [ ] T17: SupabaseAdapter and mode switching
 **Scope**
