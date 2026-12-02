@@ -98,7 +98,7 @@ describe.each(["ar", "en"] as const)("Cash Twin consent (%s)", (locale) => {
     expect(accept).not.toHaveBeenCalled();
   });
 
-  it("renders a single non-submit mascot button beside the command with localized status", () => {
+  it("renders Fin's localized voice CTA as a single non-submit button beside the command", () => {
     const { html, copy } = render(locale, {
       accepted: true,
       accept: vi.fn(async () => true),
@@ -118,7 +118,8 @@ describe.each(["ar", "en"] as const)("Cash Twin consent (%s)", (locale) => {
     expect(button).toContain('data-voice-state="idle"');
     // SSR must not start a capture or claim microphone support before hydration.
     expect(button).toContain('disabled=""');
-    expect(button).toContain(copy.voice.start);
+    const label = locale === "ar" ? "تكلم مع فين" : "Talk to Fin";
+    expect(button).toContain(`<span class="lab-voice-label">${label}</span>`);
     expect(html.match(/\bclass="[^"]*\blab-voice-button\b/gu)).toHaveLength(1);
     expect(html.match(/role="status"/gu)).toHaveLength(1);
     expect(html).toContain(copy.voice.notice);

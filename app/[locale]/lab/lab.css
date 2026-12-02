@@ -191,10 +191,6 @@
   gap: 0.4rem;
 }
 .lab-voice-button {
-  --voice-button-surface: #ddcbba;
-  --voice-button-hover: #e7d8c9;
-  --voice-button-border: #786252;
-  --voice-button-hover-border: var(--lab-soil);
   display: grid;
   align-content: center;
   justify-items: center;
@@ -203,11 +199,10 @@
   min-block-size: 2.75rem;
   padding-block: 0.32rem 0.52rem;
   padding-inline: 0.42rem;
-  border: 1px solid var(--voice-button-border);
-  border-radius: 0.85rem;
-  background: var(--voice-button-surface);
+  border: 0;
+  border-radius: 0.5rem;
+  background: transparent;
   color: var(--lab-ink);
-  box-shadow: 0 1px 2px rgb(74 46 39 / 15%);
   cursor: pointer;
   touch-action: manipulation;
 }
@@ -218,16 +213,17 @@
   overflow-wrap: anywhere;
   text-align: center;
 }
-.lab-voice-button:not(:disabled):is(:hover, :focus-visible) {
-  background: var(--voice-button-hover);
-  border-color: var(--voice-button-hover-border);
+.lab-voice-button:not(:disabled):is(:hover, :focus-visible) .lab-voice-label {
+  color: #294863;
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
 }
 .lab-voice-button:focus-visible {
   outline: 2px solid var(--lab-ink);
   outline-offset: 3px;
 }
 .lab-voice-button:disabled {
-  background: #d1c1b1;
+  color: var(--lab-muted);
   cursor: not-allowed;
 }
 .lab-voice-mascot {
@@ -243,14 +239,12 @@
   opacity: 0;
 }
 .lab-voice-button:is(
-  [data-voice-state="starting"],
-  [data-voice-state="listening"],
-  [data-voice-state="finishing"]
-) {
-  --voice-button-surface: #c9d8e4;
-  --voice-button-hover: #d4e2ee;
-  --voice-button-border: #526c83;
-  --voice-button-hover-border: #435d77;
+    [data-voice-state="starting"],
+    [data-voice-state="listening"],
+    [data-voice-state="finishing"]
+  )
+  .lab-voice-label {
+  color: #294863;
 }
 .lab-voice-button:is([data-voice-state="listening"], [data-voice-state="ready"])
   .lab-voice-mascot-badge {
@@ -269,11 +263,6 @@
   opacity: 0;
 }
 @media (prefers-reduced-motion: no-preference) {
-  .lab-voice-button {
-    transition:
-      background-color 150ms ease,
-      border-color 150ms ease;
-  }
   .lab-voice-mascot-body,
   .lab-voice-mascot-eyes,
   .lab-voice-mascot-signal {
