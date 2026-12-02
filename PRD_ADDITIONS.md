@@ -10,7 +10,7 @@ FinTwin is now planned as a real product that companies sign in to, not only a h
 ## 2. Change in section 3 (Scope and build priority)
 Add a row to the table:
 
-| **Production (after the hackathon milestone)** | Sign-in (email link and Google), company workspaces, owner/editor/viewer roles and invitation links, company-scoped storage with Row-Level Security, protected Twin access with per-user limits, data export and deletion, privacy policy and terms (legal review required), monitoring and backups. Demo mode stays available without sign-in. |
+| **Production (after the hackathon milestone)** | Signup and sign-in with email and password, email confirmation at signup, company workspaces, owner/editor/viewer roles and invitation links, company-scoped storage with Row-Level Security, protected Twin access with per-user limits, data export and deletion, privacy policy and terms (legal review required), monitoring and backups. Demo mode stays available without sign-in. |
 
 Remove from "After the hackathon": "shared accountant access" and "cross-device sync" (now covered by Production). Keep daily forecasting, invoice extraction, forecast-vs-actual, accounting or bank connections, Excel export, financing comparison, and add billing and SSO.
 
@@ -18,11 +18,13 @@ Remove from "After the hackathon": "shared accountant access" and "cross-device 
 
 | ID | Requirement | Acceptance criteria |
 |---|---|---|
-| FR-11 | Sign in and create a company. | A user signs in with an email link or Google, creates a company, and lands on the Data screen. A visible "Try the demo" path works with no account and fictional data. |
+| FR-11 | Sign in and create a company. | A user registers with an email address and password and confirms the address through the signup email. With a verified address, they can sign in, create a company, and land on the Data screen. A visible "Try the demo" path works with no account and fictional data. |
 | FR-12 | Company data is isolated. | A user in company A cannot read or change company B's data by any route, including direct API calls. Saved snapshots and runs are never edited or deleted by members. |
 | FR-13 | Members and roles. | Owners invite people with a one-time link and choose owner, editor or viewer. Viewers cannot save. The last owner cannot be removed. |
 | FR-14 | Same decision on any device. | After signing in on a second device, saved scenarios, runs and PDFs match the first device exactly. |
 | FR-15 | Privacy controls. | Members can export company data. Owners can delete the company. A user can delete their account. The Twin shows what is sent to the AI service and asks for acceptance before first use; the manual path works without it. |
+
+**T18 testing exception (D-027).** Only local testing and the existing FinTwin test project in Sydney allow immediate signup with email and password without an email confirmation. This uses fictional company data only and does not satisfy the production signup acceptance criterion in FR-11.
 
 ## 4. Add to section 7 or a new "Operational requirements" list
 - Real company data is accepted only after the launch checklist and the human sign-off in `SECURITY.md` and `TASKS.md` (T24).
@@ -30,6 +32,7 @@ Remove from "After the hackathon": "shared accountant access" and "cross-device 
 - Data region, retention rule, backup plan and the decision to send item labels to the AI provider are recorded as pending human decisions in `DECISIONS.md`.
 
 ## 5. Add to section 8 (Release checklist)
+- [ ] In production, a new user cannot enter the signed-in product before confirming their address. A real signup confirmation email from the verified sender through custom SMTP works end to end.
 - [ ] Sign in on two devices and see the same saved decision and PDF.
 - [ ] A second company's account cannot see the first company's data.
 - [ ] A viewer cannot save; an owner can export and delete the company.

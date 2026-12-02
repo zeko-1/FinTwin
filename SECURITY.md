@@ -23,10 +23,10 @@ Applies to all code in this repository. The agent must follow these rules and mu
 - The human sets keys in Vercel and `.env.local`. Keys are never pasted into chats or tickets.
 
 ## 3. Authentication and sessions
-- Supabase Auth only: email magic link and Google sign-in. The app never stores passwords.
+- Use Supabase Auth for registration and sign-in with email and password. Production signup requires email confirmation before access. Direct signup without email confirmation is limited to local testing and the existing FinTwin test project in Sydney, with fictional company data only (D-027). Automatic confirmation in test is not proof of mailbox ownership. Supabase session checks and Postgres RLS still apply. FinTwin never stores passwords or logs submitted credentials.
 - Sessions managed with `@supabase/ssr`; cookies are `HttpOnly`, `Secure`, `SameSite=Lax` where the library allows.
 - Redirect URLs are allow-listed per environment; reject open redirects.
-- Production magic links use a custom SMTP provider and verified sender domain.
+- Production signup confirmation emails use a custom SMTP provider and a verified sender domain.
 - Terms acceptance and AI-notice acceptance are recorded in `profiles` with timestamps.
 - Sign out clears the session. Session lifetime is documented in `docs/OPERATIONS.md`.
 
@@ -106,7 +106,7 @@ Applies to all code in this repository. The agent must follow these rules and mu
 - [ ] `SUPABASE_SERVICE_ROLE_KEY` read only in `app/api/account/delete`
 - [ ] RLS enabled on every table; all tenancy tests pass in CI
 - [ ] Manual cross-tenant attempts with another company's ids fail
-- [ ] Auth redirect URLs allow-listed; custom SMTP verified
+- [ ] Auth redirect URLs allow-listed, production signup requires email confirmation, and a confirmation email from the verified sender through custom SMTP is received and used successfully
 - [ ] All API inputs, Gemini outputs and database reads validated with zod
 - [ ] Twin routes require a session in signed-in mode; quotas and rate limits verified
 - [ ] AI notice shown and recorded; provider terms reviewed by the human

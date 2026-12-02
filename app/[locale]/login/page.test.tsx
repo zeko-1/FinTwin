@@ -1,0 +1,221 @@
+import { createRequire } from "node:module";
+import type { ReactElement } from "react";
+import { createTranslator } from "next-intl";
+import { describe, expect, it, vi } from "vitest";
+import type { AppLocale } from "@/app/locales";
+import ar from "@/messages/ar.json";
+import en from "@/messages/en.json";
+import type { getLoginState } from "@/modules/auth/next-server";
+import LoginPage from "./page";
+
+const { readLogin, translate, setLocale } = vi.hoisted(() => ({
+  readLogin: vi.fn<typeof getLoginState>(),
+  translate: vi.fn(),
+  setLocale: vi.fn(),
+}));
+
+vi.mock("@/modules/auth/next-server", () => ({ getLoginState: readLogin }));
+vi.mock("next-intl/server", () => ({
+  getTranslations: translate,
+  setRequestLocale: setLocale,
+}));
+vi.mock("./actions", () => ({
+  acceptTestTerms: vi.fn(),
+  confirmEmail: vi.fn(),
+  signInWithPassword: vi.fn(),
+  signOut: vi.fn(),
+  signUpWithPassword: vi.fn(),
+  tryDemo: vi.fn(),
+}));
+
+const { renderToStaticMarkup } = createRequire(import.meta.url)(
+  "react-dom/server",
+) as { renderToStaticMarkup(element: ReactElement): string };
+const messages = { ar, en };
+type LoginState = Awaited<ReturnType<typeof getLoginState>>;
+
+async function renderLogin(
+  locale: AppLocale,
+  state: LoginState,
+  searchParams: Record<string, string> = {},
+) {
+  readLogin.mockResolvedValue(state);
+  translate.mockResolvedValue(
+    createTranslator({ locale, messages: messages[locale], namespace: "auth" }),
+  );
+  const page = await LoginPage({
+    params: Promise.resolve({ locale }),
+    searchParams: Promise.resolve(searchParams),
+  });
+  expect(setLocale).toHaveBeenLastCalledWith(locale);
+  expect(readLogin).toHaveBeenLastCalledWith(locale);
+  return renderToStaticMarkup(page);
+}
+
+describe.each(["ar", "en"] as const)("login UI in %s", (locale) => {
+  const copy = messages[locale].auth;
+
+  it("offers guests password sign-in, a signup link, and the demo", async () => {
+    const html = await renderLogin(
+      locale,
+      {
+        state: "signed-out",
+        configured: true,
+        pendingEmail: false,
+      },
+      { status: "invalid-credentials" },
+    );
+    expect(html).toContain(copy.title);
+    expect(html).toContain(copy.intro);
+    expect(html).toContain(`<label for="auth-email"`);
+    expect(html).toContain(copy.email);
+    expect(html).toContain(copy.password);
+    expect(html).toContain(`>${copy.title}</button>`);
+    expect(html).toContain(`href="/${locale}/login?mode=signup"`);
+    expect(html).toContain(copy.goToSignUp);
+    expect(html).toContain(copy.tryDemo);
+    expect(html).not.toMatch(/google|magic.link/i);
+    expect(html).toContain(copy.status.invalidCredentials);
+    expect(html).toContain('role="alert"');
+    const email = html.match(/<input\b[^>]*\bname="email"[^>]*>/)?.[0];
+    expect(email).toContain('type="email"');
+    expect(email).toContain('dir="ltr"');
+    expect(email).toContain('aria-describedby="auth-feedback"');
+    expect(email).not.toContain('disabled=""');
+    const password = html.match(/<input\b[^>]*\bname="password"[^>]*>/)?.[0];
+    expect(password).toContain('type="password"');
+    expect(password).toContain('autoComplete="current-password"');
+    expect(password).toContain('aria-describedby="auth-feedback"');
+    expect(password).not.toMatch(/\b(?:minLength|value)=/i);
+    expect(html).not.toContain('name="confirmPassword"');
+    expect(html).not.toContain(copy.signOut);
+  });
+
+  it("shows signup separately and connects the password hint and matching error", async () => {
+    const html = await renderLogin(
+      locale,
+      {
+        state: "signed-out",
+        configured: true,
+        pendingEmail: false,
+      },
+      {
+        mode: "signup",
+        status: "password-mismatch",
+        password: "synthetic-password-marker",
+      },
+    );
+    expect(html).toContain(copy.signUpTitle);
+    expect(html).toContain(copy.signUpIntro);
+    expect(html).toContain(copy.passwordHint);
+    expect(html).toContain(copy.confirmPassword);
+    expect(html).toContain(copy.status.passwordMismatch);
+    expect(html).toContain(`href="/${locale}/login"`);
+    expect(html).toContain(copy.goToSignIn);
+    expect(html).toContain(copy.tryDemo);
+    expect(html).not.toContain("synthetic-password-marker");
+    const password = html.match(/<input\b[^>]*\bname="password"[^>]*>/)?.[0];
+    const confirmation = html.match(
+      /<input\b[^>]*\bname="confirmPassword"[^>]*>/,
+    )?.[0];
+    for (const field of [password, confirmation]) {
+      expect(field).toContain('type="password"');
+      expect(field).toContain('autoComplete="new-password"');
+      expect(field).toContain('minLength="8"');
+      expect(field).not.toMatch(/\bvalue=/i);
+    }
+    expect(password).toContain('aria-describedby="auth-password-hint"');
+    expect(confirmation).toContain('aria-invalid="true"');
+    expect(confirmation).toContain('aria-describedby="auth-feedback"');
+  });
+
+  it("shows neutral email guidance and a route back to sign in after signup", async () => {
+    const html = await renderLogin(
+      locale,
+      {
+        state: "signed-out",
+        configured: true,
+        pendingEmail: false,
+      },
+      { mode: "signup", status: "verify-email" },
+    );
+    expect(html).toContain(copy.status.verifyEmail);
+    expect(html).toContain('role="status"');
+    expect(html).toContain(`href="/${locale}/login"`);
+    expect(html).toContain(`>${copy.goToSignIn}</a>`);
+    expect(html).not.toContain(copy.signOut);
+    expect(html).toContain(copy.tryDemo);
+  });
+
+  it("shows a generic signup rejection with a route back to sign in", async () => {
+    const html = await renderLogin(
+      locale,
+      { state: "signed-out", configured: true, pendingEmail: false },
+      { mode: "signup", status: "signup-error" },
+    );
+    expect(html).toContain(copy.status.signupError);
+    expect(html).toContain('role="alert"');
+    expect(html).toContain(`href="/${locale}/login"`);
+    expect(html).toContain(`>${copy.goToSignIn}</a>`);
+    expect(html).not.toContain(copy.status.verifyEmail);
+  });
+
+  it("requires a visible email confirmation without rendering the token", async () => {
+    const html = await renderLogin(
+      locale,
+      {
+        state: "signed-out",
+        configured: true,
+        pendingEmail: true,
+      },
+      {
+        token_hash: "synthetic-email-token-marker",
+        status: "provider-unavailable",
+      },
+    );
+    expect(html).toContain(copy.confirmEmailTitle);
+    expect(html).toContain(copy.confirmEmailDescription);
+    expect(html).toContain(`>${copy.confirmEmail}</button>`);
+    expect(html).toContain(copy.tryDemo);
+    expect(html).not.toContain("synthetic-email-token-marker");
+    expect(html).not.toContain("token_hash");
+    expect(html).not.toContain('name="email"');
+    expect(html).not.toContain('name="password"');
+    expect(html).not.toMatch(/google/i);
+    expect(html).not.toContain('role="alert"');
+  });
+
+  it("requires explicit test-use consent and displays sign out for the signed-in user", async () => {
+    const html = await renderLogin(locale, {
+      state: "signed-in",
+      profileReady: true,
+      hasAcceptedTestTerms: false,
+    });
+    const signedIn = renderToStaticMarkup(<>{copy.signedIn}</>);
+    expect(html).toContain(signedIn);
+    expect(html).toContain(copy.testTermsTitle);
+    expect(html).toContain(copy.testTermsDescription);
+    expect(html).toContain(copy.testTermsConsent);
+    expect(html).toContain(copy.acceptTestTerms);
+    const consent = html.match(/<input\b[^>]*\bname="accepted"[^>]*>/)?.[0];
+    expect(consent).toContain('type="checkbox"');
+    expect(consent).toContain('value="yes"');
+    expect(consent).toContain('required=""');
+    expect(consent).not.toContain(' checked=""');
+    expect(html).toContain(`>${copy.signOut}</button>`);
+    expect(html).not.toContain(copy.tryDemo);
+    expect(html).not.toContain('name="email"');
+  });
+
+  it("displays the workspace status instead of prompting for consent again", async () => {
+    const html = await renderLogin(locale, {
+      state: "signed-in",
+      profileReady: true,
+      hasAcceptedTestTerms: true,
+    });
+    expect(html).toContain(copy.workspaceUnavailable);
+    expect(html).toContain(copy.signOut);
+    expect(html).not.toContain('name="accepted"');
+    expect(html).not.toContain(copy.tryDemo);
+  });
+});

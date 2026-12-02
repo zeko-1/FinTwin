@@ -7,6 +7,7 @@ import {
   setRequestLocale,
 } from "next-intl/server";
 import { routing } from "@/app/locales";
+import { requireDemoWorkspace } from "@/modules/auth/next-server";
 import { DataIcon } from "../data/data-icon";
 import { DashboardScreen } from "./dashboard-screen";
 import "./dashboard.css";
@@ -27,6 +28,7 @@ export default async function DashboardPage({ params, searchParams }: Props) {
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) notFound();
   setRequestLocale(locale);
+  await requireDemoWorkspace(locale);
   const [messages, t, data, query] = await Promise.all([
     getMessages(),
     getTranslations("dashboard"),

@@ -62,6 +62,7 @@ Purpose: record anything that deviates from, or is not covered by, `PRD.md`, `AR
 - Task: T16 to T24 · Proposed by: human · Status: approved
 - Context: real companies will use FinTwin from several places after the hackathon.
 - Decision: Supabase Auth (magic link and Google) and Postgres with RLS. Hackathon P0 and P1 are built first in demo mode; production tasks follow after Milestone B. Supersedes the PRD line that keeps Supabase disabled; the human updates `PRD.md` to match.
+- Sign-in provider choice superseded by D-025.
 
 ### D-010: Roles and tenancy model
 - Task: T16, T22 · Proposed by: agent (drafted) · Status: **proposed, human to confirm**
@@ -145,6 +146,30 @@ Purpose: record anything that deviates from, or is not covered by, `PRD.md`, `AR
 - Task: T17 · Status: user-approved and verified on the Sydney test project
 - Decision: Add `scenario_kind` and `saved_at` in a forward-only migration. Supabase uses UUIDs, so it cannot infer scenario purpose from the legacy demo ID prefixes. Baselines remain hidden, previews appear in decision history only after an explicit save, and exports include all scenarios. Keep existing demo records and IDs unchanged. RLS remains enabled and only `saved_at`, not the scenario kind, is editable by writers.
 - Verification: The shared adapter contract passed against IndexedDB and the hosted Supabase Data API with a signed-in fictional owner and a publishable key. The fictional account and company were removed, and separate queries confirmed the account, company and storage rows were gone, RLS stayed enabled, and the new column privileges were correct. T17 does not expose a login screen or move demo data to Supabase. The application was not deployed.
+
+### D-025: Use email links for account sign-in
+- Date: 2026-12-02
+- Task: T18 · Proposed by: human · Status: approved
+- Decision: Use Supabase Auth email magic links for account sign-in and keep the fictional demo available without an account. Defer Google sign-in. Consider Microsoft Entra only if the pilot needs it.
+- Impact: This supersedes the sign-in provider choice in D-009. Supabase Auth, Postgres with RLS, and the demo-first build order still apply. T18 remains in progress pending end-to-end verification of an emailed sign-in link.
+- Verification: Lint, typecheck, and 258 local tests passed. The local Next.js production build completed with separate Webpack compile and generate steps after Windows memory errors in the combined build. Both localized login pages served the email form with no Google option. A clean local HTTP session verified the demo form, the protected workspace redirect, and safe email callback staging without sending an email.
+- Account sign-in method superseded by D-026.
+
+### D-026: Use email and password with signup confirmation
+- Date: 2026-12-02
+- Task: T18 · Proposed by: human · Status: approved
+- Decision: Use Supabase Auth for registration and sign-in with an email address and password. The signup email link confirms the address. Hosted access requires a verified email. Keep the fictional demo available without an account.
+- Impact: This supersedes D-025's email-link sign-in method. Google, Microsoft Entra, SSO, and password recovery remain outside T18. Supabase Auth manages passwords, and FinTwin never stores passwords or logs submitted credentials. Production confirmation emails still require custom SMTP with a verified sender domain. The app remains local. T18 stays in progress pending receipt and confirmation of a real signup email.
+- Verification: Lint, typecheck, and 269 local tests passed, and the production build completed with separate Webpack compile and generate steps after Windows ran out of memory in the combined build. The served app returned both languages and exercised the signup form validation without sending mail. A temporary confirmed user verified real password sign-in, profile bootstrap, test-use acknowledgement, reload, separate local sign-out, and separation from demo across two independent HTTP sessions on Sydney Supabase. The fixture user, identity, and profile were removed and their absence was verified. A real signup confirmation email was not sent or verified, and the Chrome automation host was unavailable for visual inspection.
+- Signup confirmation for testing superseded by D-027. The production requirement still applies.
+
+### D-027: Allow direct signup in the approved test environments only
+- Date: 2026-12-02
+- Task: T18 · Proposed by: human · Status: approved
+- Decision: Keep email and password for signup and sign-in and allow test accounts to register without an email confirmation only in local testing and the existing FinTwin test project in Sydney (D-023). The demo stays available without an account. The future production project must require email confirmation with custom SMTP and a verified sender domain, and verify delivery and confirmation before launch.
+- Evidence: Read-only diagnostics on the Sydney project found no custom SMTP configured and observed HTTP 429 on signup. This does not identify the cause of any specific missing message.
+- Impact: This supersedes D-026 for the test environments only. Automatic confirmation does not prove mailbox ownership. Session checks, RLS, tenant isolation, and the prohibition on real company data before launch are unchanged. No application deployment is authorized.
+- Verification: The only hosted configuration change was `auth.email.enable_confirmations=false` in the verified Sydney test project. A fresh fictional account signed in immediately from the rebuilt local app. Supabase recorded no confirmation email request and created the profile. Password sign-in in an independent session, reload, and local sign-out succeeded. The temporary test account and associated profile and sessions were removed. The separate production environment was not changed.
 
 ## Pending human decisions (record the answer here)
 

@@ -1,7 +1,8 @@
-import { NextResponse, type NextRequest } from "next/server";
+import type { NextRequest } from "next/server";
+import { applyAuthProxy } from "./modules/auth/proxy-session";
 import { contentSecurityPolicy } from "./app/security";
 
-export function proxy(request: NextRequest) {
+export async function proxy(request: NextRequest) {
   const nonce = Buffer.from(crypto.randomUUID()).toString("base64");
   const policy = contentSecurityPolicy(
     nonce,
@@ -12,7 +13,7 @@ export function proxy(request: NextRequest) {
 
   // Next reads the request CSP to nonce framework-generated inline scripts.
   requestHeaders.set("Content-Security-Policy", policy);
-  const response = NextResponse.next({ request: { headers: requestHeaders } });
+  const response = await applyAuthProxy(request, requestHeaders);
   response.headers.set("Content-Security-Policy", policy);
   return response;
 }

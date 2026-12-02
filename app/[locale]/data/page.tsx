@@ -7,6 +7,7 @@ import {
   setRequestLocale,
 } from "next-intl/server";
 import { routing } from "@/app/locales";
+import { requireDemoWorkspace } from "@/modules/auth/next-server";
 import { DataScreen } from "./data-screen";
 import { DataIcon } from "./data-icon";
 import "./data.css";
@@ -30,6 +31,7 @@ export default async function DataPage({
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) notFound();
   setRequestLocale(locale);
+  await requireDemoWorkspace(locale);
   const [messages, t] = await Promise.all([
     getMessages(),
     getTranslations("data"),

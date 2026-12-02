@@ -7,6 +7,7 @@ import {
   setRequestLocale,
 } from "next-intl/server";
 import { routing } from "@/app/locales";
+import { requireDemoWorkspace } from "@/modules/auth/next-server";
 import { idSchema } from "@/modules/schemas/primitives";
 import { DataIcon } from "../data/data-icon";
 import { LabScreen } from "./lab-screen";
@@ -33,6 +34,7 @@ export default async function LabPage({ params, searchParams }: Props) {
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) notFound();
   setRequestLocale(locale);
+  await requireDemoWorkspace(locale);
   const [messages, t, data, query] = await Promise.all([
     getMessages(),
     getTranslations("lab"),

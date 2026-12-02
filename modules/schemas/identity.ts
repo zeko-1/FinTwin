@@ -18,6 +18,7 @@ export const profileSchema = z.strictObject({
   userId: idSchema,
   locale: z.enum(["ar", "en"]),
   termsAcceptedAt: timestampSchema.optional(),
+  testTermsAcceptedAt: timestampSchema.optional(),
   aiNoticeAcceptedAt: timestampSchema.optional(),
 });
 

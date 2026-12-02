@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { hasLocale } from "next-intl";
 import { getTranslations, setRequestLocale } from "next-intl/server";
+import { requireDemoWorkspace } from "@/modules/auth/next-server";
 import { routing } from "../locales";
 
 export default async function Home({
@@ -13,7 +14,9 @@ export default async function Home({
   if (!hasLocale(routing.locales, locale)) notFound();
 
   setRequestLocale(locale);
+  await requireDemoWorkspace(locale);
   const t = await getTranslations("home");
+  const auth = await getTranslations("auth");
 
   return (
     <main className="site-width grid grid-cols-1 gap-6 py-10 ps-5 pe-5 sm:ps-8 sm:pe-8 md:grid-cols-6">
@@ -36,6 +39,12 @@ export default async function Home({
           className="ms-3 mt-6 inline-flex min-h-11 items-center rounded-lg border border-soil/40 ps-4 pe-4 text-sm font-medium focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-soil"
         >
           {t("openDashboard")}
+        </Link>
+        <Link
+          href={`/${locale}/login`}
+          className="ms-3 mt-6 inline-flex min-h-11 items-center rounded-lg border border-soil/40 ps-4 pe-4 text-sm font-medium focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-soil"
+        >
+          {auth("title")}
         </Link>
       </section>
     </main>

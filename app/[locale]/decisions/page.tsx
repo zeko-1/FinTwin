@@ -7,6 +7,7 @@ import {
   setRequestLocale,
 } from "next-intl/server";
 import { routing } from "@/app/locales";
+import { requireDemoWorkspace } from "@/modules/auth/next-server";
 import { DataIcon } from "../data/data-icon";
 import { DecisionsScreen } from "./decisions-screen";
 import "../dashboard/dashboard.css";
@@ -26,6 +27,7 @@ export default async function DecisionsPage({ params }: Props) {
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) notFound();
   setRequestLocale(locale);
+  await requireDemoWorkspace(locale);
   const [messages, t, data] = await Promise.all([
     getMessages(),
     getTranslations("decisions"),

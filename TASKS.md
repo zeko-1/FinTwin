@@ -268,7 +268,7 @@ Priorities follow `PRD.md` section 3: **P0** = T1 to T9, **P1** = T10 to T14, ha
 
 ## Phase 6: Production (accounts, tenancy, privacy, operations)
 
-**Human prerequisites before T16 (the agent cannot do these):** create separate Supabase projects for preview and production and **choose the region deliberately** (hard to change later; verify current options and Saudi PDPL implications with qualified advice); obtain Google OAuth credentials and a custom SMTP provider with a verified sender domain; set the keys in Vercel and `.env.local` yourself (never paste them into chat).
+**Human prerequisites for production (the agent cannot do these).** Use separate Supabase projects for testing and production and **choose the region deliberately**. Verify current options and Saudi PDPL implications with qualified advice because the region is hard to change later. Before production launch, obtain a custom SMTP provider with a verified sender domain. Set the keys in Vercel and `.env.local` yourself and keep them out of chat.
 
 ### [x] T16: Supabase schema, RLS and RPCs
 **Scope**
@@ -302,19 +302,22 @@ Priorities follow `PRD.md` section 3: **P0** = T1 to T9, **P1** = T10 to T14, ha
 
 **Verification (2026-12-02):** The shared contract passed for IndexedDB and Sydney Supabase with a real session for a temporary fictional owner. The migration and RLS checks passed, and all fixture records were removed. Tests confirm one mode cannot read or clear the other mode's records, unsafe reads are rejected, and exports include hidden previews only as data, not saved decisions. Lint, type check, and 201 local tests passed with two test workers. The hosted test is opt-in and passed separately. Next.js produced and served the production build using `npm run build -- --webpack` after Turbopack hit Windows resource error 1450. Local Arabic and English routes returned 200 with the configured CSP. The browser access host was unavailable for a fresh interactive walkthrough. Existing pages still use demo mode until T18 provides sign-in. No application deployment.
 
-### [ ] T18: Authentication and demo mode
+### [x] T18: Authentication and demo mode
 **Scope**
-- `/login`: email magic link and Google sign-in via Supabase Auth with `@supabase/ssr`; a clear **"Try the demo"** path that needs no account.
+- Register and sign in from `/login` with an email address and password via Supabase Auth and `@supabase/ssr`. Enable direct signup without email confirmation only in local testing and the existing FinTwin test project in Sydney (D-027). Production still requires confirmed email addresses. Provide a clear **"Try the demo"** path that needs no account.
 - Session middleware; company routes require a session unless in demo mode; sign out.
 - `profiles` row on first login; terms acceptance recorded; locale preference saved.
 - Redirect URLs allow-listed; no open redirects.
 
 **Acceptance criteria**
 - An unauthenticated visitor cannot reach company data; demo mode still works with fictional data only.
+- In the approved test environments, a new fictional account can register and enter the signed-in flow immediately without an email. After sign-out, it can sign in again with email and password. This does not satisfy the production email confirmation check in T24.
 - Session survives refresh; sign out clears it; a second device can sign in.
 - Both languages and both directions work on the login screens.
 
-**Out of scope:** onboarding, members.
+**Out of scope:** onboarding, members, Google or Microsoft Entra sign-in, SSO, and password recovery.
+
+**Verification (2026-12-02):** Lint, typecheck, 272 local tests, and the Next.js production build passed (separate Webpack compile and generate steps on Windows). The rebuilt local app created a fresh fictional account through the Sydney test project, opened an HttpOnly session immediately, and preserved it on reload. A separate client authenticated using the same password, local sign-out cleared only its own session, duplicate signup did not promise an email, and demo remained separate. Supabase recorded no confirmation email request. The test account, profile, and sessions were removed and verified absent. Arabic RTL and English LTR were exercised through the served app. The cross-session check used isolated HTTP clients on the same machine, not two physical devices. No deployment or production email verification was performed.
 
 ### [ ] T19: Company onboarding and local-data import
 **Scope**

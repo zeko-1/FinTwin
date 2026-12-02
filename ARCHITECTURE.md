@@ -54,7 +54,7 @@ It is a **planning tool only**. It never moves or holds money, sends collection 
 | LLM | **Gemini, server-side only**, function calling |
 | Speech | Web Speech API (`ar-SA`) on the chosen demo browser (Chrome desktop). Typed input always available |
 | PDF | `jspdf` **in the browser** (D-004), embedded Arabic and Latin fonts, language follows the active locale. Fallback: print-optimized HTML view (`window.print()`) fed by the same stored run |
-| Auth | **Supabase Auth**: email magic link and Google sign-in. No passwords stored by us. Roles: owner, editor, viewer |
+| Auth | **Supabase Auth** for email and password signup and sign-in. Production requires email confirmation at signup. Local testing and the existing FinTwin test project in Sydney use direct signup (D-027). FinTwin does not store or log passwords. Roles: owner, editor, viewer |
 | Database | **Supabase Postgres** with RLS (section 8). `@supabase/supabase-js` and `@supabase/ssr` |
 | Storage | `StorageAdapter` with two implementations: **IndexedDB** (demo mode) and **Supabase** (signed-in mode) |
 | Hosting | Vercel (app) and Supabase (data and auth). Separate preview and production Supabase projects |
@@ -530,8 +530,8 @@ CI: lint (including import boundaries), typecheck, Vitest, and RLS tests against
 
 - **Hosting:** Vercel for the app; Supabase for data and auth. Production and preview use **separate Supabase projects**. HTTPS only, custom domain.
 - **Migrations:** SQL files in `supabase/migrations`, applied through the Supabase CLI in CI. No manual schema edits in production.
-- **Email:** production magic links require a custom SMTP provider and a verified sender domain. The default Supabase mailer is rate-limited and not for production.
-- **Auth settings:** configure allowed redirect URLs, session lifetime and Google OAuth credentials per environment.
+- **Email:** production signup confirmation emails require a custom SMTP provider and a verified sender domain. The default Supabase mailer is rate-limited and not for production.
+- **Auth settings:** configure allowed redirect URLs and session lifetime per environment. Require email confirmation in production and verify that signup cannot grant access before the email is confirmed. Only local testing and the existing FinTwin test project in Sydney may use direct signup without email confirmation (D-027). That setting does not prove mailbox ownership and must not be copied to production.
 - **Backups:** enable the provider's backups for production and verify what plan covers point-in-time recovery. Perform and record one restore test before launch.
 - **Monitoring:** error monitoring with no company data in events; structured logs with route, status and duration only; uptime check on the main page and the Twin routes.
 - **Secrets:** environment variables per environment in Vercel; rotation procedure documented in `DECISIONS.md`.
