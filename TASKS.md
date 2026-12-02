@@ -410,6 +410,8 @@ Priorities follow `PRD.md` section 3: **P0** = T1 to T9, **P1** = T10 to T14, ha
 - Product test passes.
 - **Human launch sign-off recorded.** Real company data is not accepted before this sign-off.
 
+**Verification (2026-12-03, launch pending):** Signed-in Lab save/rerun and Saved Decisions now use the scoped adapter. Viewers may read and export the saved PDF without permission to create a run. Lint, typecheck, 501 Vitest tests, five Node probe tests, `npm audit` and the production build passed. One pre-existing opt-in Vitest test was skipped. Two independent HTTP sessions exercised the local signed-in Excel-to-decision flow with the approved Sydney fixtures, including the original Arabic and English reports, changed-receipt rerun, export and deletion. The one-page Arabic PDF was rendered and inspected; the initial comparison remained SAR 58,000 versus SAR 108,000 and recommended month 3. A separate two-company test denied 10 cross-company reads, six cross-company inserts and two cross-company updates. No schema, dependency or provider settings changed and nothing was deployed. The human chose to leave legal review and the physical second device pending. Interactive browser/mobile, production email and separate environments, backup/PITR, hosted CI/monitoring and launch sign-off remain open. See the [prelaunch record](docs/OPERATIONS.md#8-t24-prelaunch-verification).
+
 > **Milestone C (production launch).**
 
 ---

@@ -5,18 +5,33 @@ import { useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 import type { AppLocale } from "@/app/locales";
-import type { RunResult, Scenario, Snapshot } from "@/modules/schemas";
+import type { ReportSource } from "@/modules/reports/report-model";
+import type { RunResult, Scenario } from "@/modules/schemas";
 import { storageForSession } from "@/modules/storage";
 import { DecisionSummary } from "./decision-summary";
 import {
-  decisionCompanyId,
   decisionHref,
   listDecisionHistory,
+  listSavedDecisions,
   readHistoricalSnapshot,
 } from "./history";
 import { RecordDate } from "./record-date";
 
-export function DecisionsScreen({ locale }: { locale: AppLocale }) {
+type SignedDecisionsAccess = {
+  canRerun: boolean;
+  allowRemoteExplanation: boolean;
+  listScenarios: () => Promise<Scenario[]>;
+  listRuns: (scenarioId: string) => Promise<RunResult[]>;
+  readReport: (runId: string) => Promise<ReportSource>;
+};
+
+export function DecisionsScreen({
+  locale,
+  access,
+}: {
+  locale: AppLocale;
+  access?: SignedDecisionsAccess;
+}) {
   const t = useTranslations("decisions");
   const shared = useTranslations("data");
   const query = useSearchParams();
@@ -30,7 +45,7 @@ export function DecisionsScreen({ locale }: { locale: AppLocale }) {
   } | null>(null);
   const [source, setSource] = useState<{
     key: string;
-    snapshot: Snapshot | null;
+    asOfDate: string | null;
   } | null>(null);
   const scenario = Array.isArray(scenarios)
     ? requested === null
@@ -45,29 +60,35 @@ export function DecisionsScreen({ locale }: { locale: AppLocale }) {
       ? runs[0]
       : runs.find(({ id }) => id === requestedRun)
     : undefined;
+  const runId = run?.id;
   const snapshotId = run?.snapshotId;
+  const loadingText = access ? t("loading") : shared("loading");
 
   useEffect(() => {
     let current = true;
-    storageForSession({ mode: "demo" })
-      .listScenarios(decisionCompanyId)
-      .then(
-        (rows) => {
-          if (current) setScenarios(rows);
-        },
-        () => {
-          if (current) setScenarios("error");
-        },
-      );
+    const pending = access
+      ? access.listScenarios()
+      : listSavedDecisions(storageForSession({ mode: "demo" }));
+    pending.then(
+      (rows) => {
+        if (current) setScenarios(rows);
+      },
+      () => {
+        if (current) setScenarios("error");
+      },
+    );
     return () => {
       current = false;
     };
-  }, [attempt]);
+  }, [access, attempt]);
 
   useEffect(() => {
     if (!scenarioId) return;
     let current = true;
-    listDecisionHistory(storageForSession({ mode: "demo" }), scenarioId).then(
+    const pending = access
+      ? access.listRuns(scenarioId)
+      : listDecisionHistory(storageForSession({ mode: "demo" }), scenarioId);
+    pending.then(
       (rows) => {
         if (current) setHistory({ scenarioId, runs: rows });
       },
@@ -78,31 +99,43 @@ export function DecisionsScreen({ locale }: { locale: AppLocale }) {
     return () => {
       current = false;
     };
-  }, [scenarioId, attempt]);
+  }, [access, scenarioId, attempt]);
 
   useEffect(() => {
-    if (!snapshotId) return;
+    if (!snapshotId || !runId) return;
     let current = true;
-    const finish = (snapshot: Snapshot | null) => {
-      if (current) setSource({ key: snapshotId, snapshot });
+    const finish = (asOfDate: string | null) => {
+      if (current) setSource({ key: runId, asOfDate });
     };
-    readHistoricalSnapshot(
-      storageForSession({ mode: "demo" }),
-      snapshotId,
-    ).then(finish, () => finish(null));
+    const pending = access
+      ? access
+          .readReport(runId)
+          .then((report) =>
+            report.run.snapshotId === snapshotId && report.run.id === runId
+              ? report.asOfDate
+              : null,
+          )
+      : readHistoricalSnapshot(
+          storageForSession({ mode: "demo" }),
+          snapshotId,
+        ).then((snapshot) => snapshot?.asOfDate ?? null);
+    pending.then(finish, () => finish(null));
     return () => {
       current = false;
     };
-  }, [snapshotId]);
+  }, [access, runId, snapshotId]);
 
   const retry = () => {
     setScenarios(null);
     setHistory(null);
+    setSource(null);
     setAttempt((value) => value + 1);
   };
   const loadError = (
     <>
-      <p role="alert">{shared("notices.loadFailed")}</p>
+      <p role="alert">
+        {access ? t("signedLoadFailed") : shared("notices.loadFailed")}
+      </p>
       <button type="button" className="lab-button lab-primary" onClick={retry}>
         {shared("actions.retry")}
       </button>
@@ -112,16 +145,26 @@ export function DecisionsScreen({ locale }: { locale: AppLocale }) {
     return (
       <section className="lab-card lab-state">
         {scenarios === null ? (
-          <p role="status">{shared("loading")}</p>
+          <p role="status">{loadingText}</p>
         ) : scenarios === "error" ? (
           loadError
         ) : (
           <>
             <h2>{t("emptyTitle")}</h2>
-            <p>{t("emptyBody")}</p>
-            <Link className="lab-button lab-primary" href={`/${locale}/lab`}>
-              {t("openLab")}
-            </Link>
+            <p>
+              {t(
+                access
+                  ? access.canRerun
+                    ? "signedEmptyBody"
+                    : "signedEmptyViewer"
+                  : "emptyBody",
+              )}
+            </p>
+            {(!access || access.canRerun) && (
+              <Link className="lab-button lab-primary" href={`/${locale}/lab`}>
+                {t("openLab")}
+              </Link>
+            )}
           </>
         )}
       </section>
@@ -163,7 +206,7 @@ export function DecisionsScreen({ locale }: { locale: AppLocale }) {
           >
             <h2 id="dec-runs-heading">{t("history")}</h2>
             {runs === null ? (
-              <p role="status">{shared("loading")}</p>
+              <p role="status">{loadingText}</p>
             ) : runs === "error" ? (
               loadError
             ) : runs.length === 0 ? (
@@ -194,17 +237,18 @@ export function DecisionsScreen({ locale }: { locale: AppLocale }) {
         <DecisionSummary
           key={run.id}
           {...{ scenario, run, locale }}
-          snapshot={
-            source && source.key === snapshotId ? source.snapshot : null
-          }
+          snapshotAsOfDate={source?.key === run.id ? source.asOfDate : null}
+          canRerun={access?.canRerun}
+          allowRemoteExplanation={access?.allowRemoteExplanation}
+          loadSourceAction={access?.readReport}
         />
       ) : runs !== "error" ? (
         <section className="lab-card lab-state">
           <p role="status">
             {!scenario
-              ? t("notFound")
+              ? t(access ? "signedNotFound" : "notFound")
               : runs === null
-                ? shared("loading")
+                ? loadingText
                 : requestedRun
                   ? t("missingRun")
                   : t("noRuns")}

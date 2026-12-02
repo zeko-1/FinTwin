@@ -94,6 +94,8 @@ export function authPaths(locale: AuthLocale) {
     data: `${home}/data`,
     dashboard: `${home}/dashboard`,
     lab: `${home}/lab`,
+    decisions: `${home}/decisions`,
+    printDecision: `${home}/decisions/print`,
     settings: `${home}/settings`,
     invite: `${home}/settings/invite`,
   };

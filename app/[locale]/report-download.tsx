@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl";
 import { useState } from "react";
 import type { AppLocale } from "@/app/locales";
 import { formatSar } from "@/modules/cash-engine/money";
+import type { ReportSource } from "@/modules/reports/report-model";
 import { storageForSession } from "@/modules/storage";
 import { loadReportSource } from "./report-source";
 
@@ -12,10 +13,12 @@ export function ReportDownload({
   locale,
   runId,
   from = "decisions",
+  loadSourceAction,
 }: {
   locale: AppLocale;
   runId: string;
   from?: "decisions" | "lab";
+  loadSourceAction?: (runId: string) => Promise<ReportSource>;
 }) {
   const t = useTranslations();
   const [state, setState] = useState<"idle" | "busy" | "started" | "error">(
@@ -27,11 +30,13 @@ export function ReportDownload({
     setState("busy");
     try {
       const [source, { downloadReport }] = await Promise.all([
-        loadReportSource(
-          storageForSession({ mode: "demo" }),
-          runId,
-          t("report.unnamed"),
-        ),
+        loadSourceAction
+          ? loadSourceAction(runId)
+          : loadReportSource(
+              storageForSession({ mode: "demo" }),
+              runId,
+              t("report.unnamed"),
+            ),
         import("@/modules/reports/report-document"),
       ]);
       await downloadReport({

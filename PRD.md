@@ -27,7 +27,8 @@
 |---|---|
 | **P0 — Build first** | Four screens, one fictional company, manual input, baseline projection, rules-based simulation, Decision Guard, 2D comparison, next-step card, local saving and an Arabic PDF. |
 | **P1 — Complete for the hackathon demo** | Excel template and preview, Arabic text and one voice interaction, interactive 3D tanks and timeline. All connect to the same validated data and simulation path as P0. |
-| **After the hackathon** | Daily forecasting and weekly action plans, invoice document extraction, forecast-vs-actual tracking, shared accountant access, cross-device sync, accounting or bank connections, Excel export, and financing comparison based on user-supplied terms. |
+| **Production (after the hackathon milestone)** | Accounts, company workspaces and roles, company-scoped storage and cross-device access, protected Twin access, data rights, legally reviewed privacy terms, monitoring and backups. The fictional demo remains available without an account. |
+| **Later** | Daily forecasting and weekly action plans, invoice document extraction, forecast-vs-actual tracking, accounting or bank connections, Excel export, financing comparison based on user-supplied terms, billing, and SSO. |
 
 P1 items are part of the demo target. If a mic, Gemini session or 3D rendering fails during judging, the manual 2D flow still demonstrates the full decision outcome.
 
@@ -66,6 +67,18 @@ P1 items are part of the demo target. If a mic, Gemini session or 3D rendering f
 | FR-09 | Save a scenario separately from its runs. | A saved scenario can be rerun against updated data. Reloading in the same browser preserves prior runs. Each run retains its original snapshot, assumptions and recommendation. Browser-only saves do not sync between devices. |
 | FR-10 | Download a readable one-page Arabic PDF. | Generate it from the stored run in the browser, without recalculation. Include the decision compared, reserve and key results, a cash chart, the next-step card, snapshot/run dates and a projection label. Verify Arabic shaping and RTL. The print-to-PDF view is the fallback if direct rendering is unavailable. |
 
+### D. Accounts and privacy
+
+| ID | Requirement | Acceptance criteria |
+|---|---|---|
+| FR-11 | Sign in and create a company. | Register with email and password and verify the address through the signup email before production access. Create a company and open Data. The fictional demo needs no account. |
+| FR-12 | Isolate company data. | Another company's account cannot read or modify its data, including through the data API. Members never edit or delete saved snapshots or runs. |
+| FR-13 | Support members and roles. | Owners invite editors or viewers with one-time links and may promote a joined member to owner. Viewers cannot save and the last owner cannot be removed or demoted (D-031). |
+| FR-14 | See the same decision on another device. | After signing in on a second device, saved decisions, runs and PDFs match the first device. |
+| FR-15 | Provide data rights and an AI notice. | Members can export company data, owners can delete the company, and users can delete their account. The Twin discloses what is sent and records acceptance before first use. The manual path works without acceptance. |
+
+Automatic email confirmation is limited to fictional-data testing locally and in the approved Sydney test project (D-027). That exception does not satisfy FR-11 for production.
+
 ## 6. Golden demo fixture
 
 **One company, one decision.** Start with SAR 200,000 cash and a SAR 100,000 reserve. The original schedule has SAR 100,000 monthly receipts and SAR 85,000 monthly operating payments. A SAR 90,000 invoice included in month 1 receipts is expected in month 3. Growth scenarios include two hires at SAR 8,000 each per month from month 1 and one SAR 50,000 equipment purchase.
@@ -90,15 +103,24 @@ P1 items are part of the demo target. If a mic, Gemini session or 3D rendering f
 - The TypeScript engine is the only place that calculates balances and ranks tested alternatives. Gemini interprets and explains. It does not invent amounts, forecast a customer’s actual payment date or decide on behalf of the business.
 - Use identical period and reserve definitions in the UI and report. Say **“below the reserve”**, not “out of cash” when the balance is still positive. Do not present month-end estimates as day-level liquidity alerts or profitability assessments.
 - Month 1 is the calendar month after the one containing the as-of date. Exclude and flag occurrences on or before that date, but include future occurrences of an ongoing monthly schedule starting in Month 1. Roll a later occurrence in the as-of month into Month 1 and flag it. Exclude and flag anything after Month 6. A recurring item appears once per projected month from its first projected occurrence through Month 6.
-- Generate the report locally for the public demo. Use IndexedDB for saved results in the same browser. Supabase stays disabled by default. If cross-device storage is required later, enable it only with authentication and company-scoped access rules.
+- Always generate the PDF in the browser from a saved or otherwise already stored run. The fictional demo persists to IndexedDB only. The signed-in product stores company data in Supabase under Postgres RLS for cross-device access.
 - Do not build payment or collection execution, live bank feeds, real loan offers, lending recommendations, or physically simulated water. Use fictional data for the public demo. Financing scenarios, if added later, depend on terms provided by the user.
+- Do not accept real data until the signed-in checklist in [SECURITY.md](SECURITY.md) and T24 are signed off by the human. Privacy policy and terms remain drafts until legal review. Record the data region, retention, backup plan and Gemini real-data decision in [DECISIONS.md](DECISIONS.md).
 
 ## 8. Release checklist for the team
 
-- [ ] Verify the golden fixture, one-halala reserve boundary, recurring hires, delayed receipt without duplication, one-time purchases, and the no-feasible-option case.
+- [x] Verify the golden fixture, one-halala reserve boundary, recurring hires, delayed receipt without duplication, one-time purchases, and the no-feasible-option case.
 - [ ] Run the manual 2D flow end to end before adding visual or AI polish.
 - [ ] Verify Excel preview and cancellation, an invalid AI response, one clarification, and the golden Arabic voice command or its text fallback.
-- [ ] Save, reload, rerun after a changed payment date, and confirm the old PDF still shows its original figures and assumptions.
+- [x] Save, reopen in an independent test session, rerun after a changed payment date, and confirm the old PDF still shows its original figures and assumptions.
 - [ ] Open the deployed demo and the downloaded Arabic PDF on a clean browser profile. Verify the visible labels and PDF numbers match the saved run. Record a backup of the golden demo.
 
-**Companion files:** [FinTwin_ARCHITECTURE.md](./FinTwin_ARCHITECTURE.md) defines implementation boundaries. *FinTwin_Idea_Brief_Updated_v2.pdf* contains the concept, competitor responses and pitch narrative.
+### Signed-in release checklist
+
+- [ ] Production blocks signup access until a real confirmation email from the verified custom SMTP sender is received and used.
+- [ ] Sign in on two physical devices and see the same saved decision and PDF.
+- [x] A second company's account cannot see the first company's data on the test project.
+- [x] A viewer cannot save, and the owner can export and delete the company on the test project.
+- [ ] Demo mode works from a clean browser with no account.
+
+**Companion files:** [ARCHITECTURE.md](ARCHITECTURE.md), [AGENTS.md](AGENTS.md), [SECURITY.md](SECURITY.md), [TASKS.md](TASKS.md), and [DECISIONS.md](DECISIONS.md). The signed-in requirements incorporate [PRD_ADDITIONS.md](PRD_ADDITIONS.md).

@@ -1,7 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { useRef, useState } from "react";
+import { useRef, useState, type RefObject } from "react";
 import {
   ExcelImportError,
   type ExcelImportErrorCode,
@@ -12,11 +12,13 @@ import { DataIcon } from "./data-icon";
 export function ExcelSource({
   active,
   disabled,
+  triggerRef,
   onPreview,
   onReadingChange,
 }: {
   active: boolean;
   disabled: boolean;
+  triggerRef: RefObject<HTMLButtonElement | null>;
   onPreview: (fileName: string, rows: ExcelRow[]) => void;
   onReadingChange: (reading: boolean) => void;
 }) {
@@ -36,6 +38,7 @@ export function ExcelSource({
       return;
     }
     const file = files[0];
+    const enteredFromButton = document.activeElement === triggerRef.current;
     loading.current = true;
     setReading(true);
     onReadingChange(true);
@@ -49,6 +52,11 @@ export function ExcelSource({
       );
     } catch (failure) {
       setError(failure instanceof ExcelImportError ? failure.code : "format");
+      if (enteredFromButton)
+        requestAnimationFrame(() => {
+          if (document.activeElement === document.body)
+            triggerRef.current?.focus();
+        });
     } finally {
       loading.current = false;
       setReading(false);
@@ -69,6 +77,7 @@ export function ExcelSource({
         }}
       />
       <button
+        ref={triggerRef}
         className="data-card data-source"
         type="button"
         disabled={disabled || reading}

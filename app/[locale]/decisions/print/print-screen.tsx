@@ -18,10 +18,12 @@ export function PrintScreen({
   locale,
   runId,
   from,
+  loadSourceAction,
 }: {
   locale: AppLocale;
   runId: string | null;
   from: "lab" | "decisions";
+  loadSourceAction?: (runId: string) => Promise<ReportSource>;
 }) {
   const t = useTranslations();
   const unnamed = t("report.unnamed");
@@ -31,7 +33,10 @@ export function PrintScreen({
   useEffect(() => {
     if (!runId) return;
     let active = true;
-    loadReportSource(storageForSession({ mode: "demo" }), runId, unnamed).then(
+    const pending = loadSourceAction
+      ? loadSourceAction(runId)
+      : loadReportSource(storageForSession({ mode: "demo" }), runId, unnamed);
+    pending.then(
       (data) => {
         if (active) setSource(data);
       },
@@ -42,7 +47,7 @@ export function PrintScreen({
     return () => {
       active = false;
     };
-  }, [runId, unnamed]);
+  }, [loadSourceAction, runId, unnamed]);
 
   const ready = source && source !== "missing" ? source : null;
   const back =
@@ -81,7 +86,11 @@ export function PrintScreen({
           </div>
         )}
       </div>
-      {!source && <p role="status">{t("data.loading")}</p>}
+      {!source && (
+        <p role="status">
+          {t(loadSourceAction ? "report.preparing" : "data.loading")}
+        </p>
+      )}
       {source === "missing" && <p role="alert">{t("report.unavailable")}</p>}
       {ready && (
         <PrintReport

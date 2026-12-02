@@ -10,16 +10,21 @@ import { storageForSession } from "@/modules/storage";
 import { monthLabel } from "../dashboard/labels";
 import { decisionHref } from "../decisions/history";
 import { RecordDate } from "../decisions/record-date";
-import { prepareRerun, rerunSavedDecision } from "./rerun";
+import { prepareRerun, rerunSavedDecision, type RerunStorage } from "./rerun";
 
 type Review = NonNullable<Awaited<ReturnType<typeof prepareRerun>>>;
+const demoStorage = storageForSession({ mode: "demo" });
 
 export function RerunScreen({
   id,
   locale,
+  companyId,
+  storage = demoStorage,
 }: {
   id: string | null;
   locale: AppLocale;
+  companyId?: string;
+  storage?: RerunStorage;
 }) {
   const t = useTranslations("decisions");
   const data = useTranslations("data");
@@ -36,7 +41,7 @@ export function RerunScreen({
   useEffect(() => {
     let current = true;
     const request = id
-      ? prepareRerun(storageForSession({ mode: "demo" }), id)
+      ? prepareRerun(storage, id, companyId)
       : Promise.resolve(null);
     request.then(
       (result) => {
@@ -49,7 +54,7 @@ export function RerunScreen({
     return () => {
       current = false;
     };
-  }, [id, attempt]);
+  }, [id, attempt, storage, companyId]);
 
   if (!review || typeof review === "string")
     return (
@@ -103,9 +108,10 @@ export function RerunScreen({
     setStatus("working");
     try {
       const result = await rerunSavedDecision(
-        storageForSession({ mode: "demo" }),
+        storage,
         scenario.id,
         latest.id,
+        companyId,
       );
       if (result.kind === "missing") {
         setReview(null);

@@ -2,7 +2,7 @@
 
 import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useStore } from "zustand";
 import type { AppLocale } from "@/app/locales";
 import type { DraftField } from "./draft";
@@ -49,6 +49,7 @@ export function DataScreen({
   const readOnly = !!access && !access.storage.saveSnapshot;
   const [store] = useState(access ? newWorkspaceStore : getWorkspaceStore);
   const [readingExcel, setReadingExcel] = useState(false);
+  const excelTrigger = useRef<HTMLButtonElement>(null);
   const {
     phase,
     source,
@@ -136,6 +137,7 @@ export function DataScreen({
           <ExcelSource
             active={source === "excel"}
             disabled={busy}
+            triggerRef={excelTrigger}
             onReadingChange={setReadingExcel}
             onPreview={(name, rows) => previewExcel(store, name, rows)}
           />
@@ -267,7 +269,11 @@ export function DataScreen({
               <button
                 className="data-button data-quiet"
                 type="button"
-                onClick={() => cancelDraft(store)}
+                onClick={() => {
+                  cancelDraft(store);
+                  if (excel)
+                    requestAnimationFrame(() => excelTrigger.current?.focus());
+                }}
               >
                 {t(excel ? "excel.cancel" : "actions.cancel")}
               </button>

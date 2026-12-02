@@ -14,7 +14,12 @@ import { DataIcon } from "../data/data-icon";
 import { listCompanySnapshots } from "../onboarding/workspace-actions";
 import {
   acceptLabAiNotice,
+  appendLabRerun,
   readLabPreviewRun,
+  readLabRerunResult,
+  readLabRerunScenario,
+  readLabRerunSnapshot,
+  saveCompanyLabDecision,
   saveLabPreviewRun,
   saveLabPreviewScenario,
 } from "./actions";
@@ -80,19 +85,17 @@ export default async function LabPage({ params, searchParams }: Props) {
   return (
     <main className="site-width dash-workspace lab-workspace">
       <nav className="dash-rail" aria-label={data("navigation.title")}>
-        {nav
-          .filter(({ path }) => !company || path !== "/decisions")
-          .map(({ path, name, title }) => (
-            <Link
-              key={path}
-              href={`/${locale}${path}`}
-              title={title}
-              aria-label={title}
-              aria-current={path === "/lab" ? "page" : undefined}
-            >
-              <DataIcon name={name} />
-            </Link>
-          ))}
+        {nav.map(({ path, name, title }) => (
+          <Link
+            key={path}
+            href={`/${locale}${path}`}
+            title={title}
+            aria-label={title}
+            aria-current={path === "/lab" ? "page" : undefined}
+          >
+            <DataIcon name={name} />
+          </Link>
+        ))}
       </nav>
       <div className="dash-content">
         <div className="dash-intro">
@@ -125,11 +128,35 @@ export default async function LabPage({ params, searchParams }: Props) {
                 {data("navigation.dashboard")}
               </Link>
             </section>
-          ) : workspace.mode === "demo" && query.rerun !== undefined ? (
+          ) : query.rerun !== undefined ? (
             <RerunScreen
-              key={rerun.success ? rerun.data : "invalid"}
+              key={`${company?.id ?? "demo"}:${rerun.success ? rerun.data : "invalid"}`}
               id={rerun.success ? rerun.data : null}
               locale={locale}
+              companyId={company?.id}
+              storage={
+                company
+                  ? {
+                      listSnapshots: listCompanySnapshots.bind(
+                        null,
+                        locale,
+                        company.id,
+                      ),
+                      getScenario: readLabRerunScenario.bind(
+                        null,
+                        locale,
+                        company.id,
+                      ),
+                      getSnapshot: readLabRerunSnapshot.bind(
+                        null,
+                        locale,
+                        company.id,
+                      ),
+                      saveRun: appendLabRerun.bind(null, locale, company.id),
+                      getRun: readLabRerunResult.bind(null, locale, company.id),
+                    }
+                  : undefined
+              }
             />
           ) : (
             <LabScreen
@@ -141,6 +168,11 @@ export default async function LabPage({ params, searchParams }: Props) {
                   ? {
                       companyId: workspace.company.id,
                       aiNoticeAccepted: workspace.aiNoticeAccepted,
+                      saveDecision: saveCompanyLabDecision.bind(
+                        null,
+                        locale,
+                        workspace.company.id,
+                      ),
                       acceptAiNotice: acceptLabAiNotice.bind(
                         null,
                         locale,

@@ -49,6 +49,8 @@ export async function applyAuthProxy(
     routes.data,
     routes.dashboard,
     routes.lab,
+    routes.decisions,
+    routes.printDecision,
     routes.settings,
   ].some((route) => path === route || path === `${route}/`);
   const workspace = demoWorkspacePath(path);
@@ -141,9 +143,6 @@ export async function applyAuthProxy(
     }
   }
 
-  // Decisions stays demo-only for now. Data, Dashboard and Lab can use the
-  // signed-in company after the pages re-check consent and membership.
-  if (workspace && !signedInRoute) return finish(goToLogin());
   const user =
     client &&
     request.cookies

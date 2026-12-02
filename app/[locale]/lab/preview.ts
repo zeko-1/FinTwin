@@ -16,43 +16,7 @@ export type LabPreviewStorage = Pick<
   "saveScenario" | "saveRun" | "getRun"
 >;
 
-export async function saveLabDecision(storage: StorageAdapter, runId: string) {
-  const run = await storage.getRun(runId);
-  if (
-    !run ||
-    run.companyId !== DEMO_DISTRIBUTOR_SNAPSHOT.companyId ||
-    !run.scenarioId.startsWith(LAB_PREVIEW_SCENARIO_PREFIX)
-  )
-    throw new Error("invalid_preview");
-  const [scenario, snapshot] = await Promise.all([
-    storage.getScenario(run.scenarioId),
-    storage.getSnapshot(run.snapshotId),
-  ]);
-  if (
-    !scenario ||
-    !snapshot ||
-    scenario.companyId !== run.companyId ||
-    snapshot.companyId !== run.companyId ||
-    scenario.snapshotId !== snapshot.id
-  )
-    throw new Error("invalid_preview");
-  if (scenario.savedAt) return { scenario, run };
-  const { oneTimeCosts, recurringCosts, moveReceipts } = scenario.overrides;
-  const name =
-    oneTimeCosts?.[0]?.label ??
-    recurringCosts?.[0]?.label ??
-    snapshot.transactions.find(
-      ({ id }) => id === moveReceipts?.[0]?.transactionId,
-    )?.label;
-  if (!name) throw new Error("missing_decision_name");
-  const saved = scenarioSchema.parse({
-    ...scenario,
-    name,
-    savedAt: new Date().toISOString(),
-  });
-  await storage.saveScenario(saved);
-  return { scenario: saved, run };
-}
+export { saveLabDecision } from "./decision-save";
 
 export async function loadLabSnapshot(
   storage: Pick<StorageAdapter, "listSnapshots">,
@@ -85,16 +49,16 @@ export async function runLabPreview(
   });
   return appendLabRun(storage, snapshot, scenario, {
     ranAt,
-    newScenario: true,
+    saveScenario: (draft) => storage.saveScenario(draft),
   });
 }
 
 // This page-level boundary is shared by confirmed previews and confirmed reruns only.
 export async function appendLabRun(
-  storage: LabPreviewStorage,
+  storage: Pick<StorageAdapter, "saveRun" | "getRun">,
   snapshot: Snapshot,
   scenario: Scenario,
-  options?: { ranAt: string; newScenario: true },
+  options?: { ranAt: string; saveScenario: StorageAdapter["saveScenario"] },
 ) {
   if (
     snapshot.id !== scenario.snapshotId ||
@@ -107,7 +71,7 @@ export async function appendLabRun(
     ranAt: options?.ranAt ?? new Date().toISOString(),
     confirmedByUser: true,
   });
-  if (options?.newScenario) await storage.saveScenario(scenario);
+  if (options) await options.saveScenario(scenario);
   await storage.saveRun(result);
   const stored = await storage.getRun(id);
   if (!stored) throw new Error("lab_preview_unavailable");

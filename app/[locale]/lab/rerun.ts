@@ -1,7 +1,19 @@
 import type { Scenario, Snapshot } from "@/modules/schemas";
 import type { StorageAdapter } from "@/modules/storage";
-import { getSavedDecision, readHistoricalSnapshot } from "../decisions/history";
+import {
+  decisionCompanyId,
+  getSavedDecision,
+  readHistoricalSnapshot,
+} from "../decisions/history";
 import { appendLabRun, loadLabSnapshot } from "./preview";
+
+type RerunReviewStorage = Pick<
+  StorageAdapter,
+  "getScenario" | "getSnapshot" | "listSnapshots"
+>;
+
+export type RerunStorage = RerunReviewStorage &
+  Pick<StorageAdapter, "getRun" | "saveRun">;
 
 function reviewInputs(
   scenario: Scenario,
@@ -57,28 +69,30 @@ function reviewInputs(
 }
 
 export async function prepareRerun(
-  storage: StorageAdapter,
+  storage: RerunReviewStorage,
   scenarioId: string,
+  companyId = decisionCompanyId,
 ) {
   const [scenario, latest] = await Promise.all([
-    getSavedDecision(storage, scenarioId),
-    loadLabSnapshot(storage),
+    getSavedDecision(storage, scenarioId, companyId),
+    loadLabSnapshot(storage, companyId),
   ]);
   if (!scenario || !latest) return null;
   const original =
     latest.id === scenario.snapshotId
       ? latest
-      : await readHistoricalSnapshot(storage, scenario.snapshotId);
+      : await readHistoricalSnapshot(storage, scenario.snapshotId, companyId);
   if (!original) return null;
   return { scenario, latest, ...reviewInputs(scenario, original, latest) };
 }
 
 export async function rerunSavedDecision(
-  storage: StorageAdapter,
+  storage: RerunStorage,
   scenarioId: string,
   reviewedSnapshotId: string,
+  companyId = decisionCompanyId,
 ) {
-  const review = await prepareRerun(storage, scenarioId);
+  const review = await prepareRerun(storage, scenarioId, companyId);
   if (!review) return { kind: "missing" } as const;
   if (review.latest.id !== reviewedSnapshotId || review.blocked)
     return { kind: "review", review } as const;

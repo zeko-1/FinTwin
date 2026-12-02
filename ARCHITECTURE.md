@@ -297,6 +297,8 @@ In demo mode, a snapshot's dashboard projection is saved as an append-only run u
 
 A confirmed Cash Lab preview in demo mode appends a private scenario and its run. It uses the same storage adapter and is included in the local export, but not in the saved-decision list until the user explicitly saves it. Saving sets the scenario's optional `savedAt` without changing any run. See D-016 and D-018.
 
+The signed-in Cash Lab uses the same preview and save lifecycle with company-scoped Server Actions. It marks previews using `scenario_kind` and includes them in Saved Decisions only once `saved_at` is set. Any member may read saved reports for the selected company. Only owners and editors may save or rerun. The browser computes a rerun using the reviewed latest snapshot and appends a new run under the same scenario. The PDF and printable view load the original snapshot named by the selected run, never the current snapshot or another company's data.
+
 ### 8.2 Modes
 - **Demo mode** (no login): IndexedDB, fictional demo company only, data stays in the browser, no sync. A visible "Try the demo" path from the login page. Reviewers must never be forced to sign up.
 - The demo adapter lists the latest records first. Invalid stored records return `null` on single reads and are omitted from lists without being changed. A demo export contains the company ID, snapshots, scenarios, and runs. A corrupt record indexed under the requested company rejects the export instead of returning an incomplete bundle.

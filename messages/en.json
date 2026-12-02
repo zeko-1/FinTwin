@@ -578,6 +578,11 @@
   },
   "decisions": {
     "title": "Saved Decisions",
+    "loading": "Loading saved decisions…",
+    "signedEmptyBody": "Run a comparison in the Cash Lab and save it to reopen it in this workspace.",
+    "signedEmptyViewer": "Saved decisions will appear here when a company owner or editor saves them.",
+    "signedNotFound": "That decision is not available in this company.",
+    "signedLoadFailed": "The saved decisions could not be loaded. Try again.",
     "description": "Review past results or rerun a decision against the latest company data.",
     "emptyTitle": "No saved decisions yet",
     "emptyBody": "Test a decision in the Lab and save its result to reopen it in this browser.",

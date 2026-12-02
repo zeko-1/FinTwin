@@ -182,10 +182,23 @@ it("reopens the manual 2D demo, appends a reviewed rerun, and downloads unchange
       <DecisionSummary
         scenario={scenario}
         run={first}
-        snapshot={original}
+        snapshotAsOfDate={original.asOfDate}
         locale={locale}
       />,
     );
+    const viewer = render(
+      <DecisionSummary
+        scenario={scenario}
+        run={first}
+        snapshotAsOfDate={firstSource.asOfDate}
+        locale={locale}
+        canRerun={false}
+        allowRemoteExplanation={false}
+        loadSourceAction={async () => firstSource}
+      />,
+    );
+    expect(viewer).toContain(translate("report.download"));
+    expect(viewer).not.toContain(`/${locale}/lab?rerun=`);
     const print = render(
       <PrintReport
         source={firstSource}

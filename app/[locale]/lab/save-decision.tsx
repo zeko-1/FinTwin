@@ -4,14 +4,16 @@ import { useState } from "react";
 import type { AppLocale } from "@/app/locales";
 import { storageForSession } from "@/modules/storage";
 import { decisionHref } from "../decisions/history";
-import { saveLabDecision } from "./preview";
+import { saveLabDecision } from "./decision-save";
 
 export function SaveDecision({
   locale,
   runId,
+  saveAction,
 }: {
   locale: AppLocale;
   runId: string;
+  saveAction?: (runId: string) => Promise<{ scenarioId: string; runId: string }>;
 }) {
   const t = useTranslations("decisions");
   const router = useRouter();
@@ -31,11 +33,16 @@ export function SaveDecision({
         onClick={async () => {
           setState("busy");
           try {
-            const { scenario, run } = await saveLabDecision(
-              storageForSession({ mode: "demo" }),
-              runId,
-            );
-            router.push(decisionHref(locale, scenario.id, run.id));
+            if (saveAction) {
+              const result = await saveAction(runId);
+              router.push(decisionHref(locale, result.scenarioId, result.runId));
+            } else {
+              const { scenario, run } = await saveLabDecision(
+                storageForSession({ mode: "demo" }),
+                runId,
+              );
+              router.push(decisionHref(locale, scenario.id, run.id));
+            }
           } catch {
             setState("error");
           }

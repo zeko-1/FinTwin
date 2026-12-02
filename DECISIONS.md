@@ -203,14 +203,19 @@ Purpose: record anything that deviates from, or is not covered by, `PRD.md`, `AR
 - Server monitoring sends only fixed event and route labels and technical event metadata. Hosted preview and production must use distinct configured Supabase project origins. Run uptime checks locally in CI and leave the hosted uptime workflow manual until an approved target is available.
 - The [operations runbook](docs/OPERATIONS.md) records the rehearsals. Results do not establish delivery to hosted Sentry, a managed backup policy, or PITR, and do not authorize deployment.
 
+### D-033: T24 verification without launching
+
+- On 2026-12-03, the human confirmed that legal review is pending and requested local verification, with the second physical device recorded as pending. This does not waive either release requirement, authorize a deployment, or constitute launch sign-off.
+- The release documents continue to require two separate hosted Supabase projects, verified signup email via custom SMTP, an actual production backup policy, and reviews for retention, region and AI-provider use. The Sydney project in D-023 remains test-only. See [prelaunch verification](docs/OPERATIONS.md#8-t24-prelaunch-verification) for the distinction between local evidence and launch blockers.
+
 ## Pending human decisions (record the answer here)
 
-- **Data region** for the Supabase production project (choose before creating it): ______
-- **Gemini with real data:** provider terms reviewed, plan and retention understood, decision to proceed: ______
-- **Retention rule** published in the privacy policy: ______
-- **Legal review** of privacy policy and terms (who, when): ______
-- **Backup plan and restore test result:** ______
-- **Launch sign-off** (name, date): ______
+- **Production data region:** pending selection before creating the project. Sydney (`ap-southeast-2`) is approved for fictional tests only.
+- **Gemini with real data:** provider plan, data use and retention have not been reviewed or approved. Use no real data.
+- **Published retention rule:** pending legal and backup-plan review. The labeled draft says active company records are kept until the owner deletes them and describes provider-managed backup retention separately. No final period has been published.
+- **Legal review of privacy policy and terms:** pending, as confirmed on 2026-12-03. Both pages remain drafts.
+- **Production backup plan:** pending the provider project/plan, retention, PITR and recovery objectives. The isolated PostgreSQL logical restore passed in T23 and does not establish hosted backup coverage.
+- **Launch sign-off:** not given. No deployment, production setup or real company data authorized.
 
 ## Dependency approvals
 (name, version, reason, task, date)

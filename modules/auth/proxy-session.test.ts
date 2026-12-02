@@ -88,25 +88,12 @@ describe("authentication proxy", () => {
   });
 
   it.each([
-    ["/ar/decisions?next=https://elsewhere.example.invalid", "/ar/login"],
-    ["/en/decisions/print?run=fixture", "/en/login"],
-  ])("requires demo mode for %s", async (path, destination) => {
-    const response = await request(path, {
-      headers: { cookie: "fintwin-session.0=fixture" },
-    });
-    expect(response.status).toBe(303);
-    expect(response.headers.get("location")).toBe(
-      new URL(destination, config.appOrigin).href,
-    );
-    expect(response.headers.get("cache-control")).toContain("no-store");
-    expect(getVerifiedUser).not.toHaveBeenCalled();
-  });
-
-  it.each([
     "/ar/onboarding",
     "/en/data",
     "/en/dashboard",
     "/ar/lab",
+    "/ar/decisions?next=https://elsewhere.example.invalid",
+    "/en/decisions/print?run=fixture",
     "/ar/settings",
   ])(
     "checks the session before opening %s and leaves membership to the page",
@@ -127,6 +114,16 @@ describe("authentication proxy", () => {
       expect((await request(path, init)).status).toBe(303);
     },
   );
+
+  it("still admits a demo to saved decisions and the print fallback", async () => {
+    for (const path of ["/ar/decisions", "/en/decisions/print?run=fixture"]) {
+      const response = await request(path, {
+        headers: { cookie: `${demoCookieName}=${demoCookieValue}` },
+      });
+      expect(response.headers.get("x-middleware-next")).toBe("1");
+    }
+    expect(makeAuthClient).not.toHaveBeenCalled();
+  });
 
   it("does not let the demo marker open signed-in onboarding", async () => {
     const demo = await request("/ar/onboarding", {

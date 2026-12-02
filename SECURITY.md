@@ -4,7 +4,7 @@ Applies to all code in this repository. The agent must follow these rules and mu
 
 ## 1. Data classification and phases
 - **Demo mode and the hackathon build:** fictional data only. Nothing real is entered, stored or sent.
-- **Signed-in product:** company financial data (balances, invoices, payments, reserves) is **confidential business data**. Real company data is not accepted until the launch checklist (section 14) is signed off by the human (task T24).
+- **Signed-in product:** company financial data (balances, invoices, payments, reserves) is **confidential business data**. Real company data is not accepted until the launch checklist (section 15) is signed off by the human (task T24).
 - Never store or log: passwords, API keys, bank account numbers, national IDs, or anything the product does not need.
 - This document makes **no legal or regulatory compliance claim**. Saudi PDPL obligations, cross-border transfer rules and the data region must be reviewed with qualified legal advice before launch.
 
@@ -103,22 +103,24 @@ Applies to all code in this repository. The agent must follow these rules and mu
 - If no option passes, return Hold and the remaining gap. Never override locked obligations.
 
 ## 15. Launch checklist (signed-in product)
-- [ ] No secrets in repo history, client bundle or logs
-- [ ] `SUPABASE_SERVICE_ROLE_KEY` read only in `app/api/account/delete`
+- [x] No secrets detected in the scanned repository history, local client bundle or local test logs
+- [x] `SUPABASE_SERVICE_ROLE_KEY` read only in `app/api/account/delete`
 - [ ] RLS enabled on every table; all tenancy tests pass in CI
-- [ ] Manual cross-tenant attempts with another company's ids fail
+- [x] Manual cross-tenant attempts with another company's ids fail (two fictional companies on the approved test project)
 - [ ] Auth redirect URLs allow-listed, production signup requires email confirmation, and a confirmation email from the verified sender through custom SMTP is received and used successfully
-- [ ] All API inputs, Gemini outputs and database reads validated with zod
-- [ ] Twin routes require a session in signed-in mode; quotas and rate limits verified
+- [x] All API inputs, Gemini outputs and database reads validated with zod
+- [x] Twin routes require a session in signed-in mode; quotas and rate limits verified on the test build
 - [ ] AI notice shown and recorded; provider terms reviewed by the human
-- [ ] Excel limits, cancellation and formula-injection handling tested
-- [ ] Security headers and CSP set (including Supabase origins)
-- [ ] No `dangerouslySetInnerHTML` with dynamic content
-- [ ] Logs and monitoring events contain no company data
-- [ ] Export, delete company and delete account work and are tested
+- [x] Excel limits, cancellation and formula-injection handling tested
+- [x] Security headers and CSP set (including the configured Supabase origin on the local production build)
+- [x] No `dangerouslySetInnerHTML` with dynamic content
+- [x] Local test logs and scrubbed monitoring events contain no company data (hosted monitoring is not yet verified)
+- [x] Export, delete company and delete account work and are tested on the Sydney test project
 - [ ] Privacy policy and terms legally reviewed (human); retention rule published
 - [ ] Data region chosen and recorded
 - [ ] Backup enabled; restore test recorded
-- [ ] `npm audit` reviewed; lockfile committed
+- [x] `npm audit` reviewed; lockfile committed
 - [ ] Preview and production use separate Supabase projects and keys
 - [ ] Human launch sign-off recorded in `DECISIONS.md`
+
+The [T24 prelaunch record](docs/OPERATIONS.md#8-t24-prelaunch-verification) distinguishes test evidence from the remaining production checks. A checked local or synthetic test does not waive any unverified release gate.

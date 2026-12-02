@@ -80,15 +80,13 @@ export default async function DataPage({
         >
           <DataIcon name="lab" />
         </Link>
-        {!company && (
-          <Link
-            href={`/${locale}/decisions`}
-            title={t("navigation.decisions")}
-            aria-label={t("navigation.decisions")}
-          >
-            <DataIcon name="bookmark" />
-          </Link>
-        )}
+        <Link
+          href={`/${locale}/decisions`}
+          title={t("navigation.decisions")}
+          aria-label={t("navigation.decisions")}
+        >
+          <DataIcon name="bookmark" />
+        </Link>
         <Link
           href={`/${locale}/data`}
           title={t("title")}

@@ -3,7 +3,8 @@ import { useTranslations } from "next-intl";
 import type { AppLocale } from "@/app/locales";
 import { formatSar } from "@/modules/cash-engine/money";
 import { NextStepCard } from "@/modules/cash-lab/next-step-card";
-import type { RunResult, Scenario, Snapshot } from "@/modules/schemas";
+import type { ReportSource } from "@/modules/reports/report-model";
+import type { RunResult, Scenario } from "@/modules/schemas";
 import { ReportDownload } from "../report-download";
 import { ReportPlanStats } from "../report-plan-stats";
 import { RecordDate } from "./record-date";
@@ -11,13 +12,19 @@ import { RecordDate } from "./record-date";
 export function DecisionSummary({
   scenario,
   run,
-  snapshot,
+  snapshotAsOfDate,
   locale,
+  canRerun = true,
+  allowRemoteExplanation = true,
+  loadSourceAction,
 }: {
   scenario: Scenario;
   run: RunResult;
-  snapshot: Snapshot | null;
+  snapshotAsOfDate: string | null;
   locale: AppLocale;
+  canRerun?: boolean;
+  allowRemoteExplanation?: boolean;
+  loadSourceAction?: (runId: string) => Promise<ReportSource>;
 }) {
   const t = useTranslations("decisions");
   const shared = useTranslations("dashboard");
@@ -51,11 +58,11 @@ export function DecisionSummary({
               <RecordDate value={run.ranAt} locale={locale} withTime />
             </dd>
           </div>
-          {snapshot && (
+          {snapshotAsOfDate && (
             <div>
               <dt>{t("snapshotAsOf")}</dt>
               <dd>
-                <RecordDate value={snapshot.asOfDate} locale={locale} />
+                <RecordDate value={snapshotAsOfDate} locale={locale} />
               </dd>
             </div>
           )}
@@ -70,16 +77,27 @@ export function DecisionSummary({
         </dl>
         <ReportPlanStats run={run} locale={locale} />
         <div className="report-actions">
-          <ReportDownload key={run.id} locale={locale} runId={run.id} />
-          <Link
-            className="lab-button lab-secondary"
-            href={`/${locale}/lab?${new URLSearchParams({ rerun: scenario.id })}`}
-          >
-            {t("rerun")}
-          </Link>
+          <ReportDownload
+            key={run.id}
+            locale={locale}
+            runId={run.id}
+            loadSourceAction={loadSourceAction}
+          />
+          {canRerun && (
+            <Link
+              className="lab-button lab-secondary"
+              href={`/${locale}/lab?${new URLSearchParams({ rerun: scenario.id })}`}
+            >
+              {t("rerun")}
+            </Link>
+          )}
         </div>
       </section>
-      <NextStepCard run={run} money={money} />
+      <NextStepCard
+        run={run}
+        money={money}
+        allowRemoteExplanation={allowRemoteExplanation}
+      />
     </div>
   );
 }

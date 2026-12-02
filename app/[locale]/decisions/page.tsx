@@ -7,8 +7,14 @@ import {
   setRequestLocale,
 } from "next-intl/server";
 import { routing } from "@/app/locales";
-import { requireDemoWorkspace } from "@/modules/auth/next-server";
+import { workspacePage } from "@/modules/auth/company-session";
+import { authPaths } from "@/modules/auth/config";
 import { DataIcon } from "../data/data-icon";
+import {
+  listCompanyDecisionRuns,
+  listCompanyDecisions,
+  readCompanyDecisionSource,
+} from "./actions";
 import { DecisionsScreen } from "./decisions-screen";
 import "../dashboard/dashboard.css";
 import "../lab/lab.css";
@@ -27,14 +33,31 @@ export default async function DecisionsPage({ params }: Props) {
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) notFound();
   setRequestLocale(locale);
-  await requireDemoWorkspace(locale);
-  const [messages, t, data] = await Promise.all([
+  const [workspace, messages, t, data, onboarding] = await Promise.all([
+    workspacePage(locale),
     getMessages(),
     getTranslations("decisions"),
     getTranslations("data"),
+    getTranslations("onboarding"),
   ]);
+  const paths = authPaths(locale);
+  if (workspace.mode === "unavailable")
+    return (
+      <main className="site-width space-y-3 ps-5 pe-5 py-10">
+        <h1 className="text-2xl font-semibold">{t("title")}</h1>
+        <p role="alert">{t("signedLoadFailed")}</p>
+        <Link className="underline" href={paths.login}>
+          {onboarding("openAccount")}
+        </Link>
+      </main>
+    );
+  const signed = workspace.mode === "signed-in" ? workspace : null;
   const nav = [
-    { path: "", icon: "home", label: data("navigation.home") },
+    {
+      path: signed ? "/login" : "",
+      icon: "home",
+      label: signed ? onboarding("openAccount") : data("navigation.home"),
+    },
     { path: "/dashboard", icon: "chart", label: data("navigation.dashboard") },
     { path: "/lab", icon: "lab", label: data("navigation.lab") },
     { path: "/decisions", icon: "bookmark", label: t("title") },
@@ -60,12 +83,12 @@ export default async function DecisionsPage({ params }: Props) {
           <div>
             <p className="dash-eyebrow">
               <DataIcon name="bookmark" />
-              {data("company")}
+              <bdi>{signed?.company.name ?? data("company")}</bdi>
             </p>
             <h1>{t("title")}</h1>
             <p>{t("description")}</p>
           </div>
-          <span className="dash-badge">{data("demoOnly")}</span>
+          {!signed && <span className="dash-badge">{data("demoOnly")}</span>}
         </div>
         <NextIntlClientProvider
           locale={locale}
@@ -79,7 +102,33 @@ export default async function DecisionsPage({ params }: Props) {
           }}
           timeZone="UTC"
         >
-          <DecisionsScreen locale={locale} />
+          <DecisionsScreen
+            key={signed?.company.id ?? "demo"}
+            locale={locale}
+            access={
+              signed
+                ? {
+                    canRerun: signed.role !== "viewer",
+                    allowRemoteExplanation: signed.aiNoticeAccepted,
+                    listScenarios: listCompanyDecisions.bind(
+                      null,
+                      locale,
+                      signed.company.id,
+                    ),
+                    listRuns: listCompanyDecisionRuns.bind(
+                      null,
+                      locale,
+                      signed.company.id,
+                    ),
+                    readReport: readCompanyDecisionSource.bind(
+                      null,
+                      locale,
+                      signed.company.id,
+                    ),
+                  }
+                : undefined
+            }
+          />
         </NextIntlClientProvider>
       </div>
     </main>

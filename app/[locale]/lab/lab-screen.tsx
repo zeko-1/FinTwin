@@ -38,6 +38,9 @@ export type SignedLabAccess = {
   storage: LabPreviewStorage & Pick<StorageAdapter, "listSnapshots">;
   aiNoticeAccepted: boolean;
   acceptAiNotice: () => Promise<boolean>;
+  saveDecision: (
+    runId: string,
+  ) => Promise<{ scenarioId: string; runId: string }>;
 };
 
 const demoStorage = storageForSession({ mode: "demo" });
@@ -284,23 +287,23 @@ export function LabScreen({
             allowRemoteExplanation={allowRemoteExplanation}
           />
           {!access && (
-            <>
-              <section
-                className="lab-card"
-                aria-labelledby="lab-report-heading"
-              >
-                <h2 id="lab-report-heading">{report("title")}</h2>
-                <ReportPlanStats run={run} locale={locale} />
-                <ReportDownload
-                  key={run.id}
-                  locale={locale}
-                  runId={run.id}
-                  from="lab"
-                />
-              </section>
-              <SaveDecision locale={locale} runId={run.id} />
-            </>
+            <section className="lab-card" aria-labelledby="lab-report-heading">
+              <h2 id="lab-report-heading">{report("title")}</h2>
+              <ReportPlanStats run={run} locale={locale} />
+              <ReportDownload
+                key={run.id}
+                locale={locale}
+                runId={run.id}
+                from="lab"
+              />
+            </section>
           )}
+          <SaveDecision
+            key={run.id}
+            locale={locale}
+            runId={run.id}
+            saveAction={access?.saveDecision}
+          />
         </div>
       )}
     </div>
