@@ -1,0 +1,302 @@
+"use client";
+
+import { useTranslations } from "next-intl";
+import type { FormEvent } from "react";
+import { useStore } from "zustand";
+import type { AppLocale } from "@/app/locales";
+import type { Snapshot } from "@/modules/schemas";
+import {
+  TWIN_TEXT_LIMIT,
+  twinErrorCodeSchema,
+  twinRequestSchema,
+  twinResponseSchema,
+} from "@/modules/twin/parse-contract";
+import type { LabDraft } from "./draft";
+import {
+  reviewTwinProposal,
+  startTwinContext,
+  type TwinState,
+} from "./twin-flow";
+import type { getLabWorkspace } from "./workspace";
+
+type Store = ReturnType<typeof getLabWorkspace>;
+
+export function TwinPanel({
+  locale,
+  snapshot,
+  store,
+  busy,
+  money,
+  onConfirm,
+}: {
+  locale: AppLocale;
+  snapshot: Snapshot;
+  store: Store;
+  busy: boolean;
+  money: (halalas: number) => string;
+  onConfirm: (draft: LabDraft) => void;
+}) {
+  const t = useTranslations("lab.twin");
+  const { text, answer, outcome } = useStore(store, (state) => state.twin);
+  const pending = outcome.kind === "loading";
+  const clarifying = outcome.kind === "clarification";
+  const review = outcome.kind === "review" ? outcome : null;
+  const purchase = review?.overrides.oneTimeCosts?.[0];
+  const hires = review?.overrides.recurringCosts ?? [];
+  const change = (update: Partial<TwinState>) =>
+    store.setState(({ twin }) => ({ twin: { ...twin, ...update } }));
+  const reset = () => change({ answer: "", outcome: { kind: "idle" } });
+
+  async function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const active = store.getState();
+    const twin = active.twin;
+    if (
+      active.busy ||
+      active.snapshotId !== snapshot.id ||
+      twin.outcome.kind === "loading" ||
+      twin.outcome.kind === "review"
+    )
+      return;
+    const question =
+      twin.outcome.kind === "clarification" ? twin.outcome : null;
+    const context =
+      question?.context ?? startTwinContext(snapshot, active.draft);
+    if (context.base !== active.draft) {
+      reset();
+      return;
+    }
+    const data = twinRequestSchema.safeParse({
+      locale,
+      text: twin.text,
+      items: context.items,
+      ...(question && {
+        clarification: { reason: question.reason, answer: twin.answer },
+      }),
+    });
+    if (!data.success) {
+      change({ outcome: { kind: "error", code: "bad_request" } });
+      return;
+    }
+    const loading = { kind: "loading" } as const;
+    change({ outcome: loading });
+    let next: TwinState["outcome"];
+    try {
+      const response = await fetch("/api/twin/parse", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(data.data),
+      });
+      const payload: unknown = await response.json();
+      if (!response.ok) {
+        const error = twinErrorCodeSchema.safeParse(
+          payload && typeof payload === "object" && "error" in payload
+            ? payload.error
+            : undefined,
+        );
+        next = {
+          kind: "error",
+          code: error.success ? error.data : "unavailable",
+        };
+      } else {
+        const reply = twinResponseSchema.safeParse(payload);
+        next = reply.success
+          ? reply.data.kind === "proposal"
+            ? reviewTwinProposal(snapshot, context, reply.data.proposal)
+            : {
+                kind: "clarification",
+                reason: reply.data.reason,
+                context,
+              }
+          : { kind: "error", code: "invalid_response" };
+        if (question && next.kind === "clarification")
+          next = { kind: "error", code: "needs_manual" };
+      }
+    } catch {
+      next = { kind: "error", code: "unavailable" };
+    }
+    // A response to an earlier draft or pending request must never replace the current one.
+    if (
+      store.getState().snapshotId !== snapshot.id ||
+      store.getState().twin.outcome !== loading ||
+      store.getState().draft !== context.base
+    )
+      return;
+    change({ outcome: next });
+    if (next.kind === "clarification" || next.kind === "review")
+      requestAnimationFrame(() =>
+        document.getElementById("lab-twin-response")?.focus(),
+      );
+  }
+
+  return (
+    <section
+      className="lab-card lab-form lab-twin"
+      aria-labelledby="lab-twin-heading"
+    >
+      <div className="lab-heading-row">
+        <div>
+          <h2 id="lab-twin-heading">{t("title")}</h2>
+          <p>{t("intro")}</p>
+        </div>
+      </div>
+      <form className="lab-twin-form" onSubmit={submit}>
+        <div className="lab-field">
+          <label htmlFor="lab-twin-text">{t("input")}</label>
+          <textarea
+            id="lab-twin-text"
+            dir="auto"
+            maxLength={TWIN_TEXT_LIMIT}
+            rows={2}
+            value={text}
+            disabled={pending || busy}
+            placeholder={t("example")}
+            onChange={(event) =>
+              change({
+                text: event.target.value,
+                answer: "",
+                outcome: { kind: "idle" },
+              })
+            }
+          />
+        </div>
+        {clarifying && (
+          <div className="lab-twin-review">
+            <h3 id="lab-twin-response" tabIndex={-1}>
+              {t("clarifyHeading")}
+            </h3>
+            <div className="lab-field">
+              <label htmlFor="lab-twin-answer">
+                {t(`questions.${outcome.reason}`)}
+              </label>
+              <input
+                id="lab-twin-answer"
+                dir="auto"
+                value={answer}
+                maxLength={TWIN_TEXT_LIMIT}
+                onChange={(event) => change({ answer: event.target.value })}
+              />
+            </div>
+          </div>
+        )}
+        {outcome.kind === "error" && (
+          <p className="lab-error" role="alert">
+            {t(`errors.${outcome.code}`)}
+          </p>
+        )}
+        {!review && (
+          <div className="lab-twin-actions">
+            <button
+              className="lab-button lab-primary"
+              type="submit"
+              disabled={busy || pending || !(clarifying ? answer : text).trim()}
+            >
+              {t(
+                pending ? "working" : clarifying ? "sendAnswer" : "reviewInput",
+              )}
+            </button>
+            {clarifying && (
+              <button
+                className="lab-button lab-secondary"
+                type="button"
+                onClick={reset}
+              >
+                {t("cancel")}
+              </button>
+            )}
+            {outcome.kind === "error" && (
+              <a href="#lab-form-heading" className="lab-button lab-secondary">
+                {t("manual")}
+              </a>
+            )}
+            {pending && <p role="status">{t("working")}</p>}
+          </div>
+        )}
+      </form>
+      {review && purchase && (
+        <div className="lab-twin-review">
+          <h3 id="lab-twin-response" tabIndex={-1}>
+            {t("reviewTitle")}
+          </h3>
+          <p>{t(review.context.sample ? "fromSample" : "fromDraft")}</p>
+          <dl className="lab-twin-assumptions">
+            <div>
+              <dt>{t("movable")}</dt>
+              <dd>
+                <bdi>
+                  {review.context.sample
+                    ? t("sampleEquipment")
+                    : purchase.label}
+                </bdi>{" "}
+                <bdi>{money(purchase.amount)}</bdi>
+              </dd>
+            </div>
+            <div>
+              <dt>{t("originalMonth")}</dt>
+              <dd>{purchase.month}</dd>
+            </div>
+            <div>
+              <dt>{t("allowedRange")}</dt>
+              <dd>
+                {t("range", { from: review.draft.from, to: review.draft.to })}
+              </dd>
+            </div>
+            <div>
+              <dt>{t("locked")}</dt>
+              <dd>
+                {hires.length ? (
+                  <ul>
+                    {hires.map((hire, i) => (
+                      <li key={hire.id}>
+                        <bdi>
+                          {review.context.sample
+                            ? t("sampleHire", { number: i + 1 })
+                            : hire.label}
+                        </bdi>{" "}
+                        ·{" "}
+                        {t("hireDetail", {
+                          amount: money(hire.amount),
+                          month: hire.startMonth,
+                        })}
+                      </li>
+                    ))}
+                  </ul>
+                ) : (
+                  t("noHires")
+                )}
+              </dd>
+            </div>
+          </dl>
+          <p>{t("keepsLocks")}</p>
+          <div className="lab-twin-actions">
+            <button
+              type="button"
+              className="lab-button lab-primary"
+              disabled={busy}
+              onClick={() => {
+                if (
+                  store.getState().draft !== review.context.base ||
+                  store.getState().twin.outcome !== review
+                ) {
+                  reset();
+                  return;
+                }
+                onConfirm(review.draft);
+              }}
+            >
+              {t("confirmRun")}
+            </button>
+            <button
+              type="button"
+              className="lab-button lab-secondary"
+              disabled={busy}
+              onClick={reset}
+            >
+              {t("cancel")}
+            </button>
+          </div>
+        </div>
+      )}
+    </section>
+  );
+}

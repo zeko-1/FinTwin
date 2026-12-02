@@ -1,6 +1,7 @@
 import { createStore } from "zustand/vanilla";
 import type { RunResult } from "@/modules/schemas";
 import { blankDraft, type DraftErrors, type LabDraft } from "./draft";
+import type { TwinState } from "./twin-flow";
 
 type Workspace = {
   snapshotId: string | null;
@@ -14,6 +15,7 @@ type Workspace = {
   dirty: boolean;
   month: number;
   alternative: number | null;
+  twin: TwinState;
 };
 
 export function newWorkspace(snapshotId: string | null = null): Workspace {
@@ -29,6 +31,7 @@ export function newWorkspace(snapshotId: string | null = null): Workspace {
     dirty: false,
     month: 1,
     alternative: null,
+    twin: { text: "", answer: "", outcome: { kind: "idle" } },
   };
 }
 
@@ -44,11 +47,12 @@ export function editDraft(
   store: ReturnType<typeof createWorkspace>,
   draft: LabDraft,
 ) {
-  store.setState(({ run }) => ({
+  store.setState(({ run, twin }) => ({
     draft,
     errors: {},
     confirmed: false,
     failed: false,
     dirty: run !== null,
+    twin: { ...twin, answer: "", outcome: { kind: "idle" } },
   }));
 }

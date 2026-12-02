@@ -88,7 +88,7 @@
   opacity: 0.65;
   cursor: not-allowed;
 }
-.lab-workspace :is(button, summary, select, input, a):focus-visible,
+.lab-workspace :is(button, summary, select, input, textarea, a):focus-visible,
 #lab-result-heading:focus-visible {
   outline: 2px solid var(--lab-ink);
   outline-offset: 3px;
@@ -125,7 +125,7 @@
 .lab-field label {
   font-weight: 650;
 }
-.lab-field :is(input, select) {
+.lab-field :is(input, select, textarea) {
   inline-size: 100%;
   min-inline-size: 0;
   min-block-size: 2.75rem;
@@ -137,6 +137,43 @@
 }
 .lab-field input[dir="ltr"] {
   text-align: start;
+}
+.lab-twin,
+.lab-twin-form,
+.lab-twin-review {
+  display: grid;
+  gap: 0.55rem;
+}
+.lab-twin .lab-field textarea {
+  padding-block: 0.45rem;
+  resize: vertical;
+}
+.lab-twin-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+}
+.lab-twin-review {
+  border: 1px solid var(--lab-border);
+  border-radius: 0.65rem;
+  background: #d5c8bc;
+  padding: 0.65rem 0.75rem;
+  font-size: 0.85rem;
+}
+.lab-twin-review h3 {
+  font-size: 1rem;
+  font-weight: 700;
+}
+.lab-twin-assumptions {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+  gap: 0.45rem 1rem;
+  overflow-wrap: anywhere;
+}
+.lab-twin-assumptions dt {
+  color: var(--lab-muted);
+  font-weight: 650;
 }
 .lab-field [aria-invalid="true"] {
   border-color: var(--lab-red);

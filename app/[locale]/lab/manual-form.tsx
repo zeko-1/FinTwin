@@ -129,7 +129,9 @@ export function ManualForm({
       <fieldset disabled={busy} className="lab-form-body">
         <div className="lab-heading-row">
           <div>
-            <h2 id="lab-form-heading">{t("form.title")}</h2>
+            <h2 id="lab-form-heading" tabIndex={-1}>
+              {t("form.title")}
+            </h2>
             <p>{t("form.intro")}</p>
           </div>
           <button

@@ -116,6 +116,11 @@ Purpose: record anything that deviates from, or is not covered by, `PRD.md`, `AR
 - Decision: After preview and confirmation, append reviewed Excel movements to the current schedule in a new immutable snapshot. Flag possible duplicates both within the workbook and against the current snapshot. Cancellation leaves the current and historical snapshots intact.
 - T10 handoff (2026-12-02): all 109 automated tests, lint, type check, and production build passed. Browser automation was unavailable for the manual picker and drag-and-drop check. With that limitation disclosed, the human explicitly directed closing T10 and starting T11.
 
+### D-020: Use Gemini Flash-Lite for text parsing
+- Date: 2026-12-02
+- Task: T11 · Proposed by: agent · Status: approved by the human
+- Decision: Use `gemini-3.5-flash-lite` for `/api/twin/parse`. Live diagnostic requests through the route returned the expected equipment and hiring-lock proposal in Arabic and English, while the previous model returned `503`. Keep tool validation, the request timeout, and the manual fallback unchanged.
+
 ## Pending human decisions (record the answer here)
 
 - **Data region** for the Supabase production project (choose before creating it): ______

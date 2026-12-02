@@ -178,9 +178,9 @@ Priorities follow `PRD.md` section 3: **P0** = T1 to T9, **P1** = T10 to T14, ha
 
 **Out of scope:** accounting integrations, invoice extraction.
 
-### [ ] T11: Twin parse (text first)
+### [x] T11: Twin parse (text first)
 **Scope**
-- `POST /api/twin/parse` with Gemini function calling (`propose_scenario`, `ask_clarification`) per `ARCHITECTURE.md` section 9 and `SECURITY.md` section 5: validation, length limits, rate limit, timeout.
+- `POST /api/twin/parse` with Gemini function calling (`propose_scenario`, `ask_clarification`) per `ARCHITECTURE.md` section 9 and `SECURITY.md` sections 5, 7, and 8: validation, length limits, rate limit, timeout.
 - `/lab` UI: text box, clarification questions, assumptions confirmation card, then run. Accepts Arabic or English text and replies in the active language. Manual path remains when Gemini is unavailable.
 
 **Acceptance criteria**
@@ -190,6 +190,8 @@ Priorities follow `PRD.md` section 3: **P0** = T1 to T9, **P1** = T10 to T14, ha
 - An ambiguous item, amount or range triggers one clarification, not a run.
 - Invalid or injected model output is rejected (mocked bad outputs tested).
 - API key is absent from the client bundle (verify).
+
+**Verification (2026-12-02):** Arabic and English golden cases passed with mocked Gemini calls and live calls through the production build using `gemini-3.5-flash-lite` (D-020). The live route selected equipment, kept both hires locked, and requested the earliest month within the existing range. The route returned the manual-fallback response with no key, and the client bundle did not contain the Gemini key name or a synthetic build-time key. Interactive browser automation was not verified.
 
 **Out of scope:** voice, 3D, explanation text.
 

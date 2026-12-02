@@ -13,10 +13,11 @@ import { createIndexedDbAdapter } from "@/modules/storage";
 import { monthLabel } from "../dashboard/labels";
 import { ReportDownload } from "../report-download";
 import { ReportPlanStats } from "../report-plan-stats";
-import { parseDraft, receiptFields } from "./draft";
+import { parseDraft, receiptFields, type LabDraft } from "./draft";
 import { ManualForm } from "./manual-form";
 import { loadLabSnapshot, runLabPreview } from "./preview";
 import { SaveDecision } from "./save-decision";
+import { TwinPanel } from "./twin-panel";
 import { editDraft, getLabWorkspace, newWorkspace } from "./workspace";
 
 type Load =
@@ -119,17 +120,16 @@ export function LabScreen({
   });
   const reserve = run?.explanationFacts.reserveHalalas;
 
-  async function submit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
+  async function runConfirmedDraft(approved: LabDraft, form?: HTMLFormElement) {
     const active = store.getState();
     if (!active.confirmed || active.busy || active.snapshotId !== snapshot.id)
       return;
-    const result = parseDraft(active.draft, snapshot);
+    if (active.draft !== approved) return;
+    const result = parseDraft(approved, snapshot);
     if (result.errors) {
-      const form = event.currentTarget;
       store.setState({ errors: result.errors, failed: false });
       requestAnimationFrame(() =>
-        form.querySelector<HTMLElement>("[aria-invalid='true']")?.focus(),
+        form?.querySelector<HTMLElement>("[aria-invalid='true']")?.focus(),
       );
       return;
     }
@@ -162,8 +162,23 @@ export function LabScreen({
     }
   }
 
+  function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    void runConfirmedDraft(store.getState().draft, event.currentTarget);
+  }
+
   return (
     <div className="lab-flow">
+      <TwinPanel
+        {...{ locale, snapshot, store, busy, money }}
+        onConfirm={(reviewed) => {
+          const active = store.getState();
+          if (active.busy || active.snapshotId !== snapshot.id) return;
+          editDraft(store, reviewed);
+          store.setState({ confirmed: true });
+          void runConfirmedDraft(reviewed);
+        }}
+      />
       <ManualForm
         {...{ snapshot, locale, draft, errors, busy, confirmed }}
         onEdit={(next) => editDraft(store, next)}
