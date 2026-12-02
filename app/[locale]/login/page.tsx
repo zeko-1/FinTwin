@@ -32,7 +32,7 @@ const statusKeys = {
   "auth-error": "status.authError",
   "profile-error": "status.profileError",
   "invalid-terms": "status.invalidTerms",
-  "wrong-origin": "status.authError",
+  "wrong-origin": "status.wrongOrigin",
 } as const;
 
 const panel = "rounded-2xl border border-soil/40 bg-surface p-6 sm:p-8";
@@ -140,7 +140,13 @@ export default async function LoginPage({ params, searchParams }: Props) {
                   >
                     {t("testTermsDescription")}
                   </p>
-                  <label className="flex min-h-11 items-center gap-2 text-sm font-medium">
+                  <p
+                    id="auth-terms-instructions"
+                    className="text-sm font-medium leading-relaxed"
+                  >
+                    {t("testTermsInstructions")}
+                  </p>
+                  <label className="flex min-h-12 w-full cursor-pointer items-start gap-3 rounded-lg border border-[#6f5749] bg-[#e1d2c3] py-3 ps-3 pe-3 text-sm font-medium hover:bg-[#ebe0d2]">
                     <input
                       type="checkbox"
                       name="accepted"
@@ -148,13 +154,13 @@ export default async function LoginPage({ params, searchParams }: Props) {
                       required
                       aria-describedby={
                         status === "invalid-terms"
-                          ? "auth-terms-note auth-feedback"
-                          : "auth-terms-note"
+                          ? "auth-terms-note auth-terms-instructions auth-feedback"
+                          : "auth-terms-note auth-terms-instructions"
                       }
                       aria-invalid={status === "invalid-terms" || undefined}
-                      className={`size-5 shrink-0 accent-[#355476] ${focus}`}
+                      className={`mt-0.5 size-5 shrink-0 cursor-pointer accent-[#355476] ${focus}`}
                     />
-                    {t("testTermsConsent")}
+                    <span>{t("testTermsConsent")}</span>
                   </label>
                   <button type="submit" className={primary}>
                     {t("acceptTestTerms")}
@@ -162,9 +168,17 @@ export default async function LoginPage({ params, searchParams }: Props) {
                 </form>
               )}
               {account.profileReady && account.hasAcceptedTestTerms && (
-                <p className="text-sm leading-loose text-soil">
-                  {t("workspaceUnavailable")}
-                </p>
+                <>
+                  <p
+                    role="status"
+                    className="rounded-lg border border-soil/60 bg-[#c8ced3] p-3 text-sm leading-relaxed"
+                  >
+                    {t("testTermsAccepted")}
+                  </p>
+                  <p className="border-t border-soil/35 pt-3 text-sm leading-loose text-soil">
+                    {t("workspaceUnavailable")}
+                  </p>
+                </>
               )}
               <form action={signOut.bind(null, locale)}>
                 <button type="submit" className={secondary}>

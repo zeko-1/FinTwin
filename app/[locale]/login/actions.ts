@@ -1,5 +1,6 @@
 "use server";
 
+import { revalidatePath } from "next/cache";
 import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { z } from "zod";
@@ -200,6 +201,9 @@ export async function acceptTestTerms(rawLocale: AuthLocale, form: FormData) {
   } catch {
     finish(locale, "profile-error");
   }
+  // The profile update is outside Next's cache. Refresh the current account
+  // page so a same-page server action cannot leave the old consent form visible.
+  revalidatePath(authPaths(locale).login);
   finish(locale);
 }
 

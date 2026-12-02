@@ -30,6 +30,7 @@ const fake = vi.hoisted(() => {
     headers: vi.fn(),
     cookies: vi.fn(),
     redirect: vi.fn(),
+    revalidatePath: vi.fn(),
     authStore: vi.fn(),
     mayUseAuthOrigin: vi.fn(),
     forgetAuthCookies: vi.fn(),
@@ -45,6 +46,7 @@ vi.mock("next/headers", () => ({
   cookies: fake.cookies,
 }));
 vi.mock("next/navigation", () => ({ redirect: fake.redirect }));
+vi.mock("next/cache", () => ({ revalidatePath: fake.revalidatePath }));
 vi.mock("@/modules/auth/next-server", () => ({
   authStore: fake.authStore,
   forgetAuthCookies: fake.forgetAuthCookies,
@@ -306,6 +308,7 @@ describe("localized login actions", () => {
     );
     expect(fake.readOrCreateProfile).not.toHaveBeenCalled();
     expect(fake.recordTestTermsAcceptance).not.toHaveBeenCalled();
+    expect(fake.revalidatePath).not.toHaveBeenCalled();
 
     await goesTo(acceptTestTerms("en", field("accepted", "yes")), "/en/login");
     expect(fake.readOrCreateProfile).toHaveBeenCalledExactlyOnceWith(
@@ -317,6 +320,35 @@ describe("localized login actions", () => {
       fake.client,
       user.id,
     );
+    expect(fake.revalidatePath).toHaveBeenCalledExactlyOnceWith("/en/login");
+    expect(fake.recordTestTermsAcceptance).toHaveBeenCalledBefore(
+      fake.revalidatePath,
+    );
+  });
+
+  it("never saves or refreshes consent when the request uses the wrong origin", async () => {
+    fake.mayUseAuthOrigin.mockResolvedValue(false);
+
+    await goesTo(
+      acceptTestTerms("ar", field("accepted", "yes")),
+      "/ar/login?status=wrong-origin",
+    );
+    expect(fake.getVerifiedUser).not.toHaveBeenCalled();
+    expect(fake.recordTestTermsAcceptance).not.toHaveBeenCalled();
+    expect(fake.revalidatePath).not.toHaveBeenCalled();
+  });
+
+  it("does not refresh consent when the profile update fails", async () => {
+    fake.getVerifiedUser.mockResolvedValue(user);
+    fake.recordTestTermsAcceptance.mockRejectedValue(
+      new Error("Fixture profile failure"),
+    );
+
+    await goesTo(
+      acceptTestTerms("ar", field("accepted", "yes")),
+      "/ar/login?status=profile-error",
+    );
+    expect(fake.revalidatePath).not.toHaveBeenCalled();
   });
 
   it("persists login locale for a verified session and switches the localized page when signed out", async () => {

@@ -319,6 +319,8 @@ Priorities follow `PRD.md` section 3: **P0** = T1 to T9, **P1** = T10 to T14, ha
 
 **Verification (2026-12-02):** Lint, typecheck, 272 local tests, and the Next.js production build passed (separate Webpack compile and generate steps on Windows). The rebuilt local app created a fresh fictional account through the Sydney test project, opened an HttpOnly session immediately, and preserved it on reload. A separate client authenticated using the same password, local sign-out cleared only its own session, duplicate signup did not promise an email, and demo remained separate. Supabase recorded no confirmation email request. The test account, profile, and sessions were removed and verified absent. Arabic RTL and English LTR were exercised through the served app. The cross-session check used isolated HTTP clients on the same machine, not two physical devices. No deployment or production email verification was performed.
 
+**Consent feedback follow-up (2026-12-02):** The account page refreshes after storing explicit test-use consent and displays separate confirmation and workspace status messages. A live browser-style server-action request verified that an unchecked form was rejected, explicit consent returned the saved feedback immediately, and it remained after reload. Only the test-use timestamp was saved. The fictional account was removed. Lint, typecheck, 276 tests, and the local production build passed.
+
 ### [ ] T19: Company onboarding and local-data import
 **Scope**
 - `/onboarding`: create a company via `create_company`; first-snapshot guidance; empty states.

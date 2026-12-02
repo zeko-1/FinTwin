@@ -31,8 +31,10 @@
     "workspaceUnavailable": "Company workspace setup is unavailable in this version.",
     "testTermsTitle": "Test-use terms",
     "testTermsDescription": "Draft for testing. Use fictional company data when trying FinTwin.",
+    "testTermsInstructions": "Select the checkbox, then choose Confirm acceptance.",
     "testTermsConsent": "I agree to the test-use terms",
     "acceptTestTerms": "Confirm acceptance",
+    "testTermsAccepted": "Your acceptance of the test-use terms has been saved.",
     "status": {
       "verifyEmail": "Check your inbox and spam folder. If you receive a confirmation email, open its link. If you already confirmed your email, select Return to sign in.",
       "signupError": "Account creation could not be completed. Check your details or select Return to sign in.",
@@ -41,6 +43,7 @@
       "passwordMismatch": "The passwords do not match.",
       "invalidCredentials": "The email address or password is incorrect.",
       "authError": "The request could not be completed. Try again.",
+      "wrongOrigin": "Open FinTwin from its main address, sign in there, then try again.",
       "profileError": "The account profile could not be loaded. Refresh the page or try signing in again.",
       "invalidTerms": "Select the test-use terms checkbox to continue."
     }

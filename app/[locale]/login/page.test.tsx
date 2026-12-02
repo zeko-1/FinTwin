@@ -186,22 +186,31 @@ describe.each(["ar", "en"] as const)("login UI in %s", (locale) => {
   });
 
   it("requires explicit test-use consent and displays sign out for the signed-in user", async () => {
-    const html = await renderLogin(locale, {
-      state: "signed-in",
-      profileReady: true,
-      hasAcceptedTestTerms: false,
-    });
+    const html = await renderLogin(
+      locale,
+      {
+        state: "signed-in",
+        profileReady: true,
+        hasAcceptedTestTerms: false,
+      },
+      { status: "terms-saved" },
+    );
     const signedIn = renderToStaticMarkup(<>{copy.signedIn}</>);
     expect(html).toContain(signedIn);
     expect(html).toContain(copy.testTermsTitle);
     expect(html).toContain(copy.testTermsDescription);
+    expect(html).toContain(copy.testTermsInstructions);
     expect(html).toContain(copy.testTermsConsent);
     expect(html).toContain(copy.acceptTestTerms);
     const consent = html.match(/<input\b[^>]*\bname="accepted"[^>]*>/)?.[0];
     expect(consent).toContain('type="checkbox"');
     expect(consent).toContain('value="yes"');
     expect(consent).toContain('required=""');
+    expect(consent).toContain(
+      'aria-describedby="auth-terms-note auth-terms-instructions"',
+    );
     expect(consent).not.toContain(' checked=""');
+    expect(html).not.toContain(copy.testTermsAccepted);
     expect(html).toContain(`>${copy.signOut}</button>`);
     expect(html).not.toContain(copy.tryDemo);
     expect(html).not.toContain('name="email"');
@@ -214,8 +223,25 @@ describe.each(["ar", "en"] as const)("login UI in %s", (locale) => {
       hasAcceptedTestTerms: true,
     });
     expect(html).toContain(copy.workspaceUnavailable);
+    expect(html).toContain(copy.testTermsAccepted);
+    expect(html).toContain('role="status"');
     expect(html).toContain(copy.signOut);
     expect(html).not.toContain('name="accepted"');
     expect(html).not.toContain(copy.tryDemo);
+  });
+
+  it("gives a targeted recovery message when sent from a different origin", async () => {
+    const html = await renderLogin(
+      locale,
+      {
+        state: "signed-in",
+        profileReady: true,
+        hasAcceptedTestTerms: false,
+      },
+      { status: "wrong-origin" },
+    );
+    expect(html).toContain(copy.status.wrongOrigin);
+    expect(html).toContain('role="alert"');
+    expect(html).not.toContain(copy.testTermsAccepted);
   });
 });
