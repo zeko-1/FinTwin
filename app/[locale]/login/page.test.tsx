@@ -129,6 +129,32 @@ describe.each(["ar", "en"] as const)("login UI in %s", (locale) => {
     expect(confirmation).toContain('aria-describedby="auth-feedback"');
   });
 
+  it("keeps ready demo details separate from real sign-in and offers one-click access without an account", async () => {
+    const html = await renderLogin(locale, {
+      state: "signed-out",
+      configured: false,
+      pendingEmail: false,
+    });
+    const demo = html.match(
+      /<section\b[^>]*aria-labelledby="auth-demo-title"[^>]*>(.*?)<\/section>/u,
+    )?.[1];
+    expect(demo).toBeDefined();
+    expect(demo).toContain(copy.demoEmail);
+    expect(demo).toContain(copy.demoPassword);
+    expect(demo).toContain(renderToStaticMarkup(<>{copy.demoAccessNote}</>));
+    expect(demo).toContain('dir="ltr">demo@fintwin.example</code>');
+    expect(demo).toContain('dir="ltr">FinTwin-Demo</code>');
+    expect(demo).toContain(
+      `aria-describedby="auth-demo-note">${copy.tryDemo}</button>`,
+    );
+    expect(demo).not.toMatch(
+      /<(?:input|button)\b[^>]*(?:\sdisabled(?:=|[\s>])|\sname="(?:email|password)"|\svalue="FinTwin-Demo")/u,
+    );
+    expect(
+      html.slice(0, html.indexOf('aria-labelledby="auth-demo-title"')),
+    ).not.toMatch(/demo@fintwin\.example|FinTwin-Demo/u);
+  });
+
   it("shows neutral email guidance and a route back to sign in after signup", async () => {
     const html = await renderLogin(
       locale,

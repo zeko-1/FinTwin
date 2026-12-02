@@ -208,6 +208,11 @@ Purpose: record anything that deviates from, or is not covered by, `PRD.md`, `AR
 - On 2026-12-03, the human confirmed that legal review is pending and requested local verification, with the second physical device recorded as pending. This does not waive either release requirement, authorize a deployment, or constitute launch sign-off.
 - The release documents continue to require two separate hosted Supabase projects, verified signup email via custom SMTP, an actual production backup policy, and reviews for retention, region and AI-provider use. The Sydney project in D-023 remains test-only. See [prelaunch verification](docs/OPERATIONS.md#8-t24-prelaunch-verification) for the distinction between local evidence and launch blockers.
 
+### D-034: Ready-to-try local demo inputs
+
+- Requested on 2026-12-03 as a demo usability follow-up. Offer clickable, localized example commands for the compatible fictional equipment scenario in the Cash Twin. Choosing an example fills the editable prompt only. Review and confirmation remain separate, and no draft or saved records change just by selecting an example.
+- Show a fictional email and password in the separate demo card and let the existing demo button open the IndexedDB workspace immediately. The displayed values are examples, not Supabase credentials, and are never submitted in the account form. Do not create a shared hosted user or grant access to signed-in company data.
+
 ## Pending human decisions (record the answer here)
 
 - **Production data region:** pending selection before creating the project. Sydney (`ap-southeast-2`) is approved for fictional tests only.

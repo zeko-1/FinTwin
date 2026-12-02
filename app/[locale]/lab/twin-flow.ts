@@ -1,4 +1,8 @@
-import { DEMO_DELAYED_RECEIPT_ID } from "@/fixtures/saudi-distributor";
+import {
+  DEMO_DELAYED_RECEIPT_ID,
+  DEMO_DISTRIBUTOR_SNAPSHOT,
+  DEMO_GROWTH_OVERRIDES,
+} from "@/fixtures/saudi-distributor";
 import type { ScenarioOverrides, Snapshot } from "@/modules/schemas";
 import type {
   TwinClarification,
@@ -29,13 +33,22 @@ export type TwinState = {
       };
 };
 
+export function twinWithText(text: string): TwinState {
+  return { text, answer: "", outcome: { kind: "idle" } };
+}
+
 export function withTwinTranscript(twin: TwinState, text: string): TwinState {
   if (twin.outcome.kind === "loading" || twin.outcome.kind === "review")
     return twin;
   return twin.outcome.kind === "clarification"
     ? { ...twin, answer: text }
-    : { text, answer: "", outcome: { kind: "idle" } };
+    : twinWithText(text);
 }
+
+const hasSampleReceipt = (snapshot: Snapshot) =>
+  snapshot.transactions.some(
+    ({ id, source }) => id === DEMO_DELAYED_RECEIPT_ID && source === "demo",
+  );
 
 export function startTwinContext(
   snapshot: Snapshot,
@@ -47,9 +60,7 @@ export function startTwinContext(
     !base.purchase &&
     base.hires.length === 0 &&
     !base.receiptId &&
-    snapshot.transactions.some(
-      ({ id, source }) => id === DEMO_DELAYED_RECEIPT_ID && source === "demo",
-    );
+    hasSampleReceipt(snapshot);
   const draft = sample
     ? { ...sampleDraft(snapshot), lockedIds: base.lockedIds }
     : base;
@@ -62,6 +73,32 @@ export function startTwinContext(
       .filter(({ label }) => /\S/u.test(label))
       .map(({ id, label }) => ({ id, label })),
   };
+}
+
+export type TwinExample = "earliest" | "month2" | "months3to5";
+
+export function availableTwinExamples(
+  snapshot: Snapshot,
+  draft: LabDraft,
+): TwinExample[] {
+  if (
+    snapshot.companyId !== DEMO_DISTRIBUTOR_SNAPSHOT.companyId ||
+    !hasSampleReceipt(snapshot)
+  )
+    return [];
+  const { draft: context } = startTwinContext(snapshot, draft);
+  const [equipment] = DEMO_GROWTH_OVERRIDES.oneTimeCosts;
+  const { purchase, from, to } = context;
+  if (
+    purchase?.id !== equipment.id ||
+    purchase.label !== equipment.label ||
+    from > to
+  )
+    return [];
+  const examples: TwinExample[] = ["earliest"];
+  if (from <= 2 && to >= 2) examples.push("month2");
+  if (from <= 3 && to >= 5) examples.push("months3to5");
+  return examples;
 }
 
 export function reviewTwinProposal(

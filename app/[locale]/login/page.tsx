@@ -46,6 +46,12 @@ const primary = `${button} bg-accent hover:bg-[#b7c9dc]`;
 const secondary = `${button} bg-[#ddcbba] hover:bg-[#e9dac8]`;
 const input = `min-h-11 w-full min-w-0 rounded-lg border border-[#6f5749] bg-[#e1d2c3] py-2 ps-3 pe-3 text-base disabled:opacity-60 ${focus}`;
 
+// Public display values for the fictional workspace, not account credentials.
+const demoAccess = {
+  email: "demo@fintwin.example",
+  password: "FinTwin-Demo",
+} as const;
+
 function loginStatus(
   value: string | string[] | undefined,
   signedIn: boolean,
@@ -354,8 +360,36 @@ export default async function LoginPage({ params, searchParams }: Props) {
             <p className="mt-2 text-sm leading-loose text-soil">
               {t("demoDescription")}
             </p>
+            <dl className="mt-4 grid gap-3 rounded-xl border border-soil/45 bg-[#d7c8b9] p-3 text-sm">
+              <div className="min-w-0">
+                <dt className="font-semibold">{t("demoEmail")}</dt>
+                <dd className="mt-1">
+                  <code className="break-all" dir="ltr">
+                    {demoAccess.email}
+                  </code>
+                </dd>
+              </div>
+              <div className="min-w-0">
+                <dt className="font-semibold">{t("demoPassword")}</dt>
+                <dd className="mt-1">
+                  <code className="break-all" dir="ltr">
+                    {demoAccess.password}
+                  </code>
+                </dd>
+              </div>
+            </dl>
+            <p
+              id="auth-demo-note"
+              className="mt-3 text-sm leading-relaxed text-soil"
+            >
+              {t("demoAccessNote")}
+            </p>
             <form action={tryDemo.bind(null, locale)} className="mt-4">
-              <button type="submit" className={secondary}>
+              <button
+                type="submit"
+                className={secondary}
+                aria-describedby="auth-demo-note"
+              >
                 {t("tryDemo")}
               </button>
             </form>

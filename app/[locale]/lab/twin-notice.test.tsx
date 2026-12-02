@@ -18,6 +18,15 @@ const { renderToStaticMarkup } = require("react-dom/server") as {
 
 const snapshot = DEMO_DISTRIBUTOR_SNAPSHOT;
 
+function exampleButtons(html: string) {
+  const group = html.match(
+    /<div\b[^>]*aria-labelledby="lab-twin-example-label"[^>]*>([\s\S]*?)<\/div>/u,
+  )?.[1];
+  return (
+    group?.match(/<button\b[^>]*aria-controls="lab-twin-text"[^>]*>/gu) ?? []
+  );
+}
+
 function render(
   locale: "ar" | "en",
   notice?: ComponentProps<typeof TwinPanel>["notice"],
@@ -69,6 +78,36 @@ describe.each(["ar", "en"] as const)("Cash Twin consent (%s)", (locale) => {
       expect(html).not.toContain(copy.notice.accept);
     }
     expect(accept).not.toHaveBeenCalled();
+  });
+
+  it("offers three non-submit buttons in the demo without prefilling the request", () => {
+    const { html, copy } = render(locale);
+    expect(html).toContain(copy.examples.title);
+    for (const example of Object.values(copy.examples)) {
+      if (typeof example !== "string") expect(html).toContain(example.label);
+    }
+    const buttons = exampleButtons(html);
+    expect(buttons).toHaveLength(3);
+    expect(buttons.every((button) => button.includes('type="button"'))).toBe(
+      true,
+    );
+    expect(html).toMatch(/<textarea\b[^>]*><\/textarea>/u);
+  });
+
+  it("leaves examples out of signed-in workspaces", () => {
+    const { html, copy } = render(locale, {
+      accepted: true,
+      accept: vi.fn(async () => true),
+    });
+    expect(html).not.toContain(copy.examples.title);
+    expect(exampleButtons(html)).toHaveLength(0);
+  });
+
+  it("disables choosing another demo example while the Twin is processing", () => {
+    const { html } = render(locale, undefined, { kind: "loading" });
+    const buttons = exampleButtons(html);
+    expect(buttons).toHaveLength(3);
+    expect(buttons.every((button) => button.includes("disabled"))).toBe(true);
   });
 
   it.each(["quota", "auth_required", "notice_required"] as const)(

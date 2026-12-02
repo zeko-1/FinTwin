@@ -14,9 +14,12 @@ import {
 import { VoiceInput } from "@/modules/twin/voice-input";
 import type { LabDraft } from "./draft";
 import {
+  availableTwinExamples,
   reviewTwinProposal,
   startTwinContext,
+  twinWithText,
   withTwinTranscript,
+  type TwinExample,
   type TwinState,
 } from "./twin-flow";
 import type { getLabWorkspace } from "./workspace";
@@ -95,6 +98,7 @@ export function TwinPanel({
 }) {
   const t = useTranslations("lab.twin");
   const { text, answer, outcome } = useStore(store, (state) => state.twin);
+  const draft = useStore(store, (state) => state.draft);
   const noticeAccepted = notice?.accepted;
   const previousConsent = useRef(noticeAccepted);
   const textarea = useRef<HTMLTextAreaElement>(null);
@@ -112,6 +116,24 @@ export function TwinPanel({
     store.setState(({ twin }) => ({ twin: { ...twin, ...update } }));
   const reset = () => change({ answer: "", outcome: { kind: "idle" } });
   const voiceField = clarifying ? "lab-twin-answer" : "lab-twin-text";
+  const examples = notice ? [] : availableTwinExamples(snapshot, draft);
+
+  function fillExample(example: TwinExample) {
+    const active = store.getState();
+    if (
+      notice ||
+      active.busy ||
+      active.snapshotId !== snapshot.id ||
+      active.twin.outcome.kind === "loading" ||
+      !availableTwinExamples(snapshot, active.draft).includes(example)
+    )
+      return;
+    const value = t(
+      example === "earliest" ? "example" : `examples.${example}.text`,
+    );
+    store.setState({ twin: twinWithText(value) });
+    textarea.current?.focus();
+  }
 
   function captureTranscript() {
     const start = store.getState();
@@ -230,6 +252,29 @@ export function TwinPanel({
         </div>
       </div>
       <form className="lab-twin-form" onSubmit={submit}>
+        {examples.length > 0 && (
+          <div
+            className="lab-twin-actions"
+            role="group"
+            aria-labelledby="lab-twin-example-label"
+          >
+            <span id="lab-twin-example-label" className="text-sm">
+              {t("examples.title")}
+            </span>
+            {examples.map((example) => (
+              <button
+                key={example}
+                className="lab-button lab-secondary"
+                type="button"
+                aria-controls="lab-twin-text"
+                disabled={pending || busy}
+                onClick={() => fillExample(example)}
+              >
+                {t(`examples.${example}.label`)}
+              </button>
+            ))}
+          </div>
+        )}
         <div className="lab-field">
           <label htmlFor="lab-twin-text">{t("input")}</label>
           <textarea
@@ -242,11 +287,7 @@ export function TwinPanel({
             disabled={pending || busy}
             placeholder={t("example")}
             onChange={(event) =>
-              change({
-                text: event.target.value,
-                answer: "",
-                outcome: { kind: "idle" },
-              })
+              store.setState({ twin: twinWithText(event.target.value) })
             }
           />
         </div>

@@ -25,7 +25,10 @@
     "unavailable": "Account access is currently unavailable. You can open the demo.",
     "demoTitle": "Cash Lab demo",
     "demoDescription": "Explore the Cash Lab right away with fictional company data.",
-    "tryDemo": "Try the demo",
+    "demoEmail": "Demo email",
+    "demoPassword": "Demo password",
+    "demoAccessNote": "These details are for display only and don't sign you in to an account. Open the demo without typing anything or signing up.",
+    "tryDemo": "Open the demo",
     "signedIn": "You're signed in",
     "signOut": "Sign out",
     "settingsLink": "Open Settings",
@@ -430,6 +433,18 @@
       "intro": "Describe a change to the fictional plan. Gemini receives your text and item names and IDs for matching. Nothing runs until you confirm.",
       "input": "What should change?",
       "example": "Delay the equipment purchase, but keep the hiring plan",
+      "examples": {
+        "title": "Pick an example to fill the request",
+        "earliest": { "label": "Earliest suitable month" },
+        "month2": {
+          "label": "Test month 2",
+          "text": "Test delaying the equipment purchase to month 2 only. Keep the hiring plan unchanged."
+        },
+        "months3to5": {
+          "label": "Test months 3–5",
+          "text": "Test delaying the equipment purchase within months 3 to 5. Keep the hiring plan unchanged."
+        }
+      },
       "reviewInput": "Review request",
       "working": "Checking the request…",
       "notice": {

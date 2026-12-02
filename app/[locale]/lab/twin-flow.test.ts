@@ -2,11 +2,23 @@ import { IDBFactory } from "fake-indexeddb";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createTwinHandler } from "@/app/api/twin/parse/handler";
 import { DEMO_DISTRIBUTOR_SNAPSHOT as snapshot } from "@/fixtures/saudi-distributor";
+import ar from "@/messages/ar.json";
+import en from "@/messages/en.json";
 import { createIndexedDbAdapter } from "@/modules/storage";
-import { twinResponseSchema } from "@/modules/twin/parse-contract";
+import {
+  twinRequestSchema,
+  twinResponseSchema,
+  type TwinProposal,
+} from "@/modules/twin/parse-contract";
 import { blankDraft, parseDraft, sampleDraft } from "./draft";
 import { runLabPreview } from "./preview";
-import { startTwinContext, reviewTwinProposal } from "./twin-flow";
+import {
+  availableTwinExamples,
+  reviewTwinProposal,
+  startTwinContext,
+  twinWithText,
+  type TwinState,
+} from "./twin-flow";
 
 const proposed = {
   movableItemId: "equipment",
@@ -106,5 +118,98 @@ describe("text Twin review and local cash run", () => {
       movableMonth: 3,
       plan: { minBalance: 10_800_000 },
     });
+  });
+});
+
+describe("ready-to-try Cash Twin inputs", () => {
+  it.each(["ar", "en"] as const)(
+    "uses the demo item catalog and supported month windows in %s",
+    (locale) => {
+      const copy = (locale === "ar" ? ar : en).lab.twin;
+      const context = startTwinContext(snapshot, blankDraft());
+      const choices: {
+        text: string;
+        window: [number, number];
+        proposal: TwinProposal;
+      }[] = [
+        { text: copy.example, window: [2, 6], proposal: proposed },
+        {
+          text: copy.examples.month2.text,
+          window: [2, 2],
+          proposal: { ...proposed, search: "range", fromMonth: 2, toMonth: 2 },
+        },
+        {
+          text: copy.examples.months3to5.text,
+          window: [3, 5],
+          proposal: { ...proposed, search: "range", fromMonth: 3, toMonth: 5 },
+        },
+      ];
+      for (const {
+        text,
+        window: [fromMonth, toMonth],
+        proposal,
+      } of choices) {
+        expect(
+          twinRequestSchema.safeParse({ locale, text, items: context.items })
+            .success,
+        ).toBe(true);
+        expect(reviewTwinProposal(snapshot, context, proposal)).toMatchObject({
+          kind: "review",
+          overrides: {
+            searchRange: { fromMonth, toMonth },
+            lockedTransactionIds: expect.arrayContaining(["hire-1", "hire-2"]),
+          },
+        });
+      }
+    },
+  );
+
+  it("only offers choices applicable to the current demo draft", () => {
+    const draft = sampleDraft(snapshot);
+    expect(availableTwinExamples(snapshot, blankDraft())).toEqual([
+      "earliest",
+      "month2",
+      "months3to5",
+    ]);
+    expect(availableTwinExamples(snapshot, draft)).toEqual([
+      "earliest",
+      "month2",
+      "months3to5",
+    ]);
+    expect(
+      availableTwinExamples(snapshot, { ...draft, from: 3, to: 5 }),
+    ).toEqual(["earliest", "months3to5"]);
+    expect(
+      availableTwinExamples(snapshot, { ...draft, from: 2, to: 2 }),
+    ).toEqual(["earliest", "month2"]);
+    expect(
+      availableTwinExamples(
+        { ...snapshot, companyId: "another-company" },
+        draft,
+      ),
+    ).toEqual([]);
+    expect(
+      availableTwinExamples({ ...snapshot, transactions: [] }, blankDraft()),
+    ).toEqual([]);
+  });
+
+  it("replaces the text without carrying over an earlier clarification", () => {
+    const earlier: TwinState = {
+      text: "Earlier request",
+      answer: "Earlier answer",
+      outcome: {
+        kind: "clarification",
+        reason: "range",
+        context: startTwinContext(snapshot, blankDraft()),
+      },
+    };
+    const text = ar.lab.twin.examples.month2.text;
+    expect(twinWithText(text)).toEqual({
+      text,
+      answer: "",
+      outcome: { kind: "idle" },
+    });
+    expect(earlier.answer).toBe("Earlier answer");
+    expect(earlier.outcome.kind).toBe("clarification");
   });
 });
