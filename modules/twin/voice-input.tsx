@@ -2,17 +2,19 @@
 
 import { useTranslations } from "next-intl";
 import {
-  useEffect,
   useId,
+  useLayoutEffect,
   useRef,
   useState,
   useSyncExternalStore,
+  type ReactNode,
 } from "react";
 import {
   createSpeechCapture,
   speechConstructor,
   type VoiceResult,
 } from "./speech";
+import { VoiceMascot } from "./voice-mascot";
 
 type Status =
   | "idle"
@@ -25,15 +27,44 @@ const subscribe = () => () => {};
 const getAvailability = () => speechConstructor(window) !== null;
 const getInitialAvailability = () => null;
 
-export function VoiceInput({
-  locale,
-  field,
-  onStart,
-}: {
+type VoiceControlProps = {
   locale: "ar" | "en";
   field: "lab-twin-text" | "lab-twin-answer";
   onStart: () => (text: string) => boolean;
-}) {
+  blocked?: boolean;
+};
+
+export function VoiceInput({
+  captureScope,
+  children,
+  ...control
+}: VoiceControlProps & { captureScope: string; children: ReactNode }) {
+  const t = useTranslations("lab.twin.voice");
+  const hint = useId();
+  return (
+    <div className="lab-voice">
+      <div className="lab-voice-composer">
+        <VoiceControl
+          key={`${captureScope}:${control.locale}:${control.field}:${!!control.blocked}`}
+          {...control}
+          hint={hint}
+        />
+        <div className="lab-voice-fields">{children}</div>
+      </div>
+      <p id={hint} className="lab-voice-hint">
+        {t("notice")}
+      </p>
+    </div>
+  );
+}
+
+function VoiceControl({
+  locale,
+  field,
+  onStart,
+  blocked = false,
+  hint,
+}: VoiceControlProps & { hint: string }) {
   const t = useTranslations("lab.twin.voice");
   const [status, setStatus] = useState<Status>("idle");
   const supported = useSyncExternalStore<boolean | null>(
@@ -42,9 +73,8 @@ export function VoiceInput({
     getInitialAvailability,
   );
   const capture = useRef<ReturnType<typeof createSpeechCapture> | null>(null);
-  const hint = useId();
 
-  useEffect(
+  useLayoutEffect(
     () => () => {
       capture.current?.cancel();
       capture.current = null;
@@ -53,6 +83,7 @@ export function VoiceInput({
   );
 
   function toggle() {
+    if (blocked || supported !== true) return;
     if (capture.current) {
       if (status === "listening") {
         setStatus("finishing");
@@ -92,52 +123,44 @@ export function VoiceInput({
 
   const listening = status === "listening";
   const pending = status === "starting" || status === "finishing";
+  const visualState = blocked
+    ? "unavailable"
+    : supported === false
+      ? "unsupported"
+      : status;
   return (
-    <div className="lab-voice">
-      <div className="lab-twin-actions">
+    <>
+      <div className="lab-voice-control">
         <button
           type="button"
-          className="lab-button lab-secondary"
+          className="lab-voice-button"
+          data-voice-state={visualState}
           aria-controls={field}
           aria-describedby={hint}
-          disabled={supported !== true}
+          disabled={blocked || supported !== true}
           onClick={toggle}
         >
-          <svg
-            aria-hidden="true"
-            width="18"
-            height="18"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.7"
-            strokeLinecap="round"
-          >
-            <rect x="9" y="3" width="6" height="12" rx="3" />
-            <path d="M5 11v1a7 7 0 0 0 14 0v-1M12 19v3m-4 0h8" />
-          </svg>
-          {t(listening ? "stop" : pending ? "cancel" : "start")}
-        </button>
-        {listening && (
-          <span aria-hidden="true" className="lab-voice-wave">
-            <i />
-            <i />
-            <i />
-            <i />
-            <i />
+          <VoiceMascot />
+          <span className="lab-voice-label">
+            {t(
+              blocked
+                ? "paused"
+                : listening
+                  ? "stop"
+                  : pending
+                    ? "cancel"
+                    : "start",
+            )}
           </span>
-        )}
-        <p role="status" className="lab-voice-status">
-          {supported === false
-            ? t("unsupported")
-            : status !== "idle"
-              ? t(status)
-              : null}
-        </p>
+        </button>
       </div>
-      <p id={hint} className="lab-voice-hint">
-        {t("notice")}
+      <p role="status" className="lab-voice-status">
+        {supported === false
+          ? t("unsupported")
+          : !blocked && status !== "idle"
+            ? t(status)
+            : null}
       </p>
-    </div>
+    </>
   );
 }

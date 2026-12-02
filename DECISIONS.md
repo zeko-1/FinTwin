@@ -213,6 +213,11 @@ Purpose: record anything that deviates from, or is not covered by, `PRD.md`, `AR
 - Requested on 2026-12-03 as a demo usability follow-up. Offer clickable, localized example commands for the compatible fictional equipment scenario in the Cash Twin. Choosing an example fills the editable prompt only. Review and confirmation remain separate, and no draft or saved records change just by selecting an example.
 - Show a fictional email and password in the separate demo card and let the existing demo button open the IndexedDB workspace immediately. The displayed values are examples, not Supabase credentials, and are never submitted in the account form. Do not create a shared hosted user or grant access to signed-in company data.
 
+### D-035: Cash Twin microphone mascot
+
+- Requested on 2026-12-03. Put a compact, animated tank-inspired character beside the Twin composer and examples. It is the existing microphone control, not a separate recorder or a new audio service. Motion gives pointer, keyboard and listening feedback and respects reduced-motion preferences.
+- Listening starts only from user activation. The browser converts speech into editable text in the current prompt or clarification. Keep the signed-in AI notice, explicit review and run confirmation, and typed fallback unchanged.
+
 ## Pending human decisions (record the answer here)
 
 - **Production data region:** pending selection before creating the project. Sydney (`ap-southeast-2`) is approved for fictional tests only.

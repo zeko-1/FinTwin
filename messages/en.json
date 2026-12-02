@@ -457,9 +457,10 @@
         "failed": "We couldn’t save your choice. Try again or continue manually."
       },
       "voice": {
-        "start": "Speak instead of typing",
+        "start": "Talk to the Twin",
         "stop": "Stop listening",
         "cancel": "Cancel voice input",
+        "paused": "Microphone paused",
         "starting": "Waiting for the microphone…",
         "listening": "Listening…",
         "finishing": "Turning speech into text…",

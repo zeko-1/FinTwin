@@ -8,7 +8,7 @@ import ar from "@/messages/ar.json";
 import en from "@/messages/en.json";
 import { formatSar } from "@/modules/cash-engine/money";
 import { TwinPanel } from "./twin-panel";
-import type { TwinState } from "./twin-flow";
+import { startTwinContext, type TwinState } from "./twin-flow";
 import { newWorkspace } from "./workspace";
 
 const require = createRequire(import.meta.url);
@@ -27,16 +27,33 @@ function exampleButtons(html: string) {
   );
 }
 
+function voiceButton(html: string) {
+  return html.match(
+    /<button\b[^>]*class="[^"]*\blab-voice-button\b[^"]*"[^>]*>[\s\S]*?<\/button>/u,
+  )?.[0];
+}
+
 function render(
   locale: "ar" | "en",
   notice?: ComponentProps<typeof TwinPanel>["notice"],
-  outcome: TwinState["outcome"] = { kind: "idle" },
+  outcome?: TwinState["outcome"] | "clarification",
+  busy = false,
 ) {
   const messages = locale === "ar" ? ar : en;
   const workspace = newWorkspace(snapshot.id);
   const store = createStore(() => ({
     ...workspace,
-    twin: { ...workspace.twin, outcome },
+    twin: {
+      ...workspace.twin,
+      outcome:
+        outcome === "clarification"
+          ? {
+              kind: "clarification" as const,
+              reason: "item" as const,
+              context: startTwinContext(snapshot, workspace.draft),
+            }
+          : (outcome ?? workspace.twin.outcome),
+    },
   }));
   const html = renderToStaticMarkup(
     <NextIntlClientProvider locale={locale} messages={messages} timeZone="UTC">
@@ -44,7 +61,7 @@ function render(
         locale={locale}
         snapshot={snapshot}
         store={store}
-        busy={false}
+        busy={busy}
         money={(value) => formatSar(value, locale)}
         onConfirm={vi.fn()}
         notice={notice}
@@ -66,6 +83,7 @@ describe.each(["ar", "en"] as const)("Cash Twin consent (%s)", (locale) => {
     expect(html).toContain(copy.manual);
     expect(html).not.toContain("<textarea");
     expect(html).not.toContain("lab-voice");
+    expect(voiceButton(html)).toBeUndefined();
     expect(accept).not.toHaveBeenCalled();
   });
 
@@ -78,6 +96,56 @@ describe.each(["ar", "en"] as const)("Cash Twin consent (%s)", (locale) => {
       expect(html).not.toContain(copy.notice.accept);
     }
     expect(accept).not.toHaveBeenCalled();
+  });
+
+  it("renders a single non-submit mascot button beside the command with localized status", () => {
+    const { html, copy } = render(locale, {
+      accepted: true,
+      accept: vi.fn(async () => true),
+    });
+    const button = voiceButton(html);
+    expect(button).toBeDefined();
+    expect(button).toContain('type="button"');
+    expect(button).toContain('aria-controls="lab-twin-text"');
+    const hint = button?.match(/aria-describedby="([^"]+)"/u)?.[1];
+    expect(hint).toBeDefined();
+    expect(html).toContain(`id="${hint}"`);
+    const composer = html.indexOf('class="lab-voice-composer"');
+    const fields = html.indexOf('class="lab-voice-fields"');
+    expect(composer).toBeGreaterThanOrEqual(0);
+    expect(fields).toBeGreaterThan(composer);
+    expect(html.indexOf("<textarea")).toBeGreaterThan(fields);
+    expect(button).toContain('data-voice-state="idle"');
+    // SSR must not start a capture or claim microphone support before hydration.
+    expect(button).toContain('disabled=""');
+    expect(button).toContain(copy.voice.start);
+    expect(html.match(/\bclass="[^"]*\blab-voice-button\b/gu)).toHaveLength(1);
+    expect(html.match(/role="status"/gu)).toHaveLength(1);
+    expect(html).toContain(copy.voice.notice);
+    expect(html).toMatch(/<textarea\b[^>]*><\/textarea>/u);
+    expect(html).toMatch(/<button\b[^>]*type="submit"/u);
+  });
+
+  it("targets the current clarification instead of the original command", () => {
+    const { html, copy } = render(
+      locale,
+      { accepted: true, accept: vi.fn(async () => true) },
+      "clarification",
+    );
+    expect(voiceButton(html)).toContain('aria-controls="lab-twin-answer"');
+    expect(html).toContain('id="lab-twin-answer"');
+    expect(html).toContain(copy.sendAnswer);
+  });
+
+  it("keeps the mascot disabled while a comparison is running", () => {
+    const { html, copy } = render(
+      locale,
+      { accepted: true, accept: vi.fn(async () => true) },
+      undefined,
+      true,
+    );
+    expect(voiceButton(html)).toContain('disabled=""');
+    expect(html).toContain(copy.voice.paused);
   });
 
   it("offers three non-submit buttons in the demo without prefilling the request", () => {

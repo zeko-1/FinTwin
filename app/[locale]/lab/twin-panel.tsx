@@ -116,6 +116,7 @@ export function TwinPanel({
     store.setState(({ twin }) => ({ twin: { ...twin, ...update } }));
   const reset = () => change({ answer: "", outcome: { kind: "idle" } });
   const voiceField = clarifying ? "lab-twin-answer" : "lab-twin-text";
+  const voiceBlocked = busy || pending || review !== null;
   const examples = notice ? [] : availableTwinExamples(snapshot, draft);
 
   function fillExample(example: TwinExample) {
@@ -252,77 +253,77 @@ export function TwinPanel({
         </div>
       </div>
       <form className="lab-twin-form" onSubmit={submit}>
-        {examples.length > 0 && (
-          <div
-            className="lab-twin-actions"
-            role="group"
-            aria-labelledby="lab-twin-example-label"
-          >
-            <span id="lab-twin-example-label" className="text-sm">
-              {t("examples.title")}
-            </span>
-            {examples.map((example) => (
-              <button
-                key={example}
-                className="lab-button lab-secondary"
-                type="button"
-                aria-controls="lab-twin-text"
-                disabled={pending || busy}
-                onClick={() => fillExample(example)}
-              >
-                {t(`examples.${example}.label`)}
-              </button>
-            ))}
-          </div>
-        )}
-        <div className="lab-field">
-          <label htmlFor="lab-twin-text">{t("input")}</label>
-          <textarea
-            ref={textarea}
-            id="lab-twin-text"
-            dir="auto"
-            maxLength={TWIN_TEXT_LIMIT}
-            rows={2}
-            value={text}
-            disabled={pending || busy}
-            placeholder={t("example")}
-            onChange={(event) =>
-              store.setState({ twin: twinWithText(event.target.value) })
-            }
-          />
-        </div>
-        {clarifying && (
-          <div className="lab-twin-review">
-            <h3 id="lab-twin-response" tabIndex={-1}>
-              {t("clarifyHeading")}
-            </h3>
-            <div className="lab-field">
-              <label htmlFor="lab-twin-answer">
-                {t(`questions.${outcome.reason}`)}
-              </label>
-              <input
-                id="lab-twin-answer"
-                dir="auto"
-                value={answer}
-                maxLength={TWIN_TEXT_LIMIT}
-                onChange={(event) => change({ answer: event.target.value })}
-              />
+        <VoiceInput
+          captureScope={snapshot.id}
+          locale={locale}
+          field={voiceField}
+          blocked={voiceBlocked}
+          onStart={captureTranscript}
+        >
+          {examples.length > 0 && (
+            <div
+              className="lab-twin-actions"
+              role="group"
+              aria-labelledby="lab-twin-example-label"
+            >
+              <span id="lab-twin-example-label" className="text-sm">
+                {t("examples.title")}
+              </span>
+              {examples.map((example) => (
+                <button
+                  key={example}
+                  className="lab-button lab-secondary"
+                  type="button"
+                  aria-controls="lab-twin-text"
+                  disabled={pending || busy}
+                  onClick={() => fillExample(example)}
+                >
+                  {t(`examples.${example}.label`)}
+                </button>
+              ))}
             </div>
+          )}
+          <div className="lab-field">
+            <label htmlFor="lab-twin-text">{t("input")}</label>
+            <textarea
+              ref={textarea}
+              id="lab-twin-text"
+              dir="auto"
+              maxLength={TWIN_TEXT_LIMIT}
+              rows={2}
+              value={text}
+              disabled={pending || busy}
+              placeholder={t("example")}
+              onChange={(event) =>
+                store.setState({ twin: twinWithText(event.target.value) })
+              }
+            />
           </div>
-        )}
-        {outcome.kind === "error" && (
-          <p className="lab-error" role="alert">
-            {t(`errors.${outcome.code}`)}
-          </p>
-        )}
-        {!review && !pending && !busy && (
-          <VoiceInput
-            key={`${snapshot.id}:${locale}:${voiceField}`}
-            locale={locale}
-            field={voiceField}
-            onStart={captureTranscript}
-          />
-        )}
+          {clarifying && (
+            <div className="lab-twin-review">
+              <h3 id="lab-twin-response" tabIndex={-1}>
+                {t("clarifyHeading")}
+              </h3>
+              <div className="lab-field">
+                <label htmlFor="lab-twin-answer">
+                  {t(`questions.${outcome.reason}`)}
+                </label>
+                <input
+                  id="lab-twin-answer"
+                  dir="auto"
+                  value={answer}
+                  maxLength={TWIN_TEXT_LIMIT}
+                  onChange={(event) => change({ answer: event.target.value })}
+                />
+              </div>
+            </div>
+          )}
+          {outcome.kind === "error" && (
+            <p className="lab-error" role="alert">
+              {t(`errors.${outcome.code}`)}
+            </p>
+          )}
+        </VoiceInput>
         {!review && (
           <div className="lab-twin-actions">
             <button
