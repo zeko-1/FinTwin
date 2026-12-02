@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { hasLocale } from "next-intl";
 import { getTranslations, setRequestLocale } from "next-intl/server";
@@ -24,6 +25,12 @@ export default async function Home({
         <p className="mt-5 text-sm text-soil">
           {t("digits", { sample: 123456 })}
         </p>
+        <Link
+          href={`/${locale}/data`}
+          className="mt-6 inline-flex min-h-11 items-center rounded-lg border border-soil/40 bg-accent ps-4 pe-4 text-sm font-medium focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-soil"
+        >
+          {t("openData")}
+        </Link>
       </section>
     </main>
   );

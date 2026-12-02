@@ -4,7 +4,123 @@
     "heading": "Cash Lab",
     "description": "See how your decisions affect projected month-end cash.",
     "digits": "Number display example: {sample, number, latin}",
-    "switchLabel": "العربية"
+    "switchLabel": "العربية",
+    "openData": "Open Company Data"
+  },
+  "data": {
+    "title": "Company Data",
+    "company": "Demo distributor",
+    "description": "Review the opening balance, reserve, and scheduled movements before confirming.",
+    "demoOnly": "Fictional data only",
+    "loading": "Loading local data…",
+    "chooseSource": "Load the sample or enter fictional data manually.",
+    "storageNote": "Data is saved in this browser only.",
+    "datePlaceholder": "YYYY-MM-DD",
+    "emptyValue": "—",
+    "navigation": {
+      "title": "FinTwin navigation",
+      "home": "Home"
+    },
+    "sources": {
+      "demo": "Load the distributor example and review it before saving.",
+      "manual": "Enter the balance and add receipts and payments."
+    },
+    "actions": {
+      "loadDemo": "Try sample data",
+      "manual": "Manual entry",
+      "add": "Add movement",
+      "edit": "Edit",
+      "done": "Done",
+      "remove": "Remove movement",
+      "editRowLabel": "Edit movement {number}",
+      "closeRowLabel": "Finish editing movement {number}",
+      "removeRowLabel": "Remove movement {number}",
+      "confirm": "Confirm data",
+      "saving": "Saving…",
+      "cancel": "Cancel edits",
+      "clear": "Clear my data",
+      "confirmClear": "Confirm clear data",
+      "cancelClear": "Keep my data",
+      "retry": "Try again"
+    },
+    "fields": {
+      "openingCash": "Current balance (SAR)",
+      "reserve": "Cash reserve (SAR)",
+      "asOfDate": "Balance date",
+      "label": "Movement name",
+      "category": "Category",
+      "amount": "Amount (SAR)",
+      "dueDate": "Due date",
+      "expectedDate": "Expected date (optional)",
+      "direction": "Movement type",
+      "recurrence": "Recurrence",
+      "flexibility": "Date flexibility",
+      "status": "Date status"
+    },
+    "columns": {
+      "operation": "Movement",
+      "amount": "Amount",
+      "date": "Expected date",
+      "status": "Status",
+      "controls": "Actions"
+    },
+    "values": {
+      "receipt": "Receipt",
+      "payment": "Payment",
+      "none": "One-time",
+      "monthly": "Monthly",
+      "fixed": "Fixed",
+      "flexible": "Movable",
+      "confirmed": "Confirmed",
+      "assumed": "Assumed"
+    },
+    "categories": {
+      "sales": "Sales",
+      "payroll": "Payroll",
+      "suppliers": "Suppliers",
+      "operations": "Operations"
+    },
+    "transactions": {
+      "title": "Cash movements",
+      "description": "Review and edit receipts and payments before saving.",
+      "empty": "There are no movements in this draft. You can add one now.",
+      "untitled": "New movement"
+    },
+    "flags": {
+      "rolledForward": "Rolled into month 1",
+      "onOrBeforeAsOf": "On or before balance date · excluded",
+      "outsideWindow": "Outside six months · excluded",
+      "ongoing": "Past occurrence excluded · recurs from month 1"
+    },
+    "errors": {
+      "row": "Needs review",
+      "openingCash": "Enter a valid balance using digits 0–9 and at most two decimal places.",
+      "reserve": "Enter a nonnegative reserve using digits 0–9 and at most two decimal places.",
+      "asOfDate": "Enter a valid balance date in YYYY-MM-DD format.",
+      "label": "Enter a name with 1 to 160 characters.",
+      "category": "Enter a category with 1 to 80 characters.",
+      "amount": "Enter an amount greater than zero using digits 0–9 and at most two decimal places.",
+      "dueDate": "Enter a valid due date in YYYY-MM-DD format.",
+      "expectedDate": "Enter a valid date in YYYY-MM-DD format, or leave it empty to use the due date.",
+      "direction": "Choose a movement type.",
+      "recurrence": "Choose a recurrence.",
+      "flexibility": "Choose date flexibility.",
+      "status": "Choose a date status."
+    },
+    "notices": {
+      "demoLoaded": "Sample data loaded for review. It has not been saved.",
+      "saved": "A new snapshot was saved in this browser.",
+      "canceled": "Draft edits canceled. Saved data has not changed.",
+      "cleared": "FinTwin demo data was cleared from this browser.",
+      "invalid": "Review the marked fields before saving.",
+      "saveFailed": "Data could not be saved. Your draft is still here.",
+      "clearFailed": "Data could not be cleared.",
+      "loadFailed": "Could not read local data from this browser."
+    },
+    "clear": {
+      "title": "Clear your data?",
+      "description": "Confirming removes demo snapshots, scenarios, and results from this browser."
+    }
   },
   "decision": {
     "option": {
