@@ -244,7 +244,7 @@ Priorities follow `PRD.md` section 3: **P0** = T1 to T9, **P1** = T10 to T14, ha
 
 ## Phase 5: Hardening
 
-### [ ] T15: Hackathon hardening and demo readiness
+### [x] T15: Hackathon hardening and demo readiness (local handoff approved)
 **Scope**
 - Walk the demo-mode items of the `SECURITY.md` checklist and fix gaps.
 - Run the `PRD.md` section 8 release checklist: golden fixture and boundary tests; manual 2D flow; Excel preview and cancellation; invalid AI response; one clarification; golden Arabic voice or text fallback; both languages checked on every screen and in the PDF; save, reload, rerun after a changed date with the old PDF unchanged; clean browser profile check of the deployed demo and downloaded PDF.
@@ -255,6 +255,8 @@ Priorities follow `PRD.md` section 3: **P0** = T1 to T9, **P1** = T10 to T14, ha
 - Security checklist ticked or each gap documented.
 - The demo test (`ARCHITECTURE.md` section 17) passes from a fresh browser session, including the no-AI and no-WebGL paths and both languages.
 - `lint`, `typecheck`, `test`, `build` pass.
+
+**Local verification (2026-12-02):** See D-022 in `DECISIONS.md`. All 166 tests and all four project checks passed. The rebuilt local app and no-Gemini endpoints were smoke-tested, and both one-page PDF samples were visually reviewed. The human confirmed saving, reloading and downloading the report with the expected figures in Chrome and approved closing the local handoff. The agent did not independently repeat every interactive browser variant. Hosted verification and the demo recording remain pending for Milestone B.
 
 **Out of scope:** new features.
 

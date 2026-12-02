@@ -4,12 +4,15 @@ import { useTranslations } from "next-intl";
 import { useState } from "react";
 import {
   CartesianGrid,
+  getRelativeCoordinate,
   Line,
   LineChart,
   ReferenceDot,
   ReferenceLine,
   ResponsiveContainer,
   Tooltip,
+  usePlotArea,
+  useXAxisInverseDataSnapScale,
   XAxis,
   YAxis,
 } from "recharts";
@@ -19,6 +22,35 @@ import type { PlanResult } from "@/modules/schemas";
 import { monthLabel } from "./labels";
 
 type Month = PlanResult["months"][number];
+
+function ForecastHitArea({
+  months,
+  chooseMonth,
+}: {
+  months: readonly Month[];
+  chooseMonth: (month: number) => void;
+}) {
+  const plot = usePlotArea();
+  const snapMonth = useXAxisInverseDataSnapScale();
+  if (!plot || !snapMonth) return null;
+  return (
+    <rect
+      x={plot.x}
+      y={plot.y}
+      width={plot.width}
+      height={plot.height}
+      fill="transparent"
+      onClick={(event) => {
+        // Use this tap's coordinates rather than the hover tooltip's label.
+        const { relativeX } = getRelativeCoordinate(event);
+        const month = months.find(
+          (row) => row.month === snapMonth(plot.x + relativeX),
+        );
+        if (month) chooseMonth(month.month);
+      }}
+    />
+  );
+}
 
 export function Forecast({
   locale,
@@ -86,12 +118,6 @@ export function Forecast({
               right: locale === "ar" ? 0 : 15,
               bottom: 0,
               left: locale === "ar" ? 15 : 0,
-            }}
-            onClick={({ activeLabel }) => {
-              const row = months.find(
-                ({ month }) => month === Number(activeLabel),
-              );
-              if (row) chooseMonth(row.month);
             }}
           >
             <CartesianGrid
@@ -189,6 +215,7 @@ export function Forecast({
               strokeWidth={2}
               fill="var(--dash-blue)"
             />
+            <ForecastHitArea months={months} chooseMonth={chooseMonth} />
           </LineChart>
         </ResponsiveContainer>
       </div>

@@ -126,6 +126,14 @@ Purpose: record anything that deviates from, or is not covered by, `PRD.md`, `AR
 - Task: T13 · Proposed by: agent · Status: approved by the human
 - Decision: The standalone Cash Lab reference and optional motion preview were not supplied in the workspace. Use the approved `FinTwin_UI` four-screen board and the written interaction spec for the scene. Add matching development-only Three.js type declarations for strict TypeScript checking.
 
+### D-022: Local demo-hardening verification
+- Date: 2026-12-02
+- Task: T15 · Status: local handoff approved by the human; hosted release checks pending
+- **Demo security:** Twin accepts bounded same-origin JSON, limits request rate using trusted Vercel IP metadata when available, and now cancels stalled body reads after four seconds. Malformed requests and model responses produce generic errors. Actual keyless local requests returned the manual path from `/api/twin/parse` and a deterministic template from `/api/twin/explain` in both locales. Platform IP quotas remain best effort per route and instance and were tested in Vitest, not on a hosted deployment.
+- **Demo data and supply chain:** Existing Excel guards and preview/cancellation tests, immutable IndexedDB records, and the no-dynamic-HTML and no-payload-logging source review passed. The tracked environment history contained only `.env.example`; the known credential-pattern and synthetic client secret checks found no matches. The npm audit reported zero advisories. No new dependency. Signed-in, tenant, legal, production backup and provider-review items in `SECURITY.md` remain separate and unchecked.
+- **User experience:** Fixed chart month taps, form contrast and misleading saved-history empty/error states. The automated manual flow covers the golden 58,000 / 108,000 comparison, saves and reopens the decision, moves the fictional receipt, verifies a new month-4 recommendation, and checks that both original PDF outputs remain unchanged. Revised Arabic and English PDFs were rendered and visually inspected page by page; the full rerun condition and golden assumptions fit on one page, with ISO dates in the correct order. D-004's direct PDF and print fallback remain the same.
+- **Release status:** Lint, type check, 166 tests and production build passed. All four routes returned 200 with the expected locale direction and production security headers. The agent could not independently complete the interactive Chrome walkthrough because the browser access host was unavailable and the FinTwin window appeared minimized. The human confirmed the local save, reload and download with the expected figures and approved closing T15 locally. Hosted verification and the recorded demo backup are pending. No publish, push or deploy was authorized or performed. This does not mark the deployed Milestone B gate complete.
+
 ## Pending human decisions (record the answer here)
 
 - **Data region** for the Supabase production project (choose before creating it): ______
@@ -144,6 +152,8 @@ Purpose: record anything that deviates from, or is not covered by, `PRD.md`, `AR
 
 ## Ideas (not approved, not to be implemented)
 (Agent: add ideas here instead of building them.)
+
+- Dashboard scope discrepancy for future review: `FinTwin_UI_INTERACTION_SPEC.md` §2 calls for a separate expense donut and cash-in/cash-out bars. `PRD.md` FR-03 and T6 require the baseline forecast and movement detail without those two widgets, and T15 explicitly excludes new features. They were not added in hardening.
 
 ## Deviations and incidents
 (Rule exceptions, leaked secrets, rotated keys, reverted work.)

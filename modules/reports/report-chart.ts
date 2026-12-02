@@ -20,7 +20,7 @@ export function drawReportChart(
   const start = rtl ? x + width - 12 : x + 12;
   const plotX = (position: number) =>
     x + 10 + (position * (width - 20)) / plotWidth;
-  const plotY = (position: number) => y + 49 + position;
+  const plotY = (position: number) => y + 44 + position * 0.82;
   const series = [
     {
       color: plotColor.tested,
@@ -31,14 +31,14 @@ export function drawReportChart(
       ? [
           {
             color: plotColor.recommended,
-            title: metrics.recommended.title,
+            title: t("lab.result.alternative"),
             points: plot.recommended,
           },
         ]
       : []),
   ];
 
-  pdfPanel(doc, x, y, width, 174, "#FFFFFF");
+  pdfPanel(doc, x, y, width, 150, "#FFFFFF");
   text(t("lab.result.chartLabel"), start, y + 22, {
     size: 14,
     color: reportColor.brown,
@@ -88,7 +88,7 @@ export function drawReportChart(
     });
   }
   result.tested.months.forEach(({ month }, index) => {
-    text(String(month), plotX(plot.tested[index].x), y + 158, {
+    text(String(month), plotX(plot.tested[index].x), y + 136, {
       size: 10,
       align: "center",
     });

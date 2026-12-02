@@ -76,10 +76,11 @@ export function makeReportDocument(
   const metaWidth = (width - 10 * (meta.length - 1)) / meta.length;
   meta.forEach(({ label, value }, i) => {
     const x = leading(column(i, meta.length, 10), metaWidth);
-    text(label, x, 162, {
+    text(label, x, 151, {
       size: 9,
       width: metaWidth,
       color: reportColor.muted,
+      lines: 2,
     });
     text(value, x, 178, { size: 10.5, width: metaWidth });
   });
@@ -111,28 +112,28 @@ export function makeReportDocument(
       });
     });
   });
-  drawReportChart(doc, metrics, rtl, t, margin, 314, width);
+  drawReportChart(doc, metrics, rtl, t, margin, 310, width);
 
   const copy = nextStepContent(run, money, t);
   const inner = leading(margin, width, 13);
   const innerWidth = width - 26;
-  pdfPanel(doc, margin, 500, width, 285, "#FFFFFF");
-  text(copy.title, inner, 524, { size: 15 });
+  pdfPanel(doc, margin, 470, width, 318, "#FFFFFF");
+  text(copy.title, inner, 493, { size: 15 });
   const hold = copy.action === "hold";
   doc
     .setFillColor(hold ? reportColor.paleRed : reportColor.blue)
-    .roundedRect(margin + 12, 533, innerWidth, 26, 4, 4, "F");
-  text(copy.headline, leading(margin, width, 21), 551, {
+    .roundedRect(margin + 12, 502, innerWidth, 26, 4, 4, "F");
+  text(copy.headline, leading(margin, width, 21), 520, {
     size: 13,
     color: hold ? reportColor.red : reportColor.ink,
     width: innerWidth - 16,
   });
-  const reasonHeight = text(copy.reason, inner, 573, {
+  const reasonHeight = text(copy.reason, inner, 543, {
     size: 10,
     width: innerWidth,
     lines: 2,
   });
-  let detailsY = 594 + reasonHeight;
+  let detailsY = 563 + reasonHeight;
   if (copy.gap) {
     text(`${copy.gap.label} · ${copy.gap.money}`, inner, detailsY, {
       size: 10,
@@ -154,7 +155,7 @@ export function makeReportDocument(
         width: infoWidth,
         color: reportColor.brown,
       });
-      return text(body, x, rowY + 13, { size: 9, width: infoWidth, lines: 2 });
+      return text(body, x, rowY + 13, { size: 9, width: infoWidth, lines: 4 });
     });
     rowY += 27 + Math.max(...extraHeight);
   }
@@ -164,27 +165,47 @@ export function makeReportDocument(
       .setDrawColor(reportColor.border)
       .setLineWidth(0.6)
       .line(margin + 13, rowY - 4, pageWidth - margin - 13, rowY - 4);
-    const shown = copy.assumptions.rows.slice(
-      0,
-      2 * Math.max(0, Math.floor((762 - rowY) / 13)),
-    );
+    const rows = copy.assumptions.rows;
+    const sharedStatus = rows.every(({ status }) => status === rows[0].status)
+      ? rows[0].status
+      : null;
     text(copy.assumptions.heading, inner, rowY + 9, {
       size: 10,
       color: reportColor.brown,
     });
-    shown.forEach(({ text: item, status }, i) => {
-      const x = leading(column(i % 2, 2, 12), columnWidth, 13);
-      text(`${item} · ${status}`, x, rowY + 23 + Math.floor(i / 2) * 13, {
+    if (sharedStatus)
+      text(sharedStatus, trailing(margin, width, 13), rowY + 9, {
         size: 8.5,
-        width: infoWidth,
+        color: reportColor.muted,
+        align: rtl ? "left" : "right",
       });
-    });
-    const remaining = copy.assumptions.rows.length - shown.length;
+    let shown = 0;
+    let assumptionY = rowY + 24;
+    while (shown < rows.length && assumptionY + 11.5 <= 766) {
+      const heights = rows
+        .slice(shown, shown + 2)
+        .map(({ text: item, status }, i) => {
+          const x = leading(column(i, 2, 12), columnWidth, 13);
+          return text(
+            sharedStatus ? item : `${item} · ${status}`,
+            x,
+            assumptionY,
+            {
+              size: 8.5,
+              width: infoWidth,
+              lines: 2,
+            },
+          );
+        });
+      shown += heights.length;
+      assumptionY += 14 + Math.max(...heights);
+    }
+    const remaining = rows.length - shown;
     if (remaining > 0)
       text(
         t("report.additionalAssumptions", { count: remaining }),
         inner,
-        776,
+        779,
         { size: 8.5, width: innerWidth, color: reportColor.muted },
       );
   }

@@ -1,4 +1,4 @@
-import type { jsPDF } from "jspdf";
+import { jsPDF } from "jspdf";
 
 export const reportColor = {
   ink: "#231815",
@@ -22,6 +22,26 @@ export type ReportFonts = Record<keyof typeof reportFontFiles, string>;
 // Strip direction controls added by Intl (or present in a stored label). The
 // PDF renderer takes logical text and reorders it into visual glyph order.
 const clean = (text: string) => text.replace(/\p{Bidi_Control}/gu, "");
+
+function shapeIsoDateLine(doc: jsPDF, line: string) {
+  const marked = line.replace(/\b\d{4}-\d{2}-\d{2}\b/gu, "\u200e$&\u200e");
+  if (marked === line) return null;
+  const options = {
+    isInputVisual: false,
+    isInputRtl: true,
+    isOutputVisual: true,
+    isOutputRtl: false,
+    isSymmetricSwapping: true,
+  };
+  // jsPDF ships this bidi pass in Node and browser builds but omits its type.
+  // Reorder first, then remove the marks so the embedded font never paints them.
+  const { __bidiEngine__: Bidi } = jsPDF as typeof jsPDF & {
+    __bidiEngine__: new (settings: typeof options) => {
+      doBidiReorder(value: string): string;
+    };
+  };
+  return clean(new Bidi(options).doBidiReorder(doc.processArabic(marked)));
+}
 
 export function pdfText(doc: jsPDF, rtl: boolean) {
   return (
@@ -56,10 +76,11 @@ export function pdfText(doc: jsPDF, rtl: boolean) {
     }
     const visible = wrapped.slice(0, lines);
     visible.forEach((line, index) => {
-      doc.text(line, x, y + index * (size + 3), {
+      const visual = arabic ? shapeIsoDateLine(doc, line) : null;
+      doc.text(visual ?? line, x, y + index * (size + 3), {
         align,
-        isInputVisual: false,
-        isInputRtl: arabic,
+        isInputVisual: visual !== null,
+        isInputRtl: arabic && visual === null,
         isOutputVisual: true,
         isOutputRtl: false,
         isSymmetricSwapping: arabic,

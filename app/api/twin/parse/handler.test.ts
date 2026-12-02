@@ -97,6 +97,39 @@ describe("Twin parse route policy", () => {
     ).toBe(403);
   });
 
+  it("cancels a stalled body before invoking the model", async () => {
+    vi.useFakeTimers();
+    try {
+      const model = vi.fn(async () => [modelCall]);
+      const cancel = vi.fn();
+      const body = new ReadableStream<Uint8Array>({
+        start(controller) {
+          controller.enqueue(new TextEncoder().encode("{"));
+        },
+        cancel,
+      });
+      const init: RequestInit & { duplex: "half" } = {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body,
+        duplex: "half",
+      };
+      const pending = createTwinHandler(() => model)(
+        new Request("http://localhost/api/twin/parse", init),
+      );
+      await vi.advanceTimersByTimeAsync(4_000);
+      const response = await pending;
+      expect(response.status).toBe(408);
+      expect(await response.json()).toEqual({ error: "bad_request" });
+      expect(response.headers.get("Cache-Control")).toBe("no-store");
+      expect(cancel).toHaveBeenCalledOnce();
+      expect(model).not.toHaveBeenCalled();
+      expect(vi.getTimerCount()).toBe(0);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it.each([
     [
       "an invented amount",
@@ -171,6 +204,28 @@ describe("Twin parse route policy", () => {
     expect(limited.status).toBe(429);
     expect(Number(limited.headers.get("Retry-After"))).toBeGreaterThan(0);
     expect(model).toHaveBeenCalledTimes(6);
+  });
+
+  it("keeps separate buckets for trusted Vercel IPs and ignores the other forwarding header", async () => {
+    const model = vi.fn(async () => [modelCall]);
+    const handle = createTwinHandler(() => model, true);
+    for (let i = 1; i <= 7; i++) {
+      const response = await handle(
+        request(input, {
+          "x-vercel-forwarded-for": "192.0.2.1",
+          "x-forwarded-for": `198.51.100.${i}`,
+        }),
+      );
+      expect(response.status).toBe(i <= 6 ? 200 : 429);
+    }
+    const other = await handle(
+      request(input, {
+        "x-vercel-forwarded-for": "192.0.2.2",
+        "x-forwarded-for": "198.51.100.1",
+      }),
+    );
+    expect(other.status).toBe(200);
+    expect(model).toHaveBeenCalledTimes(7);
   });
 
   it("returns a generic unavailable response when no key is set or upstream fails", async () => {

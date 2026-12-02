@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import type { ReactElement } from "react";
 import { IDBFactory } from "fake-indexeddb";
+import { jsPDF } from "jspdf";
 import { createTranslator } from "next-intl";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
@@ -12,7 +13,7 @@ import {
 import ar from "@/messages/ar.json";
 import en from "@/messages/en.json";
 import { formatSar } from "@/modules/cash-engine/money";
-import { reportFontFiles } from "@/modules/reports/pdf-text";
+import { pdfText, reportFontFiles } from "@/modules/reports/pdf-text";
 import { makeReportDocument } from "@/modules/reports/report-document";
 import { reportFilename, reportMetrics } from "@/modules/reports/report-model";
 import { PrintReport } from "@/modules/reports/print-report";
@@ -51,6 +52,25 @@ const fonts = {
 describe("report uses the exact stored run", () => {
   beforeEach(() => vi.stubGlobal("indexedDB", new IDBFactory()));
   afterEach(() => vi.unstubAllGlobals());
+
+  it("keeps dates left-to-right inside the PDF’s right-to-left sentences", () => {
+    const doc = new jsPDF();
+    doc.addFileToVFS(reportFontFiles.arabic, fonts.arabic);
+    doc.addFont(reportFontFiles.arabic, "ReportArabic", "normal");
+    const draw = vi.spyOn(doc, "text");
+    pdfText(doc, true)(
+      "إذا تأخر التحصيل إلى \u20662025-07-20\u2069، أعد المحاكاة.",
+      100,
+      20,
+    );
+    expect(draw).toHaveBeenCalledWith(
+      expect.stringContaining("2025-07-20"),
+      100,
+      20,
+      expect.objectContaining({ isInputVisual: true, isOutputRtl: false }),
+    );
+    expect(draw.mock.calls[0][0]).not.toMatch(/\p{Bidi_Control}/u);
+  });
 
   it("preserves the screen’s minimum, breach, ending cash and recommended action in both locales", async () => {
     const storage = createIndexedDbAdapter();

@@ -1,10 +1,13 @@
 import { isIP } from "node:net";
 
 const MAX_BYTES = 16 * 1024;
+const BODY_TIMEOUT_MS = 4_000;
 const TIMEOUT_MS = 8_000;
 const WINDOW_MS = 60_000;
 const MAX_CALLS = 6;
 const MAX_BUCKETS = 2048;
+
+class TwinBodyTimeout extends Error {}
 
 export function twinJson(
   body: unknown,
@@ -43,11 +46,21 @@ async function readBounded(request: Request): Promise<unknown> {
   if (!request.body) throw new SyntaxError();
   const reader = request.body.getReader();
   const decoder = new TextDecoder("utf-8", { fatal: true });
+  let expired = false;
+  const cancel = () => {
+    void reader.cancel().catch(() => {});
+  };
+  const timeout = setTimeout(() => {
+    expired = true;
+    // Cancelling resolves a pending read without waiting for the transport.
+    cancel();
+  }, BODY_TIMEOUT_MS);
   let total = 0;
   let text = "";
   try {
     for (;;) {
       const { done, value } = await reader.read();
+      if (expired) throw new TwinBodyTimeout();
       if (done) break;
       total += value.byteLength;
       if (total > MAX_BYTES) throw new RangeError();
@@ -55,9 +68,10 @@ async function readBounded(request: Request): Promise<unknown> {
     }
     return JSON.parse(text + decoder.decode());
   } catch (error) {
-    void reader.cancel().catch(() => {});
+    if (!expired) cancel();
     throw error;
   } finally {
+    clearTimeout(timeout);
     reader.releaseLock();
   }
 }
@@ -117,7 +131,13 @@ export function createTwinRequestPolicy(onVercel: boolean) {
     try {
       return { body: await readBounded(request) };
     } catch (error) {
-      return reject(error instanceof RangeError ? 413 : 400);
+      return reject(
+        error instanceof TwinBodyTimeout
+          ? 408
+          : error instanceof RangeError
+            ? 413
+            : 400,
+      );
     }
   };
 }

@@ -7,6 +7,7 @@ import {
   ReferenceDot,
   ReferenceLine,
   ResponsiveContainer,
+  Tooltip,
   XAxis,
   YAxis,
 } from "recharts";
@@ -60,6 +61,7 @@ export function ComparisonChart({
               chooseMonth(Number(activeLabel));
           }}
         >
+          <Tooltip trigger="click" content={() => null} cursor={false} />
           <CartesianGrid
             vertical={false}
             stroke="#70584d"

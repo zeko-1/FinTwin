@@ -198,7 +198,7 @@ export function DecisionsScreen({ locale }: { locale: AppLocale }) {
             source && source.key === snapshotId ? source.snapshot : null
           }
         />
-      ) : (
+      ) : runs !== "error" ? (
         <section className="lab-card lab-state">
           <p role="status">
             {!scenario
@@ -209,17 +209,20 @@ export function DecisionsScreen({ locale }: { locale: AppLocale }) {
                   ? t("missingRun")
                   : t("noRuns")}
           </p>
-          {scenario && runs !== null && (
-            <Link
-              className="lab-button lab-primary"
-              scroll={false}
-              href={decisionHref(locale, scenario.id)}
-            >
-              {t("openLatest")}
-            </Link>
-          )}
+          {scenario &&
+            requestedRun &&
+            Array.isArray(runs) &&
+            runs.length > 0 && (
+              <Link
+                className="lab-button lab-primary"
+                scroll={false}
+                href={decisionHref(locale, scenario.id)}
+              >
+                {t("openLatest")}
+              </Link>
+            )}
         </section>
-      )}
+      ) : null}
     </div>
   );
 }

@@ -4,7 +4,7 @@
   --lab-blue: #a5bcd6;
   --lab-yellow: #f5efc6;
   --lab-red: #4d0e12;
-  --lab-muted: #59433a;
+  --lab-muted: #544037;
   --lab-border: #4a2e275c;
 }
 
@@ -131,9 +131,13 @@
   min-block-size: 2.75rem;
   padding-inline: 0.55rem;
   border-radius: 0.48rem;
-  border: 1px solid var(--lab-border);
+  border: 1px solid #6f5749;
   background: #e1d2c3;
   color: var(--lab-ink);
+}
+.lab-field :is(input, textarea)::placeholder {
+  color: #695346;
+  opacity: 1;
 }
 .lab-field input[dir="ltr"] {
   text-align: start;
