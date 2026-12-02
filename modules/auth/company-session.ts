@@ -14,7 +14,19 @@ export async function companySession(locale: AuthLocale, action = false) {
   if (!user) return null;
   const profile = await readOrCreateProfile(store.client, user.id, locale);
   if (!profile.testTermsAcceptedAt) return null;
-  return store;
+  return { ...store, profile };
+}
+
+export async function scopedCompanySession(
+  locale: AuthLocale,
+  companyId: string,
+  write = false,
+) {
+  const store = await companySession(locale, true);
+  if (!store) return null;
+  const [scope] = await listCompanies(store.client, companyId);
+  if (!scope || (write && scope.membership.role === "viewer")) return null;
+  return { client: store.client, companyId: scope.company.id };
 }
 
 export async function companyPage(locale: AuthLocale) {
@@ -27,7 +39,11 @@ export async function companyPage(locale: AuthLocale) {
   if (!store) redirect(authPaths(locale).login);
   try {
     const [current] = await listCompanies(store.client);
-    return { mode: "signed-in", company: current?.company ?? null } as const;
+    return {
+      mode: "signed-in",
+      company: current?.company ?? null,
+      aiNoticeAccepted: !!store.profile.aiNoticeAcceptedAt,
+    } as const;
   } catch {
     return { mode: "unavailable" } as const;
   }
@@ -38,5 +54,5 @@ export async function workspacePage(locale: AuthLocale) {
   const workspace = await companyPage(locale);
   if (workspace.mode === "unavailable") return workspace;
   if (!workspace.company) redirect(authPaths(locale).onboarding);
-  return { mode: workspace.mode, company: workspace.company } as const;
+  return { ...workspace, company: workspace.company };
 }

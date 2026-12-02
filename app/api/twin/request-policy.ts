@@ -1,4 +1,5 @@
 import { isIP } from "node:net";
+import type { TwinAccess } from "@/modules/auth/twin-access";
 
 const MAX_BYTES = 16 * 1024;
 const BODY_TIMEOUT_MS = 4_000;
@@ -8,6 +9,16 @@ const MAX_CALLS = 6;
 const MAX_BUCKETS = 2048;
 
 class TwinBodyTimeout extends Error {}
+
+export type TwinAuthorize = (request: Request) => Promise<TwinAccess>;
+type Authorized = Exclude<TwinAccess, { error: string }>;
+
+const accessErrors = {
+  auth_required: 401,
+  notice_required: 403,
+  bad_request: 403,
+  unavailable: 503,
+} as const;
 
 export function twinJson(
   body: unknown,
@@ -76,7 +87,10 @@ async function readBounded(request: Request): Promise<unknown> {
   }
 }
 
-export function createTwinRequestPolicy(onVercel: boolean) {
+export function createTwinRequestPolicy(
+  onVercel: boolean,
+  authorize?: TwinAuthorize,
+) {
   const buckets = new Map<string, { until: number; used: number }>();
   let sweepAt = 0;
 
@@ -107,7 +121,7 @@ export function createTwinRequestPolicy(onVercel: boolean) {
 
   return async function read(
     request: Request,
-  ): Promise<{ body: unknown } | { response: Response }> {
+  ): Promise<{ body: unknown; access: Authorized } | { response: Response }> {
     const reject = (status: number, extra?: Record<string, string>) => ({
       response: twinJson({ error: "bad_request" }, status, extra),
     });
@@ -121,15 +135,27 @@ export function createTwinRequestPolicy(onVercel: boolean) {
         .toLowerCase() !== "application/json"
     )
       return reject(415);
-    const wait = throttle(request);
-    if (wait)
-      return {
-        response: twinJson({ error: "limited" }, 429, {
-          "Retry-After": String(wait),
-        }),
-      };
+    let access: TwinAccess;
     try {
-      return { body: await readBounded(request) };
+      access = authorize ? await authorize(request) : { mode: "demo" };
+    } catch {
+      access = { error: "unavailable" };
+    }
+    if ("error" in access)
+      return {
+        response: twinJson({ error: access.error }, accessErrors[access.error]),
+      };
+    if (access.mode === "demo") {
+      const wait = throttle(request);
+      if (wait)
+        return {
+          response: twinJson({ error: "limited" }, 429, {
+            "Retry-After": String(wait),
+          }),
+        };
+    }
+    try {
+      return { body: await readBounded(request), access };
     } catch (error) {
       return reject(
         error instanceof TwinBodyTimeout
@@ -140,6 +166,29 @@ export function createTwinRequestPolicy(onVercel: boolean) {
       );
     }
   };
+}
+
+export async function twinQuotaResponse(access: Authorized) {
+  if (access.mode === "demo") return null;
+  try {
+    const quota = await access.consumeQuota();
+    if (quota === "allowed") return null;
+    if (quota === "limited") {
+      // The database counts each user's calls by UTC day.
+      const now = new Date();
+      const until = Date.UTC(
+        now.getUTCFullYear(),
+        now.getUTCMonth(),
+        now.getUTCDate() + 1,
+      );
+      return twinJson({ error: "quota" }, 429, {
+        "Retry-After": String(Math.ceil((until - now.getTime()) / 1_000)),
+      });
+    }
+  } catch {
+    // Authorization errors never expose provider/SQL responses.
+  }
+  return twinJson({ error: "unavailable" }, 503);
 }
 
 export class TwinTimeout extends Error {}

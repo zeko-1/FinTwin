@@ -2,6 +2,8 @@ import { createClient } from "@supabase/supabase-js";
 import { describe, expect, it, vi } from "vitest";
 import {
   readOrCreateProfile,
+  readProfile,
+  recordAiNoticeAcceptance,
   recordTestTermsAcceptance,
   saveProfileLocale,
 } from "./profile";
@@ -116,42 +118,62 @@ describe("verified-session profiles", () => {
     expect(fetch).toHaveBeenCalledOnce();
   });
 
-  it("records the test acknowledgement once and returns the original timestamp on retry", async () => {
-    vi.useFakeTimers({ toFake: ["Date"] });
-    try {
-      let storedAt: string | null = null;
-      const { client, fetch } = clientWith(async (request) => {
-        const filter = new URL(request.url).searchParams;
-        expect(filter.get("user_id")).toBe(`eq.${userId}`);
-        if (request.method === "PATCH") {
-          expect(filter.get("test_terms_accepted_at")).toBe("is.null");
-          const submitted = new Date().toISOString();
-          const body: unknown = await request.json();
-          expect(body).toStrictEqual({ test_terms_accepted_at: submitted });
-          if (storedAt !== null) return Response.json([]);
-          storedAt = submitted;
-        } else {
-          expect(request.method).toBe("GET");
-        }
-        return Response.json([
-          { ...profileRow, test_terms_accepted_at: storedAt },
-        ]);
-      });
-      vi.setSystemTime(new Date(acceptedAt));
-      const recorded = await recordTestTermsAcceptance(client, userId);
-      expect(recorded).toStrictEqual({
-        userId,
-        locale: "en",
-        testTermsAcceptedAt: acceptedAt,
-      });
-      vi.setSystemTime(new Date("2025-04-01T12:00:00.000Z"));
-      await expect(
-        recordTestTermsAcceptance(client, userId),
-      ).resolves.toStrictEqual(recorded);
-      expect(fetch).toHaveBeenCalledTimes(3);
-    } finally {
-      vi.useRealTimers();
-    }
+  it.each([
+    [
+      "test_terms_accepted_at",
+      "testTermsAcceptedAt",
+      recordTestTermsAcceptance,
+    ],
+    ["ai_notice_accepted_at", "aiNoticeAcceptedAt", recordAiNoticeAcceptance],
+  ] as const)(
+    "records %s once and returns the original timestamp on retry",
+    async (column, field, recordAcceptance) => {
+      vi.useFakeTimers({ toFake: ["Date"] });
+      try {
+        let storedAt: string | null = null;
+        const { client, fetch } = clientWith(async (request) => {
+          const filter = new URL(request.url).searchParams;
+          expect(filter.get("user_id")).toBe(`eq.${userId}`);
+          if (request.method === "PATCH") {
+            expect(filter.get(column)).toBe("is.null");
+            const submitted = new Date().toISOString();
+            const body: unknown = await request.json();
+            expect(body).toStrictEqual({ [column]: submitted });
+            if (storedAt !== null) return Response.json([]);
+            storedAt = submitted;
+          } else {
+            expect(request.method).toBe("GET");
+          }
+          return Response.json([{ ...profileRow, [column]: storedAt }]);
+        });
+        vi.setSystemTime(new Date(acceptedAt));
+        const recorded = await recordAcceptance(client, userId);
+        expect(recorded).toStrictEqual({
+          userId,
+          locale: "en",
+          [field]: acceptedAt,
+        });
+        vi.setSystemTime(new Date("2025-04-01T12:00:00.000Z"));
+        await expect(recordAcceptance(client, userId)).resolves.toStrictEqual(
+          recorded,
+        );
+        expect(fetch).toHaveBeenCalledTimes(3);
+      } finally {
+        vi.useRealTimers();
+      }
+    },
+  );
+
+  it("checks consent without creating or mutating a missing profile", async () => {
+    const { client, fetch } = clientWith((request) => {
+      expect(request.method).toBe("GET");
+      expect(new URL(request.url).searchParams.get("user_id")).toBe(
+        `eq.${userId}`,
+      );
+      return Response.json([]);
+    });
+    await expect(readProfile(client, userId.toUpperCase())).resolves.toBeNull();
+    expect(fetch).toHaveBeenCalledOnce();
   });
 
   it("validates input before accessing profiles", async () => {
@@ -165,6 +187,12 @@ describe("verified-session profiles", () => {
     await expect(
       recordTestTermsAcceptance(client, "not-a-uuid"),
     ).rejects.toThrow(/^profile_invalid_input$/u);
+    await expect(readProfile(client, "not-a-uuid")).rejects.toThrow(
+      /^profile_invalid_input$/u,
+    );
+    await expect(
+      recordAiNoticeAcceptance(client, "not-a-uuid"),
+    ).rejects.toThrow(/^profile_invalid_input$/u);
     expect(fetch).not.toHaveBeenCalled();
   });
 
@@ -172,6 +200,7 @@ describe("verified-session profiles", () => {
     { ...profileRow, user_id: "12000000-0000-4000-8000-0000000000a2" },
     { ...profileRow, terms_accepted_at: "invalid-date" },
     { ...profileRow, test_terms_accepted_at: "invalid-date" },
+    { ...profileRow, ai_notice_accepted_at: "invalid-date" },
   ])("rejects an unexpected profile as a generic failure", async (row) => {
     const { client, fetch } = clientWith(() => Response.json([row]));
     await expect(readOrCreateProfile(client, userId, "ar")).rejects.toThrow(

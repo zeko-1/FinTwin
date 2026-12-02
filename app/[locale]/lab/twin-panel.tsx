@@ -1,7 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import type { FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useStore } from "zustand";
 import type { AppLocale } from "@/app/locales";
 import type { Snapshot } from "@/modules/schemas";
@@ -22,6 +22,59 @@ import {
 import type { getLabWorkspace } from "./workspace";
 
 type Store = ReturnType<typeof getLabWorkspace>;
+type TwinNotice = { accepted: boolean; accept: () => Promise<boolean> };
+
+function TwinNoticeForm({ accept }: { accept: TwinNotice["accept"] }) {
+  const t = useTranslations("lab.twin");
+  const [saving, setSaving] = useState(false);
+  const [failed, setFailed] = useState(false);
+
+  async function acceptNotice() {
+    setSaving(true);
+    setFailed(false);
+    try {
+      setFailed(!(await accept()));
+    } catch {
+      setFailed(true);
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  return (
+    <section
+      className="lab-card lab-form lab-twin"
+      aria-labelledby="lab-twin-heading"
+    >
+      <h2 id="lab-twin-heading">{t("title")}</h2>
+      <div className="lab-twin-review">
+        <h3>{t("notice.title")}</h3>
+        <p>{t("notice.request")}</p>
+        <p>{t("notice.explanation")}</p>
+        <p>{t("notice.optional")}</p>
+        <div className="lab-twin-actions">
+          <button
+            type="button"
+            className="lab-button lab-primary"
+            disabled={saving}
+            onClick={() => void acceptNotice()}
+          >
+            {t("notice.accept")}
+          </button>
+          <a href="#lab-form-heading" className="lab-button lab-secondary">
+            {t("manual")}
+          </a>
+          <p role="status">{saving ? t("notice.saving") : null}</p>
+        </div>
+        {failed && (
+          <p className="lab-error" role="alert">
+            {t("notice.failed")}
+          </p>
+        )}
+      </div>
+    </section>
+  );
+}
 
 export function TwinPanel({
   locale,
@@ -30,6 +83,7 @@ export function TwinPanel({
   busy,
   money,
   onConfirm,
+  notice,
 }: {
   locale: AppLocale;
   snapshot: Snapshot;
@@ -37,9 +91,18 @@ export function TwinPanel({
   busy: boolean;
   money: (halalas: number) => string;
   onConfirm: (draft: LabDraft) => void;
+  notice?: TwinNotice;
 }) {
   const t = useTranslations("lab.twin");
   const { text, answer, outcome } = useStore(store, (state) => state.twin);
+  const noticeAccepted = notice?.accepted;
+  const previousConsent = useRef(noticeAccepted);
+  const textarea = useRef<HTMLTextAreaElement>(null);
+  useEffect(() => {
+    if (previousConsent.current === false && noticeAccepted === true)
+      textarea.current?.focus();
+    previousConsent.current = noticeAccepted;
+  }, [noticeAccepted]);
   const pending = outcome.kind === "loading";
   const clarifying = outcome.kind === "clarification";
   const review = outcome.kind === "review" ? outcome : null;
@@ -152,6 +215,9 @@ export function TwinPanel({
       );
   }
 
+  if (notice && !notice.accepted)
+    return <TwinNoticeForm accept={notice.accept} />;
+
   return (
     <section
       className="lab-card lab-form lab-twin"
@@ -167,6 +233,7 @@ export function TwinPanel({
         <div className="lab-field">
           <label htmlFor="lab-twin-text">{t("input")}</label>
           <textarea
+            ref={textarea}
             id="lab-twin-text"
             dir="auto"
             maxLength={TWIN_TEXT_LIMIT}

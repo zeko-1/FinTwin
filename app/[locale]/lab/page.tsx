@@ -7,9 +7,17 @@ import {
   setRequestLocale,
 } from "next-intl/server";
 import { routing } from "@/app/locales";
-import { requireDemoWorkspace } from "@/modules/auth/next-server";
+import { workspacePage } from "@/modules/auth/company-session";
+import { authPaths } from "@/modules/auth/config";
 import { idSchema } from "@/modules/schemas/primitives";
 import { DataIcon } from "../data/data-icon";
+import { listCompanySnapshots } from "../onboarding/workspace-actions";
+import {
+  acceptLabAiNotice,
+  readLabPreviewRun,
+  saveLabPreviewRun,
+  saveLabPreviewScenario,
+} from "./actions";
 import { LabScreen } from "./lab-screen";
 import { RerunScreen } from "./rerun-screen";
 import "../dashboard/dashboard.css";
@@ -34,17 +42,32 @@ export default async function LabPage({ params, searchParams }: Props) {
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) notFound();
   setRequestLocale(locale);
-  await requireDemoWorkspace(locale);
-  const [messages, t, data, query] = await Promise.all([
+  const [workspace, messages, t, data, onboarding, query] = await Promise.all([
+    workspacePage(locale),
     getMessages(),
     getTranslations("lab"),
     getTranslations("data"),
+    getTranslations("onboarding"),
     searchParams,
   ]);
+  const paths = authPaths(locale);
+  if (workspace.mode === "unavailable")
+    return (
+      <main className="site-width dash-content space-y-4 px-5 py-10">
+        <h1>{t("title")}</h1>
+        <p role="alert">{onboarding("companyUnavailable")}</p>
+        <Link href={paths.login}>{onboarding("openAccount")}</Link>
+      </main>
+    );
+  const company = workspace.mode === "signed-in" ? workspace.company : null;
   const receipt = idSchema.safeParse(query.receipt);
   const rerun = idSchema.safeParse(query.rerun);
   const nav = [
-    { path: "", name: "home", title: data("navigation.home") },
+    {
+      path: company ? "/login" : "",
+      name: "home",
+      title: company ? onboarding("openAccount") : data("navigation.home"),
+    },
     { path: "/dashboard", name: "chart", title: data("navigation.dashboard") },
     { path: "/lab", name: "lab", title: t("title") },
     {
@@ -57,29 +80,31 @@ export default async function LabPage({ params, searchParams }: Props) {
   return (
     <main className="site-width dash-workspace lab-workspace">
       <nav className="dash-rail" aria-label={data("navigation.title")}>
-        {nav.map(({ path, name, title }) => (
-          <Link
-            key={path}
-            href={`/${locale}${path}`}
-            title={title}
-            aria-label={title}
-            aria-current={path === "/lab" ? "page" : undefined}
-          >
-            <DataIcon name={name} />
-          </Link>
-        ))}
+        {nav
+          .filter(({ path }) => !company || path !== "/decisions")
+          .map(({ path, name, title }) => (
+            <Link
+              key={path}
+              href={`/${locale}${path}`}
+              title={title}
+              aria-label={title}
+              aria-current={path === "/lab" ? "page" : undefined}
+            >
+              <DataIcon name={name} />
+            </Link>
+          ))}
       </nav>
       <div className="dash-content">
         <div className="dash-intro">
           <div>
             <p className="dash-eyebrow">
               <DataIcon name="lab" />
-              {data("company")}
+              {company ? <bdi>{company.name}</bdi> : data("company")}
             </p>
             <h1>{t("title")}</h1>
             <p>{t("description")}</p>
           </div>
-          <span className="dash-badge">{data("demoOnly")}</span>
+          {!company && <span className="dash-badge">{data("demoOnly")}</span>}
         </div>
         <NextIntlClientProvider
           locale={locale}
@@ -93,7 +118,7 @@ export default async function LabPage({ params, searchParams }: Props) {
           }}
           timeZone="UTC"
         >
-          {query.rerun !== undefined ? (
+          {workspace.mode === "demo" && query.rerun !== undefined ? (
             <RerunScreen
               key={rerun.success ? rerun.data : "invalid"}
               id={rerun.success ? rerun.data : null}
@@ -101,8 +126,44 @@ export default async function LabPage({ params, searchParams }: Props) {
             />
           ) : (
             <LabScreen
+              key={company?.id ?? "demo"}
               locale={locale}
               receiptId={receipt.success ? receipt.data : null}
+              access={
+                workspace.mode === "signed-in"
+                  ? {
+                      companyId: workspace.company.id,
+                      aiNoticeAccepted: workspace.aiNoticeAccepted,
+                      acceptAiNotice: acceptLabAiNotice.bind(
+                        null,
+                        locale,
+                        true,
+                      ),
+                      storage: {
+                        listSnapshots: listCompanySnapshots.bind(
+                          null,
+                          locale,
+                          workspace.company.id,
+                        ),
+                        getRun: readLabPreviewRun.bind(
+                          null,
+                          locale,
+                          workspace.company.id,
+                        ),
+                        saveScenario: saveLabPreviewScenario.bind(
+                          null,
+                          locale,
+                          workspace.company.id,
+                        ),
+                        saveRun: saveLabPreviewRun.bind(
+                          null,
+                          locale,
+                          workspace.company.id,
+                        ),
+                      },
+                    }
+                  : undefined
+              }
             />
           )}
         </NextIntlClientProvider>

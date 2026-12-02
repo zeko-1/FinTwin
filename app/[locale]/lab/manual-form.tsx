@@ -20,6 +20,7 @@ type Props = {
   errors: DraftErrors;
   busy: boolean;
   confirmed: boolean;
+  showSample?: boolean;
   onEdit: (draft: LabDraft) => void;
   onConfirm: (confirmed: boolean) => void;
   onRun: (event: FormEvent<HTMLFormElement>) => void;
@@ -32,6 +33,7 @@ export function ManualForm({
   errors,
   busy,
   confirmed,
+  showSample = true,
   onEdit,
   onConfirm,
   onRun,
@@ -134,13 +136,15 @@ export function ManualForm({
             </h2>
             <p>{t("form.intro")}</p>
           </div>
-          <button
-            className="lab-button lab-secondary"
-            type="button"
-            onClick={() => onEdit(sampleDraft(snapshot))}
-          >
-            {t("form.loadSample")}
-          </button>
+          {showSample && (
+            <button
+              className="lab-button lab-secondary"
+              type="button"
+              onClick={() => onEdit(sampleDraft(snapshot))}
+            >
+              {t("form.loadSample")}
+            </button>
+          )}
         </div>
         <fieldset className="lab-panel">
           <legend>{t("form.receipt")}</legend>

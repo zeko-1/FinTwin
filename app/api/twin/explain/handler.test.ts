@@ -66,11 +66,7 @@ describe("Twin explain route", () => {
       source: "gemini",
     });
     const sent = model.mock.calls[0][0];
-    expect(Object.keys(sent).sort()).toEqual([
-      "approvedAssumptions",
-      "choices",
-      "locale",
-    ]);
+    expect(Object.keys(sent).sort()).toEqual(["choices", "locale"]);
     expect(JSON.stringify(sent)).not.toMatch(/\p{N}/u);
   });
 

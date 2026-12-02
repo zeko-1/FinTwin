@@ -38,16 +38,17 @@ export function newWorkspace(snapshotId: string | null = null): Workspace {
   };
 }
 
-const createWorkspace = () => createStore<Workspace>(() => newWorkspace());
-let browserStore: ReturnType<typeof createWorkspace> | undefined;
+export const createLabWorkspace = () =>
+  createStore<Workspace>(() => newWorkspace());
+let browserStore: ReturnType<typeof createLabWorkspace> | undefined;
 export function getLabWorkspace() {
   return typeof window === "undefined"
-    ? createWorkspace()
-    : (browserStore ??= createWorkspace());
+    ? createLabWorkspace()
+    : (browserStore ??= createLabWorkspace());
 }
 
 export function editDraft(
-  store: ReturnType<typeof createWorkspace>,
+  store: ReturnType<typeof createLabWorkspace>,
   draft: LabDraft,
 ) {
   store.setState(({ run, twin }) => ({

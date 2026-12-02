@@ -68,12 +68,7 @@ export function DashboardScreen({
 
   if (state.kind === "ready")
     return (
-      <Dashboard
-        data={state.data}
-        locale={locale}
-        justSaved={justSaved}
-        demo={!companyId}
-      />
+      <Dashboard data={state.data} locale={locale} justSaved={justSaved} />
     );
   return (
     <section className="dash-card dash-state">
@@ -110,12 +105,10 @@ function Dashboard({
   data,
   locale,
   justSaved,
-  demo,
 }: {
   data: DashboardData;
   locale: AppLocale;
   justSaved: boolean;
-  demo: boolean;
 }) {
   const t = useTranslations("dashboard");
   const shared = useTranslations("data");
@@ -178,12 +171,10 @@ function Dashboard({
           <p>{month(minBalanceMonth)}</p>
         </section>
       </div>
-      {demo && (
-        <Link className="dash-button dash-lab-cta" href={`/${locale}/lab`}>
-          <DataIcon name="lab" />
-          {t("testDecision")}
-        </Link>
-      )}
+      <Link className="dash-button dash-lab-cta" href={`/${locale}/lab`}>
+        <DataIcon name="lab" />
+        {t("testDecision")}
+      </Link>
       <div className="dash-main-grid">
         <Forecast
           locale={locale}

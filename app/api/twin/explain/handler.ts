@@ -13,13 +13,14 @@ import {
 import {
   createTwinRequestPolicy,
   twinJson,
+  twinQuotaResponse,
   withTwinDeadline,
+  type TwinAuthorize,
 } from "../request-policy";
 
 type Model = (
   request: {
     locale: ExplainInput["locale"];
-    approvedAssumptions: ExplainInput["approvedAssumptions"];
     choices: readonly string[];
   },
   signal: AbortSignal,
@@ -28,8 +29,9 @@ type Model = (
 export function createExplainHandler(
   getModel: () => Model | null,
   onVercel = false,
+  authorize?: TwinAuthorize,
 ) {
-  const read = createTwinRequestPolicy(onVercel);
+  const read = createTwinRequestPolicy(onVercel, authorize);
   return async (request: Request) => {
     const received = await read(request);
     if ("response" in received) return received.response;
@@ -44,16 +46,12 @@ export function createExplainHandler(
     try {
       const model = getModel();
       if (!model) return reply(fallback, "template");
-      // Gemini sees candidate prose and approved assumption kinds, never raw balances or labels.
+      const quotaDenied = await twinQuotaResponse(received.access);
+      if (quotaDenied) return quotaDenied;
+      // Approved assumption details are reflected only in the generic choices.
+      // Gemini never sees their keys, raw balances, dates, or labels.
       const result = await withTwinDeadline(request.signal, (signal) =>
-        model(
-          {
-            locale: input.locale,
-            approvedAssumptions: input.approvedAssumptions,
-            choices,
-          },
-          signal,
-        ),
+        model({ locale: input.locale, choices }, signal),
       );
       const generated = explainModelSchema.safeParse(result);
       if (

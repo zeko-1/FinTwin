@@ -25,6 +25,33 @@ describe("lab input and private previews", () => {
     });
   });
 
+  it("runs the manual comparison in the signed-in scope without touching demo or needing AI notice", async () => {
+    const storage = createIndexedDbAdapter();
+    await storage.saveSnapshot(snapshot);
+    const companyId = "72000000-0000-4000-8000-000000000015";
+    expect(await loadLabSnapshot(storage, companyId)).toBeNull();
+    const example = {
+      ...snapshot,
+      companyId,
+      id: "72000000-0000-4000-8000-000000000016",
+    };
+    await storage.saveSnapshot(example);
+    const reviewed = await loadLabSnapshot(storage, companyId);
+    const { overrides } = parseDraft(sampleDraft(example), example);
+    if (!reviewed || !overrides) throw new Error("Expected a manual draft");
+    const result = await runLabPreview(storage, reviewed, overrides);
+    expect(result.companyId).toBe(companyId);
+    expect(result.scenarioId).toMatch(/^[0-9a-f-]{36}$/u);
+    expect(result.tested.minBalance).toBe(5_800_000);
+    expect(result.recommended?.plan.minBalance).toBe(10_800_000);
+    expect(await storage.getScenario(result.scenarioId)).toMatchObject({
+      kind: "preview",
+    });
+    expect(await storage.getRun(result.id)).toEqual(result);
+    expect(await storage.listScenarios(companyId)).toEqual([]);
+    expect((await storage.exportCompany(snapshot.companyId)).runs).toEqual([]);
+  });
+
   it("builds the fixture from editable values and retains fixed commitments", () => {
     expect(parseDraft(sampleDraft(snapshot), snapshot)).toEqual({
       overrides: DEMO_GROWTH_OVERRIDES,

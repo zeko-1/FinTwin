@@ -5,6 +5,7 @@ import {
 } from "@google/genai";
 import { HORIZON_MONTHS } from "@/modules/schemas";
 import { TWIN_ITEM_LIMIT } from "@/modules/twin/parse-contract";
+import { authorizeTwinRoute } from "../route-access";
 import { createTwinHandler } from "./handler";
 
 export const runtime = "nodejs";
@@ -67,30 +68,50 @@ const instructions = [
   "Unsupported requests, including making payments, contacting anyone or generating financing, must not produce a proposal. Return the closest clarification reason. Do not include free text in function arguments.",
 ].join("\n");
 
-export const POST = createTwinHandler(() => {
-  const key = process.env.GEMINI_API_KEY?.trim();
-  if (!key) return null;
-  const ai = new GoogleGenAI({ apiKey: key, apiVersion: "v1" });
-  return async (request, abortSignal) => {
-    const response = await ai.models.generateContent({
-      model: "gemini-3.5-flash-lite",
-      contents: [{ role: "user", parts: [{ text: JSON.stringify(request) }] }],
-      config: {
-        abortSignal,
-        httpOptions: { retryOptions: { attempts: 1 } },
-        store: false,
-        systemInstruction: instructions,
-        tools: [{ functionDeclarations: declarations }],
-        toolConfig: {
-          functionCallingConfig: {
-            mode: FunctionCallingConfigMode.ANY,
-            allowedFunctionNames: ["propose_scenario", "ask_clarification"],
+export const POST = createTwinHandler(
+  () => {
+    const key = process.env.GEMINI_API_KEY?.trim();
+    if (!key) return null;
+    const ai = new GoogleGenAI({ apiKey: key, apiVersion: "v1" });
+    return async (request, abortSignal) => {
+      const { locale, text, items, clarification } = request;
+      // The catalog contains references only. The separately authored text and
+      // clarification are deliberately sent as entered, per the notice.
+      const providerInput = {
+        locale,
+        text,
+        items: items.map(({ id, label }) => ({ id, label })),
+        ...(clarification && {
+          clarification: {
+            reason: clarification.reason,
+            answer: clarification.answer,
           },
+        }),
+      };
+      const response = await ai.models.generateContent({
+        model: "gemini-3.5-flash-lite",
+        contents: [
+          { role: "user", parts: [{ text: JSON.stringify(providerInput) }] },
+        ],
+        config: {
+          abortSignal,
+          httpOptions: { retryOptions: { attempts: 1 } },
+          store: false,
+          systemInstruction: instructions,
+          tools: [{ functionDeclarations: declarations }],
+          toolConfig: {
+            functionCallingConfig: {
+              mode: FunctionCallingConfigMode.ANY,
+              allowedFunctionNames: ["propose_scenario", "ask_clarification"],
+            },
+          },
+          automaticFunctionCalling: { disable: true },
+          maxOutputTokens: 512,
         },
-        automaticFunctionCalling: { disable: true },
-        maxOutputTokens: 512,
-      },
-    });
-    return response.functionCalls;
-  };
-}, process.env.VERCEL === "1");
+      });
+      return response.functionCalls;
+    };
+  },
+  process.env.VERCEL === "1",
+  authorizeTwinRoute,
+);

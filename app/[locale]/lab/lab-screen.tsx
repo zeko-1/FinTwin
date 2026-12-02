@@ -9,39 +9,64 @@ import { formatSar, halalasToSar } from "@/modules/cash-engine/money";
 import { LabComparison } from "@/modules/cash-lab/comparison";
 import { NextStepCard } from "@/modules/cash-lab/next-step-card";
 import type { Snapshot } from "@/modules/schemas";
-import { storageForSession } from "@/modules/storage";
+import { storageForSession, type StorageAdapter } from "@/modules/storage";
 import { monthLabel } from "../dashboard/labels";
 import { ReportDownload } from "../report-download";
 import { ReportPlanStats } from "../report-plan-stats";
 import { parseDraft, receiptFields, type LabDraft } from "./draft";
 import { ManualForm } from "./manual-form";
-import { loadLabSnapshot, runLabPreview } from "./preview";
+import {
+  loadLabSnapshot,
+  runLabPreview,
+  type LabPreviewStorage,
+} from "./preview";
 import { SaveDecision } from "./save-decision";
 import { TwinPanel } from "./twin-panel";
-import { editDraft, getLabWorkspace, newWorkspace } from "./workspace";
+import {
+  createLabWorkspace,
+  editDraft,
+  getLabWorkspace,
+  newWorkspace,
+} from "./workspace";
 
 type Load =
   | { kind: "loading" | "empty" | "error" }
   | { kind: "ready"; snapshot: Snapshot };
 
+export type SignedLabAccess = {
+  companyId: string;
+  storage: LabPreviewStorage & Pick<StorageAdapter, "listSnapshots">;
+  aiNoticeAccepted: boolean;
+  acceptAiNotice: () => Promise<boolean>;
+};
+
+const demoStorage = storageForSession({ mode: "demo" });
+
 export function LabScreen({
   locale,
   receiptId,
+  access,
 }: {
   locale: AppLocale;
   receiptId: string | null;
+  access?: SignedLabAccess;
 }) {
   const t = useTranslations("lab");
   const shared = useTranslations("data");
   const report = useTranslations("report");
   const [state, setState] = useState<Load>({ kind: "loading" });
   const [attempt, setAttempt] = useState(0);
-  const [store] = useState(getLabWorkspace);
+  const [store] = useState(access ? createLabWorkspace : getLabWorkspace);
+  const [acceptedInTab, setAcceptedInTab] = useState(false);
+  const storage = access?.storage ?? demoStorage;
+  const companyId = access?.companyId;
+  const allowRemoteExplanation =
+    !access || access.aiNoticeAccepted || acceptedInTab;
   const workspace = useStore(store);
 
   useEffect(() => {
     let current = true;
-    loadLabSnapshot(storageForSession({ mode: "demo" })).then(
+    loadLabSnapshot(storage, companyId).then(
       (snapshot) => {
         if (!current) return;
         if (!snapshot) {
@@ -67,7 +92,7 @@ export function LabScreen({
     return () => {
       current = false;
     };
-  }, [attempt, receiptId, store]);
+  }, [attempt, companyId, receiptId, storage, store]);
 
   if (state.kind !== "ready")
     return (
@@ -136,11 +161,7 @@ export function LabScreen({
     }
     store.setState({ busy: true, errors: {}, failed: false });
     try {
-      const stored = await runLabPreview(
-        storageForSession({ mode: "demo" }),
-        snapshot,
-        result.overrides,
-      );
+      const stored = await runLabPreview(storage, snapshot, result.overrides);
       if (store.getState().snapshotId !== snapshot.id) return;
       store.setState({
         run: stored,
@@ -194,6 +215,18 @@ export function LabScreen({
     <div className="lab-flow">
       <TwinPanel
         {...{ locale, snapshot, store, busy, money }}
+        notice={
+          access
+            ? {
+                accepted: allowRemoteExplanation,
+                accept: async () => {
+                  const accepted = await access.acceptAiNotice();
+                  if (accepted) setAcceptedInTab(true);
+                  return accepted;
+                },
+              }
+            : undefined
+        }
         onConfirm={(reviewed) => {
           const active = store.getState();
           if (active.busy || active.snapshotId !== snapshot.id) return;
@@ -204,6 +237,7 @@ export function LabScreen({
       />
       <ManualForm
         {...{ snapshot, locale, draft, errors, busy, confirmed }}
+        showSample={!access}
         onEdit={(next) => editDraft(store, next)}
         onConfirm={(value) => store.setState({ confirmed: value })}
         onRun={submit}
@@ -244,18 +278,29 @@ export function LabScreen({
               !dirty && !busy && draft.movable ? reviewPurchase : undefined
             }
           />
-          <NextStepCard run={run} money={money} />
-          <section className="lab-card" aria-labelledby="lab-report-heading">
-            <h2 id="lab-report-heading">{report("title")}</h2>
-            <ReportPlanStats run={run} locale={locale} />
-            <ReportDownload
-              key={run.id}
-              locale={locale}
-              runId={run.id}
-              from="lab"
-            />
-          </section>
-          <SaveDecision locale={locale} runId={run.id} />
+          <NextStepCard
+            run={run}
+            money={money}
+            allowRemoteExplanation={allowRemoteExplanation}
+          />
+          {!access && (
+            <>
+              <section
+                className="lab-card"
+                aria-labelledby="lab-report-heading"
+              >
+                <h2 id="lab-report-heading">{report("title")}</h2>
+                <ReportPlanStats run={run} locale={locale} />
+                <ReportDownload
+                  key={run.id}
+                  locale={locale}
+                  runId={run.id}
+                  from="lab"
+                />
+              </section>
+              <SaveDecision locale={locale} runId={run.id} />
+            </>
+          )}
         </div>
       )}
     </div>

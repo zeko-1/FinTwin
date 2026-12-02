@@ -302,6 +302,15 @@
       "example": "Delay the equipment purchase, but keep the hiring plan",
       "reviewInput": "Review request",
       "working": "Checking the request…",
+      "notice": {
+        "title": "Using the Twin in your account",
+        "request": "When you submit a request or reply, Gemini receives the typed text or speech transcript and any clarification in your own words. To match your request, FinTwin sends your chosen language and attaches only the relevant item IDs and labels from the plan. Use fictional data only.",
+        "explanation": "To explain a result, Gemini receives the types of confirmed assumptions and suggested wording with placeholders for values. That request omits balances, dates, and transaction tables.",
+        "optional": "You can run the comparison manually and read the result’s explanation without accepting.",
+        "accept": "Accept and enable the Twin",
+        "saving": "Saving your choice…",
+        "failed": "We couldn’t save your choice. Try again or continue manually."
+      },
       "voice": {
         "start": "Speak instead of typing",
         "stop": "Stop listening",
@@ -343,6 +352,9 @@
       "errors": {
         "bad_request": "Review the request or use the manual controls.",
         "limited": "Too many requests. Try again in a minute or use the manual controls.",
+        "quota": "You’ve reached the shared daily limit of 20 attempts to review requests and explain results. You can continue manually now or use the Twin again after midnight UTC.",
+        "auth_required": "Your Twin session expired or could not be verified. Sign in again to use it.",
+        "notice_required": "Read and accept the notice in the Cash Lab to use the Twin. You can continue manually.",
         "unavailable": "The Twin is unavailable. You can still run the same comparison manually.",
         "invalid_response": "The Twin did not return a valid proposal. Nothing ran.",
         "timeout": "The Twin took too long. Try again or continue manually.",

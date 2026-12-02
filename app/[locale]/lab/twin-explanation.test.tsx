@@ -106,32 +106,36 @@ describe("Twin explanation from an immutable run", () => {
     });
   });
 
-  it("renders an immediate localized fallback in the disclosure without fetching on initial render", () => {
-    const fetchSpy = vi.spyOn(globalThis, "fetch");
-    try {
-      for (const locale of ["ar", "en"] as const) {
-        const messages = locale === "ar" ? ar : en;
-        const html = renderToStaticMarkup(
-          <NextIntlClientProvider
-            locale={locale}
-            messages={messages}
-            timeZone="UTC"
-          >
-            <TwinExplanation
-              run={simulate()}
+  it.each([true, false])(
+    "renders the localized fallback without fetching on initial render (remote allowed: %s)",
+    (allowRemote) => {
+      const fetchSpy = vi.spyOn(globalThis, "fetch");
+      try {
+        for (const locale of ["ar", "en"] as const) {
+          const messages = locale === "ar" ? ar : en;
+          const html = renderToStaticMarkup(
+            <NextIntlClientProvider
               locale={locale}
-              money={(value) => formatSar(value, locale)}
-            />
-          </NextIntlClientProvider>,
-        );
-        expect(html).toContain(
-          "<summary>" + messages.lab.explain.title + "</summary>",
-        );
-        expect(html).toContain("108,000");
+              messages={messages}
+              timeZone="UTC"
+            >
+              <TwinExplanation
+                run={simulate()}
+                locale={locale}
+                money={(value) => formatSar(value, locale)}
+                allowRemote={allowRemote}
+              />
+            </NextIntlClientProvider>,
+          );
+          expect(html).toContain(
+            "<summary>" + messages.lab.explain.title + "</summary>",
+          );
+          expect(html).toContain("108,000");
+        }
+        expect(fetchSpy).not.toHaveBeenCalled();
+      } finally {
+        fetchSpy.mockRestore();
       }
-      expect(fetchSpy).not.toHaveBeenCalled();
-    } finally {
-      fetchSpy.mockRestore();
-    }
-  });
+    },
+  );
 });

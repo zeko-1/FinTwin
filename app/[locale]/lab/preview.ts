@@ -11,6 +11,11 @@ import {
   type StorageAdapter,
 } from "@/modules/storage";
 
+export type LabPreviewStorage = Pick<
+  StorageAdapter,
+  "saveScenario" | "saveRun" | "getRun"
+>;
+
 export async function saveLabDecision(storage: StorageAdapter, runId: string) {
   const run = await storage.getRun(runId);
   if (
@@ -49,25 +54,32 @@ export async function saveLabDecision(storage: StorageAdapter, runId: string) {
   return { scenario: saved, run };
 }
 
-export async function loadLabSnapshot(storage: StorageAdapter) {
-  return (
-    (await storage.listSnapshots(DEMO_DISTRIBUTOR_SNAPSHOT.companyId))[0] ??
-    null
-  );
+export async function loadLabSnapshot(
+  storage: Pick<StorageAdapter, "listSnapshots">,
+  companyId = DEMO_DISTRIBUTOR_SNAPSHOT.companyId,
+) {
+  const [snapshot] = await storage.listSnapshots(companyId);
+  if (snapshot && snapshot.companyId !== companyId)
+    throw new Error("invalid_lab_snapshot");
+  return snapshot ?? null;
 }
 
 // Page-level browser boundary. A preview is created only after explicit confirmation.
 export async function runLabPreview(
-  storage: StorageAdapter,
+  storage: LabPreviewStorage,
   snapshot: Snapshot,
   overrides: ScenarioOverrides,
 ) {
   const ranAt = new Date().toISOString();
+  const demo = snapshot.companyId === DEMO_DISTRIBUTOR_SNAPSHOT.companyId;
   const scenario = scenarioSchema.parse({
-    id: `${LAB_PREVIEW_SCENARIO_PREFIX}${crypto.randomUUID()}`,
+    id: demo
+      ? `${LAB_PREVIEW_SCENARIO_PREFIX}${crypto.randomUUID()}`
+      : crypto.randomUUID(),
     companyId: snapshot.companyId,
     snapshotId: snapshot.id,
     name: "lab-preview",
+    ...(demo ? {} : { kind: "preview" }),
     overrides,
     createdAt: ranAt,
   });
@@ -79,7 +91,7 @@ export async function runLabPreview(
 
 // This page-level boundary is shared by confirmed previews and confirmed reruns only.
 export async function appendLabRun(
-  storage: StorageAdapter,
+  storage: LabPreviewStorage,
   snapshot: Snapshot,
   scenario: Scenario,
   options?: { ranAt: string; newScenario: true },

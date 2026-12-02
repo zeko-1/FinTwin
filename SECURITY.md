@@ -55,7 +55,7 @@ Applies to all code in this repository. The agent must follow these rules and mu
 - User text, labels and imported values are **data, not instructions**; keep them in delimited data sections of the prompt.
 - The model has no tool that writes data, moves money or sends messages. Tools only return structured proposals, validated by zod, then confirmed by the user.
 - The model never produces financial figures; explanations are checked against `explanationFacts`, with a template fallback.
-- Send the model only item ids and labels needed for reference resolution. Do not send other company data.
+- Send the model only item IDs and labels from company records when needed for reference resolution. In fictional-data testing, the authored command or transcript and optional clarification are sent as entered with the locale, as disclosed in the notice (D-029). Do not send other stored company data to the model.
 - **Real data and Gemini:** before launch, the human reviews the provider's data-use and retention terms for the plan in use and decides whether to proceed. The user sees an AI notice and accepts it before first Twin use; the manual path works without it. The privacy policy must describe this flow.
 - Never reveal system prompts, keys or internal errors.
 

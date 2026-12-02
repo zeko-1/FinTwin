@@ -177,6 +177,13 @@ Purpose: record anything that deviates from, or is not covered by, `PRD.md`, `AR
 - Relay storage operations through same-origin Next.js Server Actions, using the existing Supabase adapter and verified user's session. Require test consent while the app is test-only, validate bound tenant and data, and retain Postgres RLS. Do not send access credentials to client code, add an API route, or use a service-role key.
 - Onboarding copies only the reviewed demo snapshots into new rows, without automatically reading or clearing browser storage. Calculation and rendering of company projections remain browser-only.
 
+### D-029: Limit Twin traffic and disclose the authored request
+
+- Approved by the human on 2026-12-02 for T20.
+- Signed-in use has 20 Gemini call attempts per verified user per UTC day, shared between parsing and explanation. Only a validated request with a configured provider consumes quota. The existing demo IP limits stay in effect.
+- In fictional-data testing, parsing sends the typed request or voice transcript, an optional clarification and the locale. From company records it sends only the necessary item IDs and labels. The AI notice says the authored text is sent as entered. Explanation candidates use references instead of stored values. No stored balances, dates, movement rows or full run are sent to Gemini.
+- Signed-in users must accept the notice before either route can use Gemini. Accepting the notice records only its first timestamp and does not call the model. Manual calculation and the local explanation remain available before consent and after quota exhaustion. This decision does not authorize sending real data or deploying FinTwin.
+
 ## Pending human decisions (record the answer here)
 
 - **Data region** for the Supabase production project (choose before creating it): ______

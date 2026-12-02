@@ -71,23 +71,21 @@ export default async function DataPage({
         >
           <DataIcon name="chart" />
         </Link>
+        <Link
+          href={`/${locale}/lab`}
+          title={t("navigation.lab")}
+          aria-label={t("navigation.lab")}
+        >
+          <DataIcon name="lab" />
+        </Link>
         {!company && (
-          <>
-            <Link
-              href={`/${locale}/lab`}
-              title={t("navigation.lab")}
-              aria-label={t("navigation.lab")}
-            >
-              <DataIcon name="lab" />
-            </Link>
-            <Link
-              href={`/${locale}/decisions`}
-              title={t("navigation.decisions")}
-              aria-label={t("navigation.decisions")}
-            >
-              <DataIcon name="bookmark" />
-            </Link>
-          </>
+          <Link
+            href={`/${locale}/decisions`}
+            title={t("navigation.decisions")}
+            aria-label={t("navigation.decisions")}
+          >
+            <DataIcon name="bookmark" />
+          </Link>
         )}
         <Link
           href={`/${locale}/data`}

@@ -11,24 +11,42 @@ import {
   renderExplanation,
 } from "./explanation";
 
+type RequestError = "limited" | "quota" | "auth_required" | "notice_required";
+
+function accessError(payload: unknown): RequestError | null {
+  if (!payload || typeof payload !== "object" || !("error" in payload))
+    return null;
+  const { error } = payload;
+  return error === "limited" ||
+    error === "quota" ||
+    error === "auth_required" ||
+    error === "notice_required"
+    ? error
+    : null;
+}
+
 export function TwinExplanation({
   run,
   locale,
   money,
+  allowRemote = true,
 }: {
   run: RunResult;
   locale: ExplainInput["locale"];
   money: (halalas: number) => string;
+  allowRemote?: boolean;
 }) {
   const t = useTranslations("lab.explain");
+  const errors = useTranslations("lab.twin.errors");
   const [remoteText, setRemoteText] = useState<string | null>(null);
+  const [requestError, setRequestError] = useState<RequestError | null>(null);
   const active = useRef<AbortController | null>(null);
   const input = inputFromRun(run, locale);
   const options = input && explanationOptions(input, t);
   useEffect(() => () => active.current?.abort(), []);
 
   async function requestExplanation() {
-    if (!input || !options || active.current) return;
+    if (!allowRemote || !input || !options || active.current) return;
     const controller = new AbortController();
     active.current = controller;
     try {
@@ -41,10 +59,14 @@ export function TwinExplanation({
           AbortSignal.timeout(10_000),
         ]),
       });
-      if (!response.ok) return;
-      const reply = explainResponseSchema.safeParse(await response.json());
+      const payload: unknown = await response.json();
+      if (controller.signal.aborted) return;
+      if (!response.ok) {
+        setRequestError(accessError(payload));
+        return;
+      }
+      const reply = explainResponseSchema.safeParse(payload);
       if (
-        !controller.signal.aborted &&
         reply.success &&
         isGroundedExplanation(reply.data.text, input, options.choices)
       )
@@ -71,6 +93,7 @@ export function TwinExplanation({
             )
           : t("missing")}
       </p>
+      {requestError && <p role="status">{errors(requestError)}</p>}
     </details>
   );
 }

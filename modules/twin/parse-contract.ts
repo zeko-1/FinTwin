@@ -8,19 +8,20 @@ import {
 export const TWIN_TEXT_LIMIT = 500;
 export const TWIN_ITEM_LIMIT = 32;
 export const twinTextSchema = z.string().trim().min(1).max(TWIN_TEXT_LIMIT);
+const authoredText = nonBlankText(TWIN_TEXT_LIMIT);
 const unique = (ids: readonly string[]) => new Set(ids).size === ids.length;
 const item = z.strictObject({ id: idSchema, label: nonBlankText(160) });
 export const clarificationReason = z.enum(["item", "amount", "range"]);
 
 export const twinRequestSchema = z.strictObject({
   locale: z.enum(["ar", "en"]),
-  text: twinTextSchema,
+  text: authoredText,
   items: z
     .array(item)
     .max(TWIN_ITEM_LIMIT)
     .refine((items) => unique(items.map(({ id }) => id))),
   clarification: z
-    .strictObject({ reason: clarificationReason, answer: twinTextSchema })
+    .strictObject({ reason: clarificationReason, answer: authoredText })
     .optional(),
 });
 
@@ -53,6 +54,9 @@ export const twinResponseSchema = z.discriminatedUnion("kind", [
 export const twinErrorCodeSchema = z.enum([
   "bad_request",
   "limited",
+  "quota",
+  "auth_required",
+  "notice_required",
   "unavailable",
   "invalid_response",
   "timeout",

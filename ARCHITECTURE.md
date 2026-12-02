@@ -434,7 +434,7 @@ Use separate Supabase projects for preview and production. Never point preview d
 ## 9. Twin (`modules/twin`, `app/api/twin/*`)
 
 **Parse (`POST /api/twin/parse`)**
-1. Client sends Arabic or English text (typed or transcribed) plus the active locale, and item ids and labels for reference resolution only.
+1. During fictional-data testing, the client sends Arabic or English text (typed or transcribed), an optional clarification and the locale. Only item IDs and labels from company records are sent to Gemini for reference resolution. The notice discloses that the authored text is sent as entered (D-029).
 2. Server calls Gemini with function calling: `propose_scenario(...)` and `ask_clarification(...)`.
 3. Output is validated with zod; invalid output is rejected.
 4. The golden command yields: equipment = movable item, hires = locked, search range months 2 to 6, shown as an assumptions card. For "find the earliest date" the Twin **confirms the allowed range** instead of requiring a target date. Ambiguous item, amount or range triggers one clarification.
@@ -447,7 +447,7 @@ Use separate Supabase projects for preview and production. Never point preview d
 
 **Voice:** Web Speech API; language follows the active locale (`ar-SA` for Arabic, `en-US` for English). **Arabic is the required, tested voice path** and the golden demo; English voice is best effort. Same flow as typed text; typed fallback always present.
 
-**Access:** in signed-in mode both routes require a valid session; the daily call quota is enforced per user with `consume_ai_quota`. In demo mode they are allowed with a strict per-IP limit and fictional data only. In signed-in mode the user must accept the AI notice (what is sent to Gemini and why) before the first Twin use, stored in `profiles.ai_notice_accepted_at`. The manual path works without accepting it.
+**Access:** in signed-in mode both routes require a verified session and share 20 Gemini attempts per user per UTC day through `consume_ai_quota` (D-029). Demo mode requires explicit demo entry and keeps its per-IP limit and fictional data only. The signed-in user's first AI-notice acceptance is stored in `profiles.ai_notice_accepted_at`. The manual path and deterministic explanation work without accepting it or using quota.
 
 **Not allowed:** inventing amounts, forecasting a customer's real payment date, deciding for the business.
 

@@ -43,9 +43,12 @@ export async function applyAuthProxy(
   if (!locale) return plain();
   const routes = authPaths(locale);
   const isLogin = path === routes.login || path === `${routes.login}/`;
-  const signedInRoute = [routes.onboarding, routes.data, routes.dashboard].some(
-    (route) => path === route || path === `${route}/`,
-  );
+  const signedInRoute = [
+    routes.onboarding,
+    routes.data,
+    routes.dashboard,
+    routes.lab,
+  ].some((route) => path === route || path === `${route}/`);
   const workspace = demoWorkspacePath(path);
   if (!isLogin && !workspace && !signedInRoute) return plain();
   const demo = request.cookies.get(demoCookieName)?.value === demoCookieValue;
@@ -136,7 +139,7 @@ export async function applyAuthProxy(
     }
   }
 
-  // Cash Lab and Decisions stay demo-only. Data and Dashboard can use the
+  // Decisions stays demo-only for now. Data, Dashboard and Lab can use the
   // signed-in company after the pages re-check consent and membership.
   if (workspace && !signedInRoute) return finish(goToLogin());
   const user =

@@ -337,11 +337,11 @@ Priorities follow `PRD.md` section 3: **P0** = T1 to T9, **P1** = T10 to T14, ha
 
 **Verification (2026-12-02):** Lint, typecheck, 326 local tests, and the production build passed. The locally served production app, using disposable fictional accounts in the approved Sydney test project, accepted signup and explicit test consent, created the company through `create_company`, and opened Data in English and Arabic RTL. Skipping the import wrote no company data. The manual workflow saved a first snapshot and stored its browser-side baseline. Previewing two IndexedDB fixture snapshots wrote nothing. Confirming appended both in one Supabase insert, preserved their lineage and halala values, and left the previous snapshot, its stored run, and the demo source unchanged. The imported golden baseline also reloaded from storage with the expected figures. The disposable company and accounts were removed and verified absent. This verification exercised the served pages and React actions over HTTP, plus in-process IndexedDB and browser-side workflow code. Interactive desktop and mobile inspection was unavailable because the browser automation host could not connect. No schema, hosted settings, dependencies, or deployment changed.
 
-### [ ] T20: Protected Twin routes and quotas
+### [x] T20: Protected Twin routes and quotas
 **Scope**
 - `/api/twin/*` verify the session server-side in signed-in mode; enforce the per-user daily quota with `consume_ai_quota`; keep the strict per-IP limit for demo mode.
 - AI notice (what is sent to Gemini and why) shown and recorded before first Twin use; the manual path works without it.
-- Confirm only item ids and labels are sent to the model.
+- Confirm only item IDs and labels from company records are sent to the model. Disclose that the fictional authored command or transcript and clarification are sent as entered (D-029).
 
 **Acceptance criteria**
 - A request without a valid session is rejected in signed-in mode.
@@ -349,6 +349,8 @@ Priorities follow `PRD.md` section 3: **P0** = T1 to T9, **P1** = T10 to T14, ha
 - No company data appears in logs.
 
 **Out of scope:** new Twin features.
+
+**Verification (2026-12-02):** Lint, typecheck, 382 local tests, and the production build passed. Both routes rejected anonymous requests and signed-in requests without the AI notice. HTTP tests on the local production build and the approved Sydney test project verified explicit notice persistence across logins, the shared cap after 20 calls to the quota RPC, and an unchanged stored count after denial by either route. The signed-in manual preview stored the expected golden result before consent and after the cap. Demo calls kept their existing six-call rate limit. The keyless preview returned manual and deterministic-explanation fallbacks, and a live fictional Gemini parse returned the equipment item and two hiring locks. Mock SDK tests checked the exact outbound fields and the absence of stored values. Local preview logs contained none of the fixture or build secret markers. The disposable account, company and quota row were removed and verified absent. Interactive browser, microphone and visual checks were unavailable because the browser automation host could not connect. No schema, dependencies, hosted settings or deployment changed.
 
 ### [ ] T21: Privacy and data rights
 **Scope**

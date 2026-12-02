@@ -88,7 +88,7 @@ describe("authentication proxy", () => {
   });
 
   it.each([
-    ["/ar/lab?next=https://elsewhere.example.invalid", "/ar/login"],
+    ["/ar/decisions?next=https://elsewhere.example.invalid", "/ar/login"],
     ["/en/decisions/print?run=fixture", "/en/login"],
   ])("requires demo mode for %s", async (path, destination) => {
     const response = await request(path, {
@@ -102,7 +102,7 @@ describe("authentication proxy", () => {
     expect(getVerifiedUser).not.toHaveBeenCalled();
   });
 
-  it.each(["/ar/onboarding", "/en/data", "/en/dashboard"])(
+  it.each(["/ar/onboarding", "/en/data", "/en/dashboard", "/ar/lab"])(
     "checks the session before opening %s and leaves membership to the page",
     async (path) => {
       const anonymous = await request(path);

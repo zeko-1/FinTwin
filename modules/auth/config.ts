@@ -71,5 +71,6 @@ export function authPaths(locale: AuthLocale) {
     onboarding: `${home}/onboarding`,
     data: `${home}/data`,
     dashboard: `${home}/dashboard`,
+    lab: `${home}/lab`,
   };
 }

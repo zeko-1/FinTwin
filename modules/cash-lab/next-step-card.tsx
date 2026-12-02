@@ -8,9 +8,11 @@ export { localizeParams } from "@/modules/reports/result-content";
 export function NextStepCard({
   run,
   money,
+  allowRemoteExplanation = true,
 }: {
   run: RunResult;
   money: (halalas: number) => string;
+  allowRemoteExplanation?: boolean;
 }) {
   const translate = useTranslations();
   const locale = useLocale() === "ar" ? "ar" : "en";
@@ -50,6 +52,7 @@ export function NextStepCard({
           </dl>
           <TwinExplanation
             key={`${run.id}:${locale}`}
+            allowRemote={allowRemoteExplanation}
             {...{ run, locale, money }}
           />
           <details className="lab-disclosure">

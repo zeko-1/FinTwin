@@ -6,8 +6,10 @@ import {
 import {
   createTwinRequestPolicy,
   twinJson,
+  twinQuotaResponse,
   TwinTimeout,
   withTwinDeadline,
+  type TwinAuthorize,
 } from "../request-policy";
 
 type Model = (
@@ -18,8 +20,9 @@ type Model = (
 export function createTwinHandler(
   getModel: () => Model | null,
   onVercel = false,
+  authorize?: TwinAuthorize,
 ) {
-  const read = createTwinRequestPolicy(onVercel);
+  const read = createTwinRequestPolicy(onVercel, authorize);
   return async (request: Request) => {
     const received = await read(request);
     if ("response" in received) return received.response;
@@ -29,6 +32,8 @@ export function createTwinHandler(
     try {
       const model = getModel();
       if (!model) return twinJson({ error: "unavailable" }, 503);
+      const quotaDenied = await twinQuotaResponse(received.access);
+      if (quotaDenied) return quotaDenied;
       const calls = await withTwinDeadline(request.signal, (signal) =>
         model(input.data, signal),
       );

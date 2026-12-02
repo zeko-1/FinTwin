@@ -51,14 +51,16 @@ function decodeProfile(data: unknown, userId: string): Profile {
   return profile.data;
 }
 
-async function readProfile(client: SupabaseClient, userId: string) {
+export async function readProfile(client: SupabaseClient, userId: string) {
+  const id = uuidSchema.safeParse(userId);
+  if (!id.success) throw new Error("profile_invalid_input");
   const { data, error } = await client
     .from("profiles")
     .select(profileColumns)
-    .eq("user_id", userId)
+    .eq("user_id", id.data)
     .maybeSingle();
   if (error) throw new Error("profile_unavailable");
-  return data === null ? null : decodeProfile(data, userId);
+  return data === null ? null : decodeProfile(data, id.data);
 }
 
 export async function readOrCreateProfile(
@@ -122,5 +124,27 @@ export async function recordTestTermsAcceptance(
       ? await readProfile(client, id.data)
       : decodeProfile(data, id.data);
   if (!profile?.testTermsAcceptedAt) throw new Error("profile_unavailable");
+  return profile;
+}
+
+export async function recordAiNoticeAcceptance(
+  client: SupabaseClient,
+  userId: string,
+): Promise<Profile> {
+  const id = uuidSchema.safeParse(userId);
+  if (!id.success) throw new Error("profile_invalid_input");
+  const { data, error } = await client
+    .from("profiles")
+    .update({ ai_notice_accepted_at: new Date().toISOString() })
+    .eq("user_id", id.data)
+    .is("ai_notice_accepted_at", null)
+    .select(profileColumns)
+    .maybeSingle();
+  if (error) throw new Error("profile_unavailable");
+  const profile =
+    data === null
+      ? await readProfile(client, id.data)
+      : decodeProfile(data, id.data);
+  if (!profile?.aiNoticeAcceptedAt) throw new Error("profile_unavailable");
   return profile;
 }
