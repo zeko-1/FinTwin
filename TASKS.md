@@ -65,7 +65,7 @@ Priorities follow `PRD.md` section 3: **P0** = T1 to T9, **P1** = T10 to T14, ha
 
 **Out of scope:** Decision Guard, next step, UI, storage.
 
-### [ ] T3: Decision Guard, next step and run assembly
+### [~] T3: Decision Guard, next step and run assembly
 **Scope**
 - `guard.ts`: one movable item, `searchRange`, locked items fixed; run every permitted month; recommend the **earliest passing month**; explain why earlier months failed. **No ranking engine.**
 - `nextStep.ts`: `proceed | defer | hold` with message keys and params for reason, trade-off, next action, assumption to verify and rerun condition (no hard-coded sentences in the engine), and one sensitivity (delayed receipt slips one more month: recommended month's close and whether it breaches). If nothing passes: `hold` with `remainingGap`, no fabricated fix.

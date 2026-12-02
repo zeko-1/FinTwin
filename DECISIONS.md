@@ -81,6 +81,11 @@ Purpose: record anything that deviates from, or is not covered by, `PRD.md`, `AR
 - Alternatives considered: Allow an invitation link to directly grant ownership.
 - Impact: Supersedes only the direct owner invitation part of FR-13. Possession of an invitation link cannot grant ownership. Implementation stays in the production tasks after Milestone B.
 
+### D-014: Permitted months and receipt-slip sensitivity
+- Date: 2026-12-02
+- Task: T3 · Proposed by: agent · Status: approved by the human
+- Decision: The permitted range is binding. If no permitted month passes, return Hold with its gap even if the original plan passes outside the range. For sensitivity, when more than one delayed receipt is eligible, prioritize the largest receipt whose planned collection is in the recommended month and whose slip changes that month's close. Locked commitments stay fixed.
+
 ---
 
 ## Pending human decisions (record the answer here)

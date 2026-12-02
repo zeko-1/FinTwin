@@ -5,5 +5,47 @@
     "description": "See how your decisions affect projected month-end cash.",
     "digits": "Number display example: {sample, number, latin}",
     "switchLabel": "العربية"
+  },
+  "decision": {
+    "option": {
+      "belowReserve": "The projected balance at the end of month {breachMonth} is {shortfallHalalas} below the reserve."
+    },
+    "proceed": {
+      "headline": "Proceed with the plan",
+      "permittedHeadline": "Proceed with the purchase in month {purchaseMonth}",
+      "testedReason": "Each projected month-end balance meets or exceeds the reserve.",
+      "permittedReason": "Month {purchaseMonth} is the earliest permitted purchase month that keeps each projected month-end balance at or above the reserve.",
+      "tradeOff": "The result depends on the receipt and payment dates in the plan.",
+      "nextAction": "Review the assumptions before committing to the plan."
+    },
+    "defer": {
+      "headline": "Defer the purchase to month {purchaseMonth}",
+      "reserveReason": "Month {purchaseMonth} is the earliest permitted purchase month that keeps each projected month-end balance at or above the reserve.",
+      "rangeReason": "The original purchase date is outside the range. Month {purchaseMonth} is the first permitted month that passes.",
+      "tradeOff": "The purchase moves later while locked commitments stay fixed.",
+      "nextAction": "Review the assumptions, then plan the purchase for month {purchaseMonth}."
+    },
+    "hold": {
+      "headline": "Hold before committing",
+      "permittedReason": "No permitted month passes. The smallest gap to the reserve is {remainingGapHalalas}.",
+      "testedReason": "The lowest projected month-end balance is {remainingGapHalalas} below the reserve.",
+      "tradeOff": "Holding postpones the commitment while you review the inputs.",
+      "nextAction": "Review the dates and inputs before committing."
+    },
+    "assumption": {
+      "reserve": "The comparison uses a reserve of {reserveHalalas}.",
+      "collection": "The expected collection of {receiptAmountHalalas} is on {receiptExpectedDate}.",
+      "verifyCollection": "Verify that {receiptAmountHalalas} is expected on {receiptExpectedDate}.",
+      "verifySchedule": "Verify the receipt and payment dates in the plan.",
+      "recurringCost": "A monthly cost of {costHalalas} starts in month {startMonth}.",
+      "oneTimeCost": "The tested plan includes a one-time cost of {costHalalas} in month {month}.",
+      "searchRange": "Permitted months are {fromMonth} through {toMonth}.",
+      "locked": "The comparison keeps {lockedCount} commitments fixed."
+    },
+    "rerun": {
+      "scheduleChanged": "Rerun if a receipt date, payment date, or the reserve changes.",
+      "slipBreaches": "If collection slips to {slippedDate}, month {sensitivityMonth} is projected to end at {sensitivityClosingHalalas}, below the reserve. Rerun before committing.",
+      "slipDoesNotBreach": "If collection slips to {slippedDate}, month {sensitivityMonth} is projected to end at {sensitivityClosingHalalas}, at or above the reserve. Rerun if the date changes."
+    }
   }
 }

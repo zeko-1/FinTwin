@@ -5,5 +5,47 @@
     "description": "اختبر أثر قراراتك على السيولة الشهرية.",
     "digits": "مثال على عرض الأرقام: {sample, number, latin}",
     "switchLabel": "English"
+  },
+  "decision": {
+    "option": {
+      "belowReserve": "رصيد نهاية الشهر {breachMonth} أقل من الاحتياطي بمقدار {shortfallHalalas}."
+    },
+    "proceed": {
+      "headline": "تابع الخطة",
+      "permittedHeadline": "نفّذ الشراء في الشهر {purchaseMonth}",
+      "testedReason": "يبقى الرصيد المتوقع في نهاية كل شهر عند الاحتياطي أو أعلى منه.",
+      "permittedReason": "الشهر {purchaseMonth} هو أول موعد مسموح تبقى فيه أرصدة نهاية الأشهر عند الاحتياطي أو أعلى منه.",
+      "tradeOff": "تعتمد النتيجة على مواعيد التحصيل والدفع المدخلة.",
+      "nextAction": "راجع الافتراضات قبل الالتزام بالخطة."
+    },
+    "defer": {
+      "headline": "أجّل الشراء إلى الشهر {purchaseMonth}",
+      "reserveReason": "الشهر {purchaseMonth} هو أول موعد مسموح تبقى فيه أرصدة نهاية الأشهر عند الاحتياطي أو أعلى منه.",
+      "rangeReason": "موعد الشراء الأصلي خارج النطاق، والشهر {purchaseMonth} هو أول موعد مسموح يجتاز الاختبار.",
+      "tradeOff": "يتأخر الشراء وتبقى الالتزامات المثبّتة كما هي.",
+      "nextAction": "بعد مراجعة الافتراضات، خطط للشراء في الشهر {purchaseMonth}."
+    },
+    "hold": {
+      "headline": "انتظر قبل الالتزام",
+      "permittedReason": "لا يجتاز أي موعد مسموح الاختبار. أصغر فجوة عن الاحتياطي هي {remainingGapHalalas}.",
+      "testedReason": "أدنى رصيد متوقع في نهاية الشهر يقل عن الاحتياطي بمقدار {remainingGapHalalas}.",
+      "tradeOff": "الانتظار يؤجل الالتزام إلى حين مراجعة المدخلات.",
+      "nextAction": "راجع المواعيد والمدخلات قبل الالتزام."
+    },
+    "assumption": {
+      "reserve": "الاحتياطي المستخدم في المقارنة هو {reserveHalalas}.",
+      "collection": "من المتوقع تحصيل {receiptAmountHalalas} في {receiptExpectedDate}.",
+      "verifyCollection": "تحقّق من موعد تحصيل {receiptAmountHalalas} في {receiptExpectedDate}.",
+      "verifySchedule": "تحقّق من مواعيد التحصيل والدفع المدخلة.",
+      "recurringCost": "تكلفة شهرية قدرها {costHalalas} تبدأ من الشهر {startMonth}.",
+      "oneTimeCost": "تكلفة لمرة واحدة قدرها {costHalalas} في الشهر {month} من الخطة المختبرة.",
+      "searchRange": "المواعيد المسموحة من الشهر {fromMonth} إلى الشهر {toMonth}.",
+      "locked": "عدد الالتزامات المثبّتة {lockedCount}."
+    },
+    "rerun": {
+      "scheduleChanged": "أعد تشغيل المحاكاة إذا تغيرت مواعيد التحصيل أو الدفع أو قيمة الاحتياطي.",
+      "slipBreaches": "إذا تأخر التحصيل إلى {slippedDate}، يُتوقع أن ينتهي الشهر {sensitivityMonth} برصيد {sensitivityClosingHalalas}، وهو أقل من الاحتياطي. أعد المحاكاة قبل الالتزام.",
+      "slipDoesNotBreach": "إذا تأخر التحصيل إلى {slippedDate}، يُتوقع أن ينتهي الشهر {sensitivityMonth} برصيد {sensitivityClosingHalalas}، وهو عند الاحتياطي أو أعلى منه. أعد المحاكاة إذا تغير الموعد."
+    }
   }
 }

@@ -262,9 +262,10 @@ The before/after hero comparison is **tested vs recommended** (both growth plans
 6. Hiring and total six-month spending stay unchanged across options.
 
 ### 7.4 Next step
-- `proceed`: the tested plan already passes. `defer`: the tested plan fails and an earlier-passing later month exists. `hold`: nothing passes.
-- Compute one **sensitivity**: if a delayed receipt in the scenario slips one more month, report the recommended month's closing balance and whether it breaches (golden: month 3 closes at SAR 57,000, which breaches).
+- With a permitted range, use only the earliest passing permitted month for the next step. Return `defer` when that month is later than the tested purchase month, and `proceed` when it is the same month or earlier. If none passes, return `hold` even if the tested plan passes outside the range. Without a search, return `proceed` if the tested plan passes and `hold` with the tested gap otherwise.
+- Compute one **sensitivity**: if a delayed receipt in the scenario slips one more calendar month, report the recommended month's closing balance and whether it breaches (golden: month 3 closes at SAR 57,000, which breaches). If several delayed receipts qualify, prefer the largest unlocked receipt due to be collected in the recommended month whose slip moves it past that month.
 - Always include `assumptionToVerify` and `rerunCondition`.
+- Message parameters ending in `Halalas` are stored as integers. Format them as SAR at display time before interpolation.
 
 ### 7.5 Versioning
 `ENGINE_VERSION` (semver) is stored on every `RunResult`. Bump on any behaviour change.

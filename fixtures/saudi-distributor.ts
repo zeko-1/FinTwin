@@ -97,6 +97,8 @@ export const DEMO_GROWTH_OVERRIDES = {
   oneTimeCosts: [
     { id: "equipment", label: "شراء المعدات", amount: 5_000_000, month: 1 },
   ],
+  movableItemId: "equipment",
+  searchRange: { fromMonth: 2, toMonth: 6 },
   lockedTransactionIds: [
     "payroll",
     "supplier",
