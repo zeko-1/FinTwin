@@ -35,7 +35,7 @@ Priorities follow `PRD.md` section 3: **P0** = T1 to T9, **P1** = T10 to T14, ha
 
 ## Phase 1: Core engine (no UI) · P0
 
-### [ ] T1: Schemas and money helpers
+### [~] T1: Schemas and money helpers
 **Scope**
 - zod schemas and types in `modules/schemas` per `ARCHITECTURE.md` section 6.
 - `money.ts`: `sarToHalalas`, `halalasToSar`, `formatSar` (display only).
