@@ -314,6 +314,24 @@
   align-items: center;
   font-size: 0.8rem;
 }
+.lab-reserve {
+  display: flex;
+  font-size: 0.82rem;
+  margin-block-start: 0.2rem;
+}
+.lab-reserve bdi {
+  color: #f5efc6;
+  font-weight: 700;
+}
+.lab-stage .lab-min {
+  color: #fff4ed;
+  background: #54373a;
+  border-color: #926168;
+}
+.lab-stage .lab-min-alternative {
+  background: #334757;
+  border-color: #748b9c;
+}
 .lab-key {
   display: inline-flex;
   gap: 0.35rem;
@@ -338,34 +356,88 @@
   direction: ltr;
   cursor: crosshair;
 }
-.lab-selected {
-  display: grid;
-  gap: 0.25rem;
-  padding-block-start: 0.4rem;
-  border-block-start: 1px solid #9a8070;
-  font-size: 0.85rem;
+.lab-stage-visual {
+  position: relative;
 }
-.lab-selected dl {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.3rem 1rem;
+.lab-stage-notice {
+  margin-block-start: 0.35rem;
+  font-size: 0.8rem;
+  color: #e7d5c6;
 }
-.lab-selected dl > div {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.1rem 0.4rem;
+.lab-tank-stage {
+  inline-size: 100%;
+  block-size: clamp(15rem, 31vw, 26rem);
+  background: radial-gradient(
+    ellipse at 50% 84%,
+    #695045,
+    #372820 68%,
+    #2e211c 100%
+  );
+  border-radius: 0.6rem;
+  overflow: hidden;
+  margin-block-start: 0.36rem;
 }
-.lab-selected dt {
-  color: #e6d4c2;
+.lab-tank-pending {
+  position: absolute;
+  visibility: hidden;
+  pointer-events: none;
+  inset-inline: 0;
+  inset-block-start: 0;
 }
-.lab-selected dd {
-  font-weight: 700;
+.lab-stage:has([data-tank-ready="true"]) .lab-mins {
+  max-inline-size: 65%;
+  margin-inline: auto;
 }
 .lab-months {
   grid-template-columns: repeat(6, minmax(0, 1fr));
 }
 .lab-months button {
-  padding-inline: 0;
+  flex-direction: column;
+  gap: 0.14rem;
+  padding-inline: 0.16rem;
+  line-height: 1.2;
+  font-size: clamp(0.63rem, 2.1vw, 0.82rem);
+}
+.lab-months button small {
+  font-size: 0.72em;
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+.lab-months button[data-drop] {
+  border-color: #496584;
+  outline: 2px dashed #496584;
+  outline-offset: -4px;
+  background: var(--lab-blue);
+}
+.lab-timeline {
+  display: grid;
+  gap: 0.55rem;
+}
+.lab-timeline-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+.lab-purchase-preview {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr));
+  align-items: end;
+  gap: 0.4rem;
+}
+.lab-purchase-card {
+  cursor: grab;
+  font-size: 0.82rem;
+  border: 1px dashed var(--lab-border);
+  border-radius: 0.55rem;
+  padding: 0.45rem;
+  background: #d2c0af;
+}
+.lab-purchase-card span {
+  display: block;
+}
+.lab-purchase-preview p {
+  grid-column: 1 / -1;
+  font-size: 0.8rem;
 }
 
 .lab-disclosure {
@@ -422,6 +494,16 @@
 }
 .lab-breaches summary bdi {
   color: var(--lab-red);
+}
+.lab-breach-totals {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 0.75rem;
+  padding-block-end: 0.35rem;
+  font-size: 0.8rem;
+}
+.lab-breach-totals dd {
+  font-weight: 700;
 }
 .lab-breaches li {
   display: flex;

@@ -110,6 +110,7 @@ export function LabScreen({
     run,
     dirty,
     month,
+    comparisonMode,
     alternative,
   } = workspace;
   const money = (value: number) => formatSar(value, locale);
@@ -146,6 +147,7 @@ export function LabScreen({
         busy: false,
         dirty: store.getState().draft !== active.draft,
         month: 1,
+        comparisonMode: "minimum",
         alternative:
           stored.recommended?.movableMonth ??
           stored.options[0]?.movableMonth ??
@@ -165,6 +167,27 @@ export function LabScreen({
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     void runConfirmedDraft(store.getState().draft, event.currentTarget);
+  }
+
+  function reviewPurchase(value: number) {
+    const active = store.getState();
+    if (
+      !run ||
+      active.run?.id !== run.id ||
+      active.dirty ||
+      active.busy ||
+      !active.draft.movable ||
+      !active.draft.purchase ||
+      !run.options.some(({ movableMonth }) => movableMonth === value)
+    )
+      return;
+    editDraft(store, {
+      ...active.draft,
+      purchase: { ...active.draft.purchase, month: value },
+    });
+    const heading = document.getElementById("lab-form-heading");
+    heading?.focus({ preventScroll: true });
+    heading?.scrollIntoView({ block: "start" });
   }
 
   return (
@@ -199,8 +222,8 @@ export function LabScreen({
           )}
           <LabComparison
             run={run}
-            reserve={reserve}
             month={month}
+            mode={comparisonMode}
             optionMonth={alternative}
             money={money}
             rtl={locale === "ar"}
@@ -210,9 +233,15 @@ export function LabScreen({
                 ? compact.format(halalasToSar(value))
                 : ""
             }
-            chooseMonth={(value) => store.setState({ month: value })}
+            chooseMonth={(value) =>
+              store.setState({ month: value, comparisonMode: "month" })
+            }
+            chooseMinimum={() => store.setState({ comparisonMode: "minimum" })}
             chooseAlternative={(value) =>
               store.setState({ alternative: value })
+            }
+            reviewAlternative={
+              !dirty && !busy && draft.movable ? reviewPurchase : undefined
             }
           />
           <NextStepCard run={run} money={money} />

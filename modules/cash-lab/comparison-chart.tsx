@@ -16,7 +16,7 @@ type Props = {
   tested: PlanResult;
   alternative?: PlanResult;
   reserve: number;
-  month: number;
+  month: number | null;
   rtl: boolean;
   chartLabel: string;
   formatAxis: (halalas: number) => string;
@@ -38,7 +38,7 @@ export function ComparisonChart({
     tested: row.closing,
     alternative: alternative?.months[index].closing,
   }));
-  const selected = data.find((row) => row.month === month) ?? data[0];
+  const selected = data.find((row) => row.month === month);
   return (
     <div className="lab-plot" role="group" aria-label={chartLabel}>
       <ResponsiveContainer
@@ -91,7 +91,13 @@ export function ComparisonChart({
             strokeDasharray="6 5"
             ifOverflow="extendDomain"
           />
-          <ReferenceLine x={month} stroke="#f4e9dc" strokeOpacity={0.38} />
+          {selected && (
+            <ReferenceLine
+              x={selected.month}
+              stroke="#f4e9dc"
+              strokeOpacity={0.38}
+            />
+          )}
           <Line
             dataKey="tested"
             type="linear"
@@ -116,9 +122,9 @@ export function ComparisonChart({
               isAnimationActive={false}
             />
           )}
-          {selected.alternative !== undefined && (
+          {selected?.alternative !== undefined && (
             <ReferenceDot
-              x={month}
+              x={selected.month}
               y={selected.alternative}
               r={7}
               stroke="#243953"
@@ -126,14 +132,16 @@ export function ComparisonChart({
               fill="#a5bcd6"
             />
           )}
-          <ReferenceDot
-            x={month}
-            y={selected.tested}
-            r={6}
-            stroke="#e4a9a9"
-            strokeWidth={2}
-            fill="#42232a"
-          />
+          {selected && (
+            <ReferenceDot
+              x={selected.month}
+              y={selected.tested}
+              r={6}
+              stroke="#e4a9a9"
+              strokeWidth={2}
+              fill="#42232a"
+            />
+          )}
         </LineChart>
       </ResponsiveContainer>
     </div>

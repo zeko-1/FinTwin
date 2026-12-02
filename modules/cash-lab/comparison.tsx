@@ -1,38 +1,51 @@
 import { useTranslations } from "next-intl";
+import { useState } from "react";
 import type { PlanResult, RunResult } from "@/modules/schemas";
 import { ComparisonChart } from "./comparison-chart";
+import { ComparisonTimeline } from "./comparison-timeline";
+import { comparisonView, type ComparisonMode } from "./comparison-view";
 import { localizeParams } from "./next-step-card";
+import { TankStage } from "./tank-stage";
 
 type Props = {
   run: RunResult;
-  reserve: number;
   month: number;
+  mode: ComparisonMode;
   optionMonth: number | null;
   money: (halalas: number) => string;
   formatAxis: (halalas: number) => string;
   label: (month: number) => string;
   rtl: boolean;
   chooseMonth: (month: number) => void;
+  chooseMinimum: () => void;
   chooseAlternative: (month: number) => void;
+  reviewAlternative?: (month: number) => void;
 };
 
 export function LabComparison({
   run,
-  reserve,
   month,
+  mode,
   optionMonth,
   money,
   formatAxis,
   label,
   rtl,
   chooseMonth,
+  chooseMinimum,
   chooseAlternative,
+  reviewAlternative,
 }: Props) {
   const t = useTranslations();
-  const option = run.options.find(
-    ({ movableMonth }) => movableMonth === optionMonth,
-  );
-  const alternative = option?.plan;
+  const [playing, setPlaying] = useState(false);
+  const view = comparisonView(run, month, optionMonth, mode);
+  if (!view) return null;
+  const { option, alternative, reserve, tested, compared } = view;
+  const selectedMonth = mode === "month" ? tested.month : null;
+  const scrub = (number: number) => {
+    setPlaying(false);
+    chooseMonth(number);
+  };
   const show = t("lab.result.alternative");
   const testedTitle = t("lab.result.tested");
   const altTitle = option
@@ -58,25 +71,6 @@ export function LabComparison({
         </h2>
         <span className="lab-badge">{t("dashboard.projection")}</span>
       </div>
-      <h3 className="lab-min-title">{t("lab.result.minimum")}</h3>
-      <div className="lab-mins">
-        <Minimum
-          title={testedTitle}
-          plan={run.tested}
-          label={label}
-          money={money}
-          variant="tested"
-        />
-        {alternative && (
-          <Minimum
-            title={altTitle}
-            plan={alternative}
-            label={label}
-            money={money}
-            variant="alternative"
-          />
-        )}
-      </div>
       {run.options.length ? (
         <>
           <div
@@ -88,8 +82,11 @@ export function LabComparison({
               <button
                 type="button"
                 key={candidate.movableMonth}
-                aria-pressed={candidate.movableMonth === optionMonth}
-                onClick={() => chooseAlternative(candidate.movableMonth)}
+                aria-pressed={candidate.movableMonth === option?.movableMonth}
+                onClick={() => {
+                  setPlaying(false);
+                  chooseAlternative(candidate.movableMonth);
+                }}
               >
                 <strong>
                   {t("lab.result.alternativeMonth", {
@@ -126,74 +123,81 @@ export function LabComparison({
         <p className="lab-option-reason">{t("lab.result.noAlternatives")}</p>
       )}
       <div className="lab-stage">
+        <div aria-live="polite" className="lab-stage-values">
+          <h3 className="lab-min-title">
+            {selectedMonth === null
+              ? t("lab.result.minimum")
+              : t("dashboard.selectedMonth", { month: label(selectedMonth) })}
+          </h3>
+          <div className="lab-mins">
+            <BalanceLabel
+              title={testedTitle}
+              row={tested}
+              label={label}
+              money={money}
+              variant="tested"
+            />
+            {compared && (
+              <BalanceLabel
+                title={altTitle}
+                row={compared}
+                label={label}
+                money={money}
+                variant="alternative"
+              />
+            )}
+          </div>
+        </div>
         <div className="lab-legend" aria-hidden="true">
           <span className="lab-key lab-key-tested">{testedTitle}</span>
           {alternative && (
             <span className="lab-key lab-key-alternative">{altTitle}</span>
           )}
+        </div>
+        <div className="lab-reserve">
           <span className="lab-key lab-key-reserve">
-            {t("dashboard.reserve")}
+            {t("dashboard.reserve")} <bdi>{money(reserve)}</bdi>
           </span>
         </div>
-        <ComparisonChart
-          chartLabel={t("lab.result.chartLabel")}
-          {...{
-            tested: run.tested,
-            alternative,
-            reserve,
-            month,
-            rtl,
-            formatAxis,
-            chooseMonth,
-          }}
+        <TankStage
+          run={run}
+          month={month}
+          optionMonth={optionMonth}
+          comparisonMode={mode}
+          rtl={rtl}
+          fallback={
+            <ComparisonChart
+              chartLabel={t("lab.result.chartLabel")}
+              {...{
+                tested: run.tested,
+                alternative,
+                reserve,
+                month: selectedMonth,
+                rtl,
+                formatAxis,
+                chooseMonth: scrub,
+              }}
+            />
+          }
         />
-        <div className="lab-selected" aria-live="polite">
-          <p>
-            <strong>
-              {t("dashboard.selectedMonth", { month: label(month) })}
-            </strong>
-          </p>
-          <dl>
-            <div>
-              <dt>{testedTitle}</dt>
-              <dd>
-                <bdi>{money(run.tested.months[month - 1].closing)}</bdi>
-              </dd>
-            </div>
-            {alternative && (
-              <div>
-                <dt>{altTitle}</dt>
-                <dd>
-                  <bdi>{money(alternative.months[month - 1].closing)}</bdi>
-                </dd>
-              </div>
-            )}
-            <div>
-              <dt>{t("dashboard.reserve")}</dt>
-              <dd>
-                <bdi>{money(reserve)}</bdi>
-              </dd>
-            </div>
-          </dl>
-        </div>
       </div>
-      <div
-        className="lab-months"
-        role="group"
-        aria-label={t("dashboard.chooseMonth")}
-      >
-        {run.tested.months.map(({ month: number }) => (
-          <button
-            type="button"
-            key={number}
-            aria-pressed={month === number}
-            aria-label={amounts(number)}
-            onClick={() => chooseMonth(number)}
-          >
-            {t("dashboard.monthNumber", { number })}
-          </button>
-        ))}
-      </div>
+      <ComparisonTimeline
+        {...{
+          run,
+          month,
+          mode,
+          rtl,
+          amounts,
+          label,
+          playing,
+          setPlaying,
+          chooseMonth,
+          chooseMinimum,
+          chooseAlternative,
+          reviewAlternative,
+          optionMonth: option?.movableMonth,
+        }}
+      />
       <details className="lab-disclosure">
         <summary>{t("dashboard.tableTitle")}</summary>
         <table className="lab-table" aria-label={t("dashboard.tableTitle")}>
@@ -209,7 +213,7 @@ export function LabComparison({
             {run.tested.months.map((row, index) => (
               <tr
                 key={row.month}
-                data-selected={row.month === month || undefined}
+                data-selected={row.month === selectedMonth || undefined}
               >
                 <th scope="row">{label(row.month)}</th>
                 <Balance
@@ -217,6 +221,7 @@ export function LabComparison({
                   index={index}
                   kind="tested"
                   money={money}
+                  chooseMonth={scrub}
                 />
                 {alternative && (
                   <Balance
@@ -224,6 +229,7 @@ export function LabComparison({
                     index={index}
                     kind="alternative"
                     money={money}
+                    chooseMonth={scrub}
                   />
                 )}
                 <td>
@@ -234,13 +240,14 @@ export function LabComparison({
           </tbody>
         </table>
       </details>
-      <div className="lab-breach-grid" key={`sources-${optionMonth}`}>
+      <div className="lab-breach-grid" key={`sources-${option?.movableMonth}`}>
         <BreachList
           plan={run.tested}
           title={testedTitle}
           kind="tested"
           money={money}
           label={label}
+          selectedMonth={selectedMonth}
         />
         {alternative && (
           <BreachList
@@ -249,6 +256,7 @@ export function LabComparison({
             kind="alternative"
             money={money}
             label={label}
+            selectedMonth={selectedMonth}
           />
         )}
       </div>
@@ -256,26 +264,30 @@ export function LabComparison({
   );
 }
 
-function Minimum({
+function BalanceLabel({
   title,
-  plan,
+  row,
   money,
   label,
   variant,
 }: {
   title: string;
-  plan: PlanResult;
+  row: { value: number; month: number; belowReserve: boolean };
   money: Props["money"];
   label: Props["label"];
   variant: "tested" | "alternative";
 }) {
+  const t = useTranslations("lab.result");
   return (
     <div className={`lab-min lab-min-${variant}`}>
       <p>{title}</p>
       <strong>
-        <bdi>{money(plan.minBalance)}</bdi>
+        <bdi>{money(row.value)}</bdi>
       </strong>
-      <small>{label(plan.minBalanceMonth)}</small>
+      <small>
+        {label(row.month)}
+        {row.belowReserve && ` · ${t("belowReserve")}`}
+      </small>
     </div>
   );
 }
@@ -294,11 +306,13 @@ function Balance({
   index,
   kind,
   money,
+  chooseMonth,
 }: {
   plan: PlanResult;
   index: number;
   kind: string;
   money: Props["money"];
+  chooseMonth: Props["chooseMonth"];
 }) {
   const t = useTranslations("lab.result");
   const { month, closing } = plan.months[index];
@@ -312,6 +326,7 @@ function Balance({
           className="lab-breach-link"
           href={`#${id}`}
           onClick={() => {
+            chooseMonth(month);
             const detail = document.getElementById(id);
             if (detail instanceof HTMLDetailsElement) detail.open = true;
           }}
@@ -329,12 +344,14 @@ function BreachList({
   kind,
   money,
   label,
+  selectedMonth,
 }: {
   plan: PlanResult;
   title: string;
   kind: string;
   money: Props["money"];
   label: Props["label"];
+  selectedMonth: number | null;
 }) {
   const t = useTranslations();
   const rows = breaches(plan);
@@ -347,12 +364,27 @@ function BreachList({
         rows.map(({ month, drivers }) => (
           <details
             className="lab-disclosure"
-            key={month}
+            key={`${month}-${selectedMonth === month}`}
             id={`lab-${kind}-breach-${month}`}
+            open={selectedMonth === month || undefined}
           >
             <summary>
               {label(month)} <bdi>{money(plan.months[month - 1].closing)}</bdi>
             </summary>
+            <dl className="lab-breach-totals">
+              <div>
+                <dt>{t("dashboard.receipts")}</dt>
+                <dd>
+                  <bdi>{money(plan.months[month - 1].receipts)}</bdi>
+                </dd>
+              </div>
+              <div>
+                <dt>{t("dashboard.payments")}</dt>
+                <dd>
+                  <bdi>{money(plan.months[month - 1].payments)}</bdi>
+                </dd>
+              </div>
+            </dl>
             {drivers.length ? (
               <ul>
                 {drivers.map((row) => (

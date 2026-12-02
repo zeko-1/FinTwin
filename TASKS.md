@@ -212,7 +212,7 @@ Priorities follow `PRD.md` section 3: **P0** = T1 to T9, **P1** = T10 to T14, ha
 
 ## Phase 4: Signature experience · P1
 
-### [ ] T13: 3D tanks and timeline
+### [x] T13: 3D tanks and timeline
 **Scope**
 - R3F scene in `modules/cash-lab`: equal-scale before/after tanks (tested vs recommended), shared reserve line, exact SAR labels as HTML text, subtle flow cues, fixed camera, animated levels, no fluid physics.
 - Month replay with both tanks on the same month; final label states the lowest **month-end** balance across six months. Drag the purchase card or choose a month; selecting a risky month shows the receipts and payments behind it.
@@ -223,6 +223,8 @@ Priorities follow `PRD.md` section 3: **P0** = T1 to T9, **P1** = T10 to T14, ha
 - Negative values are shown in text even when the tank is empty.
 - Fallback appears without WebGL.
 - No engine import in `cash-lab` (lint-verified).
+
+**Verification (2026-12-02):** The human saw the 2D chart in the narrow preview, then confirmed that the tanks worked in Chrome and approved T13. All 152 tests, lint, type check and production build passed. Tests cover the stored six-month minima, common reserve, signed negative balances, synchronized month selection and the no-WebGL fallback. A fresh browser session through save and PDF export was not independently repeated for T13.
 
 **Out of scope:** voice.
 

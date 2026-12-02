@@ -1,5 +1,6 @@
 import { createStore } from "zustand/vanilla";
 import type { RunResult } from "@/modules/schemas";
+import type { ComparisonMode } from "@/modules/cash-lab/comparison-view";
 import { blankDraft, type DraftErrors, type LabDraft } from "./draft";
 import type { TwinState } from "./twin-flow";
 
@@ -14,6 +15,7 @@ type Workspace = {
   run: RunResult | null;
   dirty: boolean;
   month: number;
+  comparisonMode: ComparisonMode;
   alternative: number | null;
   twin: TwinState;
 };
@@ -30,6 +32,7 @@ export function newWorkspace(snapshotId: string | null = null): Workspace {
     run: null,
     dirty: false,
     month: 1,
+    comparisonMode: "minimum",
     alternative: null,
     twin: { text: "", answer: "", outcome: { kind: "idle" } },
   };

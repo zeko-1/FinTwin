@@ -121,6 +121,11 @@ Purpose: record anything that deviates from, or is not covered by, `PRD.md`, `AR
 - Task: T11 · Proposed by: agent · Status: approved by the human
 - Decision: Use `gemini-3.5-flash-lite` for `/api/twin/parse`. Live diagnostic requests through the route returned the expected equipment and hiring-lock proposal in Arabic and English, while the previous model returned `503`. Keep tool validation, the request timeout, and the manual fallback unchanged.
 
+### D-021: Build the Cash Lab scene from the approved board and motion spec
+- Date: 2026-12-02
+- Task: T13 · Proposed by: agent · Status: approved by the human
+- Decision: The standalone Cash Lab reference and optional motion preview were not supplied in the workspace. Use the approved `FinTwin_UI` four-screen board and the written interaction spec for the scene. Add matching development-only Three.js type declarations for strict TypeScript checking.
+
 ## Pending human decisions (record the answer here)
 
 - **Data region** for the Supabase production project (choose before creating it): ______
@@ -135,6 +140,7 @@ Purpose: record anything that deviates from, or is not covered by, `PRD.md`, `AR
 
 - `@types/node` 22.20.5 and `@types/react` 19.3.0. Development-only types required by Next.js to type-check a strict TypeScript App Router project. Approved by the human for T0 on 2026-12-02.
 - `jspdf` 4.2.1. Generate a one-page Arabic/English PDF directly from a stored run without WebAssembly or CSP changes. Approved by the human for T9 on 2026-12-02 as a replacement for `@react-pdf/renderer` (D-004).
+- `@types/three` 0.186.0. Development-only declarations matching Three.js r186, which has no bundled declarations. Approved by the human for T13 on 2026-12-02 (D-021).
 
 ## Ideas (not approved, not to be implemented)
 (Agent: add ideas here instead of building them.)
