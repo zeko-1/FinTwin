@@ -1,80 +1,80 @@
-# FinTwin | مختبر السيولة
+# FinTwin | Cash Lab
 
-FinTwin أداة تخطيط تساعد أصحاب المنشآت الصغيرة والمتوسطة على اختبار توقيت قرارات مثل شراء المعدات أو التوظيف. تقارن الأداة أرصدة **نهاية الشهر** المتوقعة خلال ستة أشهر بحدّ الاحتياطي، وتعرض الخطوة التالية وافتراضات المقارنة في تقرير PDF قابل للمشاركة. الواجهة عربية أولًا باتجاه RTL، وتدعم الإنجليزية والريال السعودي.
+FinTwin is a cash planning simulator for small and medium-sized businesses. It helps you test the timing of equipment purchases, hiring, and customer payments. It compares six projected month-end balances against a cash reserve and produces a shareable PDF with the recommended next step and the assumptions behind it.
 
-FinTwin is a cash-planning simulator for testing business decisions against a cash reserve over six months. It does not move money or connect to bank accounts.
+The app supports Saudi riyals (SAR), with Arabic as the default right-to-left interface and English as an option. FinTwin does not move money or connect to bank accounts.
 
-> **حالة المشروع** — النسخة الحالية للاختبار ببيانات وهمية فقط. استخدام بيانات شركات حقيقية والإطلاق يتطلبان إكمال [قائمة الأمان](SECURITY.md#15-launch-checklist-signed-in-product) وموافقة المالك.
+> **Project status** — Use fictional data only. Launching the product or using real company data requires completing the [security checklist](SECURITY.md#15-launch-checklist-signed-in-product) and obtaining the project owner's approval.
 
-![لوحة التصميم المرجعية لشاشات البيانات ونظرة عامة ومختبر السيولة والقرارات المحفوظة](docs/design/FinTwin_UI.png)
+![Design reference for Company Data, Dashboard, Cash Lab, and Saved Decisions](docs/design/FinTwin_UI.png)
 
-_لوحة التصميم المعتمدة مرجع للشكل. أرقام الديمو المعتمدة مذكورة أدناه._
+_The approved design board is a visual reference. The expected demo figures are listed below._
 
-## التشغيل المحلي
+## Run locally
 
-استخدم **Node.js 24** مثل بيئة الاختبارات الآلية، أو إصدارًا آخر ضمن النطاق المحدد في [package.json](package.json). إذا ما عندك نسخة محلية، استنسخ المستودع بعد الحصول على صلاحية الوصول إليه.
+Use **Node.js 24**, which is also used in CI, or another version supported by [package.json](package.json). If you don't have a local copy, clone the repository after obtaining access.
 
 ```sh
 git clone https://github.com/zeko-1/FinTwin.git
 cd FinTwin
 ```
 
-من جذر المشروع ثبّت الحزم وشغّل التطبيق.
+From the repository root, install the dependencies and start the app.
 
 ```sh
 npm ci
 npm run dev -- --hostname 127.0.0.1 --port 3031
 ```
 
-افتح [واجهة الدخول العربية](http://127.0.0.1:3031/ar/login) أو [الواجهة الإنجليزية](http://127.0.0.1:3031/en/login). إذا منع PowerShell تشغيل `npm.ps1`، استخدم `npm.cmd` بدل `npm`.
+Open the [English sign-in page](http://127.0.0.1:3031/en/login) or the [Arabic sign-in page](http://127.0.0.1:3031/ar/login). If PowerShell blocks `npm.ps1`, use `npm.cmd` instead of `npm`.
 
-**الديمو لا يحتاج حسابًا أو ملف `.env.local` أو Docker.** زر **«ادخل الديمو مباشرة»** يفتح مساحة العرض. البريد وكلمة المرور المعروضان في البطاقة وهميان للعرض ولا يُستخدمان لتسجيل الدخول إلى Supabase.
+**The demo doesn't need an account, an `.env.local` file, or Docker.** Select **Open the demo** to enter the demo workspace. The email and password on the demo card are fictional display values and don't sign you in to Supabase.
 
-## تجربة الديمو من البداية إلى التقرير
+## Walk through the demo
 
-1. بعد دخول الديمو، افتح **بيانات الشركة** واضغط **«جرّب بيانات نموذجية»**. راجع الرصيد والحركات، ثم اضغط **«تأكيد البيانات»**. تعرض لك **نظرة عامة** بعدها توقع الخطة الأساسية.
-2. افتح **مختبر السيولة**. للتجربة بدون Gemini، اختر **«حمّل سيناريو التوسّع النموذجي»** في قسم **«اضبط القرار يدويًا»**. فعّل **«راجعت مدخلات الاختبار وأؤكّدها»** واضغط **«جرّب أقرب موعد مناسب»**.
-3. إذا تبي تستخدم التوأم بدل المسار اليدوي، اضبط `GEMINI_API_KEY` كما هو موضّح أدناه. اختر **«أقرب شهر مناسب»** في قسم **«اسأل توأم السيولة»**. يملأ المثال الطلب تلقائيًا. تقدر أيضًا تضغط على شخصية التوأم وتتكلم إذا كان المتصفح يدعم الميكروفون والتعرّف على الكلام. راجع النص، ثم اضغط **«راجع الطلب»** و**«أكّد وشغّل المقارنة»**.
-4. بعد المقارنة، اختر **«احفظ القرار»** لينفتح في **القرارات المحفوظة**، ثم اختر **«نزّل تقرير PDF»**. إذا ما بدأ التنزيل المباشر، استخدم **«افتح نسخة الطباعة»**. تقدر ترجع لنفس القرار بعد تحديث الصفحة في المتصفح نفسه.
+1. Open **Company Data** and select **Try sample data**. Review the starting balance and transactions, then select **Confirm data**. The **Dashboard** shows the baseline forecast.
+2. In **Cash Lab**, find the **Set up a manual test** section and select **Load the sample growth scenario**. Check **I’ve reviewed and confirm these test inputs** and select **Test the earliest suitable month**. This path works without Gemini.
+3. To use the Cash Twin instead, set `GEMINI_API_KEY` as described below. In **Ask the Cash Twin**, select **Earliest suitable month** to fill the request with an example. If your browser supports speech recognition and you grant microphone access, you can also select **Talk to Fin** to dictate the request. Review the text, select **Review request**, then **Confirm and run**.
+4. Select **Save decision** to open the comparison in **Saved Decisions**, then select **Download PDF report**. If the download doesn't start, choose **Open printable report** and use **Print or save PDF**. You can return to the same saved decision after refreshing in the same browser.
 
-### النتيجة المرجعية
+### Expected results
 
-يبدأ المثال برصيد `200,000` ريال وحدّ احتياطي `100,000` ريال. تتضمن الخطة المختبرة شراء معدات بـ`50,000` ريال في الشهر الأول وتوظيف شخصين بتكلفة شهرية `8,000` ريال لكل شخص. التحصيل البالغ `90,000` ريال محسوب في الشهر الثالث بدل الأول، وليس في الشهرين.
+The example starts with SAR 200,000 in cash and a reserve of SAR 100,000. The tested plan buys SAR 50,000 of equipment in month 1 and adds two hires at SAR 8,000 per person per month. The SAR 90,000 customer payment is counted once, in month 3 instead of month 1.
 
-| الخطة                    | أدنى رصيد نهاية شهر (ريال) | أول شهر تحت الاحتياطي | رصيد نهاية الشهر السادس (ريال) |
-| ------------------------ | -------------------------: | --------------------- | -----------------------------: |
-| الخطة الأساسية بدون توسّع |                    125,000 | لا يوجد               |                        290,000 |
-| الشراء في الشهر الأول    |                     58,000 | الشهر 1               |                        144,000 |
-| الشراء في الشهر الثاني   |                     58,000 | الشهر 2               |                        144,000 |
-| الشراء في الشهر الثالث   |                    108,000 | لا يوجد               |                        144,000 |
+| Plan                    | Lowest month-end balance (SAR) | First month below reserve | Month 6 closing balance (SAR) |
+| ----------------------- | -----------------------------: | ------------------------- | ----------------------------: |
+| Baseline without growth |                        125,000 | None                      |                       290,000 |
+| Buy in month 1          |                         58,000 | Month 1                   |                       144,000 |
+| Buy in month 2          |                         58,000 | Month 2                   |                       144,000 |
+| Buy in month 3          |                        108,000 | None                      |                       144,000 |
 
-**التوصية في هذا المثال** هي التأجيل إلى الشهر الثالث مع بقاء التوظيف ثابتًا. إذا انتقل التحصيل إلى الشهر الرابع، يتوقّع النموذج إغلاق الشهر الثالث عند `57,000` ريال في خطة الشراء الموصى بها، ولذلك يلزم إعادة المحاكاة قبل الالتزام. الخطة الأساسية في **نظرة عامة** لا تشمل هذا التوسّع. مصدر الأرقام هو [بيانات الاختبار المعتمدة](fixtures/saudi-distributor.ts) و[المواصفات](PRD.md#6-golden-demo-fixture).
+**The recommendation for this example is to defer the purchase to month 3 and keep the hiring plan unchanged.** If the customer payment slips to month 4, the month 3 balance under the recommended purchase plan falls to SAR 57,000. Rerun the comparison before committing. The baseline on the Dashboard excludes this growth scenario. See the [demo fixture](fixtures/saudi-distributor.ts) and the [expected results in the product requirements](PRD.md#6-golden-demo-fixture).
 
-## ما يدعمه المشروع
+## What's included
 
-- **البيانات** — إدخال يدوي أو بيانات نموذجية أو استيراد Excel. استخدم [قالب Excel](public/fintwin-excel-template.xlsx) بصيغة `.xlsx` وورقة واحدة. الحد `2 MB` و`1,000` صف شاملة الترويسة و`20` عمودًا. راجع المعاينة قبل الحفظ.
-- **نظرة عامة** — الرصيد المسجّل، وتوقعات نهاية الأشهر الستة، والاحتياطي، والحركات التي تؤثر في الرصيد. مقارنة المختبر لا تعدّل الخطة الأساسية.
-- **مختبر السيولة** — اختبار بديل ضمن أشهر مسموحة مع إبقاء الالتزامات المثبّتة. العرض ثلاثي الأبعاد له بديل ثنائي الأبعاد على الشاشات الصغيرة أو عند تعذّر WebGL. الإدخال اليدوي والتفسير المحلي متاحان بدون Gemini أو ميكروفون.
-- **القرارات المحفوظة** — إعادة فتح المقارنة وتنزيلها، أو تشغيل مقارنة جديدة بأحدث لقطة بيانات من دون تعديل النتيجة الأصلية. يُولّد التقرير في المتصفح من نتيجة التشغيل المحفوظة.
-- **مساحات الشركات الاختبارية** — تسجيل دخول بالبريد وكلمة المرور، وأدوار مالك ومحرر ومشاهد، ودعوات، وتصدير JSON، وحذف وفق الصلاحيات. تستمر بيانات الديمو في `IndexedDB` داخل المتصفح. تستخدم المساحات المسجّلة Supabase مع سياسات عزل الصفوف (`RLS`).
+- **Company Data** — Enter transactions manually, load sample data, or import an Excel workbook. Use the single-sheet [Excel template](public/fintwin-excel-template.xlsx) in `.xlsx` format. The limits are 2 MB, 1,000 rows including the header, and 20 columns. Review the import preview before saving.
+- **Dashboard** — See the last recorded balance, six projected month-end balances, the cash reserve, and the receipts and payments behind the forecast. A Cash Lab comparison doesn't change the baseline.
+- **Cash Lab** — Test an alternative within a range of months while keeping fixed commitments unchanged. The 3D view falls back to a 2D view on smaller screens or when WebGL is unavailable. Manual entry and the built-in explanation work without Gemini or a microphone.
+- **Saved Decisions** — Reopen and download a saved comparison, or run a new comparison against the latest data snapshot without changing the original. The browser generates the PDF from the saved result.
+- **Test company workspaces** — Sign in with an email and password, assign owner, editor, or viewer roles, invite members, export JSON, and delete data where permissions allow. The demo stores data in the browser with IndexedDB. Signed-in workspaces use Supabase row-level security (RLS) to isolate company data.
 
-## الإعدادات الاختيارية
+## Optional configuration
 
-إذا احتجت تسجيل الدخول أو Gemini أو المراقبة، أنشئ `.env.local` من [.env.example](.env.example) إذا لم يكن الملف موجودًا، وأدخل قيم **بيئة الاختبار المصرّح بها** فقط. هذا الملف مستثنى من Git. لا تضع مفاتيح الخادم في متغيرات `NEXT_PUBLIC_*`.
+For sign-in, Gemini, or monitoring, create `.env.local` from [.env.example](.env.example) if it doesn't already exist. Use values from an **authorized test environment**. Git ignores `.env.local`. Never put server keys in `NEXT_PUBLIC_*` variables.
 
-| المتغير                                           | الاستخدام                                                                                                |
-| ------------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
-| `NEXT_PUBLIC_SUPABASE_URL`                        | عنوان مشروع Supabase المخصص للبيئة.                                                                      |
-| `NEXT_PUBLIC_SUPABASE_ANON_KEY`                   | المفتاح العام القابل للنشر أو مفتاح `anon` القديم. هذا ليس مفتاح الخادم.                                 |
-| `AUTH_APP_ORIGIN`                                 | عنوان التطبيق من دون مسار. الافتراضي محليًا `http://127.0.0.1:3031`. طابق البروتوكول واسم المضيف والمنفذ. |
-| `GEMINI_API_KEY`                                  | مفتاح خادم اختياري لتفسير الأوامر وصياغة شرح النتيجة. المحرك، وليس Gemini، يحسب الأرصدة.                 |
-| `SUPABASE_SERVICE_ROLE_KEY`                       | مفتاح خادم خاص بمسار حذف الحساب فقط. اتركه فارغًا إذا ما كنت تختبر حذف حساب.                              |
-| `SUPABASE_PREVIEW_URL` و`SUPABASE_PRODUCTION_URL` | عنوانا مشروعين منفصلين عند إعداد المعاينة والإنتاج على Vercel. لا يحتاجهما الديمو المحلي.                |
-| `SENTRY_DSN`                                      | إعداد خادم اختياري لمراقبة الأخطاء من دون بيانات الشركة.                                                 |
+| Variable                                          | Purpose                                                                                                                  |
+| ------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| `NEXT_PUBLIC_SUPABASE_URL`                        | Supabase project URL for the current environment.                                                                        |
+| `NEXT_PUBLIC_SUPABASE_ANON_KEY`                   | Supabase publishable key or legacy `anon` key. This isn't a server key.                                                  |
+| `AUTH_APP_ORIGIN`                                 | Application origin without a path. The local default is `http://127.0.0.1:3031`. Match the protocol, hostname, and port. |
+| `GEMINI_API_KEY`                                  | Optional server key for interpreting requests and drafting explanations. The cash engine calculates balances.            |
+| `SUPABASE_SERVICE_ROLE_KEY`                       | Server key used only by the account deletion route. Leave it blank unless you're testing account deletion.               |
+| `SUPABASE_PREVIEW_URL`, `SUPABASE_PRODUCTION_URL` | URLs for separate Supabase projects when configuring Vercel preview and production. Local demo mode doesn't use them.    |
+| `SENTRY_DSN`                                      | Optional server-side error monitoring configuration. It doesn't send company data.                                       |
 
-راجع [دليل التشغيل](docs/OPERATIONS.md) لضبط عناوين إعادة التوجيه، وبريد التأكيد، وعزل البيئات، والمراقبة، والنسخ الاحتياطي. Docker مطلوب فقط إذا اخترت تشغيل حزمة Supabase المحلية لاختبار الترحيلات والصلاحيات. الديمو لا يحتاج إلى Docker.
+See the [operations guide](docs/OPERATIONS.md) for redirect URLs, confirmation email, environment isolation, monitoring, and backups. Docker is required only if you choose to run the local Supabase stack to test migrations and permissions.
 
-## الاختبارات والبناء
+## Checks and production build
 
 ```sh
 npm run lint
@@ -84,31 +84,31 @@ node --test .github/scripts/check-uptime.node-test.mjs
 npm run build
 ```
 
-لتشغيل نسخة الإنتاج محليًا بعد البناء، أوقف خادم التطوير أولًا ثم شغّل الأمر التالي.
+Stop the development server before starting the local preview of the production build.
 
 ```sh
 npm run start -- --hostname 127.0.0.1 --port 3031
 ```
 
-[مسار الصحة](http://127.0.0.1:3031/api/health) يفحص أن التطبيق يستجيب. لا يفحص حالة Supabase أو Gemini. [GitHub Actions](.github/workflows/ci.yml) يبني التطبيق ويشغّل فحوصات الترحيلات والصلاحيات على قاعدة اختبار محلية، ولا ينشر التطبيق.
+The [health endpoint](http://127.0.0.1:3031/api/health) checks whether the app responds. It does not check Supabase or Gemini. [GitHub Actions](.github/workflows/ci.yml) builds the app and checks migrations and permissions against a local test database. It does not deploy the app.
 
-## بنية المستودع
+## Repository structure
 
-المشروع مبني باستخدام **Next.js وReact وTypeScript وTailwind CSS**. محرك السيولة مستقل عن واجهة المستخدم والتخزين، ويحسب القيم بهلالات صحيحة. التقارير تستخدم نتائج المحرك المحفوظة بدل إعادة حسابها.
+FinTwin uses **Next.js, React, TypeScript, and Tailwind CSS**. The cash engine is separate from the UI and storage layers and works in integer halalas. Reports use saved engine results without recalculating them.
 
-| المسار                                                                                                             | المحتوى                                                     |
-| ------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------- |
-| [`app/`](app/)                                                                                                     | الصفحات العربية والإنجليزية ومسارات الخادم.                 |
-| [`modules/cash-engine/`](modules/cash-engine/)                                                                     | المحاكاة الشهرية واختبارات السيناريو المرجعي وقاعدة القرار. |
-| [`modules/inputs/`](modules/inputs/) و[`modules/schemas/`](modules/schemas/)                                       | معالجة Excel والتحقق من المدخلات باستخدام Zod.              |
-| [`modules/cash-lab/`](modules/cash-lab/) و[`modules/twin/`](modules/twin/) و[`modules/reports/`](modules/reports/) | المقارنة البصرية والتوأم والميكروفون وإخراج PDF.            |
-| [`modules/auth/`](modules/auth/) و[`modules/storage/`](modules/storage/)                                           | الجلسات والصلاحيات وواجهات التخزين المحلي وSupabase.        |
-| [`supabase/`](supabase/)                                                                                           | الترحيلات واختبارات عزل الشركات والصلاحيات.                 |
-| [`fixtures/`](fixtures/) و[`messages/`](messages/)                                                                 | بيانات الديمو الوهمية ونصوص اللغتين.                        |
+| Path                                                                                                                   | Contents                                                              |
+| ---------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------- |
+| [`app/`](app/)                                                                                                         | Arabic and English pages and server routes.                           |
+| [`modules/cash-engine/`](modules/cash-engine/)                                                                         | Monthly simulation, golden fixture tests, and the decision rule.      |
+| [`modules/inputs/`](modules/inputs/) and [`modules/schemas/`](modules/schemas/)                                        | Excel parsing and input validation with Zod.                          |
+| [`modules/cash-lab/`](modules/cash-lab/), [`modules/twin/`](modules/twin/), and [`modules/reports/`](modules/reports/) | Visual comparisons, the Cash Twin and microphone, and PDF generation. |
+| [`modules/auth/`](modules/auth/) and [`modules/storage/`](modules/storage/)                                            | Sessions, permissions, and browser and Supabase storage adapters.     |
+| [`supabase/`](supabase/)                                                                                               | Migrations, tenant isolation tests, and permission tests.             |
+| [`fixtures/`](fixtures/) and [`messages/`](messages/)                                                                  | Fictional demo data and localized UI copy.                            |
 
-## وثائق المشروع
+## Project documentation
 
-- [متطلبات المنتج](PRD.md) و[إضافات وضع الحساب](docs/PRD_ADDITIONS.md)
-- [بنية التطبيق](ARCHITECTURE.md) و[متطلبات الأمان](SECURITY.md)
-- [مواصفات الواجهة والتفاعل](docs/design/FinTwin_UI_INTERACTION_SPEC.md) و[لوحة التصميم المرجعية](docs/design/FinTwin_UI.png)
-- [دليل التشغيل](docs/OPERATIONS.md) و[حالة المهام](TASKS.md) و[سجل القرارات](DECISIONS.md)
+- [Product requirements](PRD.md) and [signed-in workspace additions](docs/PRD_ADDITIONS.md)
+- [Architecture](ARCHITECTURE.md) and [security requirements](SECURITY.md)
+- [UI and interaction spec](docs/design/FinTwin_UI_INTERACTION_SPEC.md) and [design reference](docs/design/FinTwin_UI.png)
+- [Operations guide](docs/OPERATIONS.md), [task status](TASKS.md), and [decision log](DECISIONS.md)
