@@ -3,11 +3,11 @@
 Read this file at the start of every task. These rules override your own judgment about what would be "nice to have".
 
 ## Source-of-truth documents
-1. `PRD.md`: what we build and what we do not build. **Wins on product behaviour.**
-2. `ARCHITECTURE.md`: structure and rules. **Wins on structure.**
-3. `SECURITY.md`: security and data rules.
-4. `TASKS.md`: ordered task list. Work on one task at a time.
-5. `DECISIONS.md`: log of approved deviations and ideas.
+1. [PRD.md](PRD.md) defines what we build and what we do not build. **Wins on product behaviour.**
+2. [ARCHITECTURE.md](ARCHITECTURE.md) defines structure and rules. **Wins on structure.**
+3. [SECURITY.md](SECURITY.md) defines security and data rules.
+4. [TASKS.md](TASKS.md) lists tasks in order. Work on one task at a time.
+5. [DECISIONS.md](DECISIONS.md) logs approved deviations and ideas.
 
 If documents conflict, or something is ambiguous, **stop and ask**. Do not guess.
 

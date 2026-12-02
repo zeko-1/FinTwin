@@ -139,7 +139,17 @@ Server routes: `/api/twin/parse` and `/api/twin/explain` (Gemini) and `/api/acco
 ├─ public/fonts/          # Arabic and Latin font files (UI and PDF)
 ├─ messages/ar.json       # UI strings (Arabic)
 ├─ messages/en.json       # UI strings (English)
-└─ AGENTS.md  PRD.md  ARCHITECTURE.md  SECURITY.md  TASKS.md  DECISIONS.md
+├─ README.md
+└─ docs/
+   ├─ AGENTS.md
+   ├─ ARCHITECTURE.md
+   ├─ DECISIONS.md
+   ├─ OPERATIONS.md
+   ├─ PRD.md
+   ├─ PRD_ADDITIONS.md
+   ├─ SECURITY.md
+   ├─ TASKS.md
+   └─ design/            # approved design references and UI interaction spec
 ```
 
 **Dependency direction (ESLint `no-restricted-imports`):**

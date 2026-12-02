@@ -123,4 +123,4 @@ Automatic email confirmation is limited to fictional-data testing locally and in
 - [x] A viewer cannot save, and the owner can export and delete the company on the test project.
 - [ ] Demo mode works from a clean browser with no account.
 
-**Companion files:** [ARCHITECTURE.md](ARCHITECTURE.md), [AGENTS.md](AGENTS.md), [SECURITY.md](SECURITY.md), [TASKS.md](TASKS.md), and [DECISIONS.md](DECISIONS.md). The signed-in requirements incorporate [PRD_ADDITIONS.md](docs/PRD_ADDITIONS.md). The [UI and interaction handoff](docs/design/FinTwin_UI_INTERACTION_SPEC.md) links to the approved design board.
+**Companion files:** [ARCHITECTURE.md](ARCHITECTURE.md), [AGENTS.md](AGENTS.md), [SECURITY.md](SECURITY.md), [TASKS.md](TASKS.md), and [DECISIONS.md](DECISIONS.md). The signed-in requirements incorporate [PRD_ADDITIONS.md](PRD_ADDITIONS.md). The [UI and interaction handoff](design/FinTwin_UI_INTERACTION_SPEC.md) links to the approved design board.

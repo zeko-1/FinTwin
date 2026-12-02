@@ -4,7 +4,7 @@ FinTwin is a cash planning simulator for small and medium-sized businesses. It h
 
 The app supports Saudi riyals (SAR), with Arabic as the default right-to-left interface and English as an option. FinTwin does not move money or connect to bank accounts.
 
-> **Project status** — Use fictional data only. Launching the product or using real company data requires completing the [security checklist](SECURITY.md#15-launch-checklist-signed-in-product) and obtaining the project owner's approval.
+> **Project status** — Use fictional data only. Launching the product or using real company data requires completing the [security checklist](docs/SECURITY.md#15-launch-checklist-signed-in-product) and obtaining the project owner's approval.
 
 ![Design reference for Company Data, Dashboard, Cash Lab, and Saved Decisions](docs/design/FinTwin_UI.png)
 
@@ -48,7 +48,7 @@ The example starts with SAR 200,000 in cash and a reserve of SAR 100,000. The te
 | Buy in month 2          |                         58,000 | Month 2                   |                       144,000 |
 | Buy in month 3          |                        108,000 | None                      |                       144,000 |
 
-**The recommendation for this example is to defer the purchase to month 3 and keep the hiring plan unchanged.** If the customer payment slips to month 4, the month 3 balance under the recommended purchase plan falls to SAR 57,000. Rerun the comparison before committing. The baseline on the Dashboard excludes this growth scenario. See the [demo fixture](fixtures/saudi-distributor.ts) and the [expected results in the product requirements](PRD.md#6-golden-demo-fixture).
+**The recommendation for this example is to defer the purchase to month 3 and keep the hiring plan unchanged.** If the customer payment slips to month 4, the month 3 balance under the recommended purchase plan falls to SAR 57,000. Rerun the comparison before committing. The baseline on the Dashboard excludes this growth scenario. See the [demo fixture](fixtures/saudi-distributor.ts) and the [expected results in the product requirements](docs/PRD.md#6-golden-demo-fixture).
 
 ## What's included
 
@@ -108,7 +108,8 @@ FinTwin uses **Next.js, React, TypeScript, and Tailwind CSS**. The cash engine i
 
 ## Project documentation
 
-- [Product requirements](PRD.md) and [signed-in workspace additions](docs/PRD_ADDITIONS.md)
-- [Architecture](ARCHITECTURE.md) and [security requirements](SECURITY.md)
+- [Coding-agent instructions](docs/AGENTS.md). Read these before making changes to the project.
+- [Product requirements](docs/PRD.md) and [signed-in workspace additions](docs/PRD_ADDITIONS.md)
+- [Architecture](docs/ARCHITECTURE.md) and [security requirements](docs/SECURITY.md)
 - [UI and interaction spec](docs/design/FinTwin_UI_INTERACTION_SPEC.md) and [design reference](docs/design/FinTwin_UI.png)
-- [Operations guide](docs/OPERATIONS.md), [task status](TASKS.md), and [decision log](DECISIONS.md)
+- [Operations guide](docs/OPERATIONS.md), [task status](docs/TASKS.md), and [decision log](docs/DECISIONS.md)

@@ -123,4 +123,4 @@ Applies to all code in this repository. The agent must follow these rules and mu
 - [ ] Preview and production use separate Supabase projects and keys
 - [ ] Human launch sign-off recorded in `DECISIONS.md`
 
-The [T24 prelaunch record](docs/OPERATIONS.md#8-t24-prelaunch-verification) distinguishes test evidence from the remaining production checks. A checked local or synthetic test does not waive any unverified release gate.
+The [T24 prelaunch record](OPERATIONS.md#8-t24-prelaunch-verification) distinguishes test evidence from the remaining production checks. A checked local or synthetic test does not waive any unverified release gate.

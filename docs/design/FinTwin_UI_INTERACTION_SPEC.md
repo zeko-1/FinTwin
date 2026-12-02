@@ -6,7 +6,7 @@
 
 Build the four approved FinTwin screens as a responsive, interactive product. The images define the visual direction, not the data, the implementation or the entire behavior. **The dashboard must feel as responsive as the Cash Lab.** The goal is immediate, meaningful feedback when the user explores data, changes a scenario or saves a decision. The dashboard is reactive to user actions and data updates, not a live bank feed.
 
-Read [PRD.md](../../PRD.md) for product requirements and [ARCHITECTURE.md](../../ARCHITECTURE.md) for calculation, storage and deployment boundaries. This document defines UI behavior. Preserve the existing release scope. Do not turn a mockup artifact, mislabeled value or extra icon into a new feature.
+Read [PRD.md](../PRD.md) for product requirements and [ARCHITECTURE.md](../ARCHITECTURE.md) for calculation, storage and deployment boundaries. This document defines UI behavior. Preserve the existing release scope. Do not turn a mockup artifact, mislabeled value or extra icon into a new feature.
 
 ### How to use the attached references
 
