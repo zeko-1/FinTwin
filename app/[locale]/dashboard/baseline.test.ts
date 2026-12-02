@@ -28,6 +28,21 @@ describe("dashboard baseline", () => {
     });
   });
 
+  it("lets a read-only member see a saved baseline without computing a new one", async () => {
+    const storage = createIndexedDbAdapter();
+    await storage.saveSnapshot(snapshot);
+    const viewer = {
+      listSnapshots: storage.listSnapshots,
+      getRun: storage.getRun,
+    };
+    expect(await loadDashboard(viewer)).toBeNull();
+    expect((await storage.exportCompany(companyId)).runs).toEqual([]);
+    const stored = await loadDashboard(storage);
+    expect(stored).not.toBeNull();
+    expect(await loadDashboard(viewer)).toEqual(stored);
+    expect((await storage.exportCompany(companyId)).runs).toHaveLength(1);
+  });
+
   it("scopes a signed-in baseline to its company and reuses UUID keys", async () => {
     const storage = createIndexedDbAdapter();
     await storage.saveSnapshot(snapshot);

@@ -9,7 +9,14 @@ import {
   contractFixtures,
   fixtureCompanyId,
 } from "@/modules/storage/contract-fixture";
-import { deleteCompanyData, exportCompanyData } from "./actions";
+import {
+  changeCompanyMemberRole,
+  createCompanyInvitation,
+  deleteCompanyData,
+  exportCompanyData,
+  removeCompanyMember,
+  selectCompanyWorkspace,
+} from "./actions";
 
 const mocks = vi.hoisted(() => ({
   companySession: vi.fn(),
@@ -206,5 +213,99 @@ describe("T21 company settings actions", () => {
       ok: false,
       error: "unavailable",
     });
+  });
+});
+
+describe("T22 owner and workspace actions", () => {
+  const cookie = vi.fn();
+  const editorId = "1c3ecf76-2bee-4d16-9f4c-2d7e9572c407";
+  const fixtureToken = "ab".repeat(32);
+  beforeEach(() => {
+    vi.resetAllMocks();
+    mocks.companySession.mockResolvedValue({
+      client,
+      config: { appOrigin: "https://example.invalid" },
+      jar: { set: cookie },
+    });
+    mocks.listCompanies.mockResolvedValue([owner]);
+    mocks.rpc.mockResolvedValue({ data: true, error: null });
+  });
+
+  it("creates only an editor or viewer link containing a fragment, never a query token", async () => {
+    expect(await createCompanyInvitation("ar", companyId, "owner")).toEqual({
+      ok: false,
+      error: "invalid",
+    });
+    expect(mocks.rpc).not.toHaveBeenCalled();
+    mocks.rpc.mockResolvedValueOnce({ data: fixtureToken, error: null });
+    const result = await createCompanyInvitation("ar", companyId, "editor");
+    if (!result.ok) throw new Error("Expected invite link");
+    const url = new URL(result.link);
+    expect(url.pathname).toBe("/ar/settings/invite");
+    expect(url.search).toBe("");
+    expect(url.hash).toBe(`#${fixtureToken}`);
+    expect(mocks.rpc).toHaveBeenCalledExactlyOnceWith("create_invitation", {
+      company_id: companyId,
+      role: "editor",
+    });
+  });
+
+  it.each(["editor", "viewer"] as const)(
+    "does not allow a %s to manage any member",
+    async (role) => {
+      mocks.listCompanies.mockResolvedValue([
+        { ...owner, membership: { companyId, role } },
+      ]);
+      for (const result of await Promise.all([
+        createCompanyInvitation("en", companyId, "viewer"),
+        changeCompanyMemberRole("en", companyId, editorId, "owner"),
+        removeCompanyMember("en", companyId, editorId),
+      ]))
+        expect(result).toEqual({ ok: false, error: "denied" });
+      expect(mocks.rpc).not.toHaveBeenCalled();
+    },
+  );
+
+  it("promotes only through the existing secured role RPC and preserves last-owner errors", async () => {
+    expect(
+      await changeCompanyMemberRole("en", companyId, editorId, "owner"),
+    ).toEqual({ ok: true });
+    expect(mocks.rpc).toHaveBeenCalledExactlyOnceWith("change_member_role", {
+      company_id: companyId,
+      user_id: editorId,
+      role: "owner",
+    });
+    mocks.rpc.mockResolvedValueOnce({
+      data: null,
+      error: { code: "23514", message: "internal" },
+    });
+    expect(await removeCompanyMember("en", companyId, editorId)).toEqual({
+      ok: false,
+      error: "last_owner",
+    });
+    mocks.rpc.mockResolvedValueOnce({ data: null, error: { code: "23514" } });
+    expect(
+      await changeCompanyMemberRole("en", companyId, editorId, "viewer"),
+    ).toEqual({ ok: false, error: "last_owner" });
+  });
+
+  it("changes workspace only if the signed-in member belongs to it", async () => {
+    mocks.listCompanies.mockResolvedValueOnce([]);
+    expect(await selectCompanyWorkspace("ar", otherCompanyId)).toEqual({
+      ok: false,
+      error: "denied",
+    });
+    expect(cookie).not.toHaveBeenCalled();
+    expect(await selectCompanyWorkspace("ar", companyId)).toEqual({ ok: true });
+    expect(cookie).toHaveBeenCalledExactlyOnceWith(
+      "fintwin-company",
+      companyId,
+      expect.objectContaining({
+        httpOnly: true,
+        secure: true,
+        sameSite: "lax",
+      }),
+    );
+    expect(mocks.rpc).not.toHaveBeenCalled();
   });
 });

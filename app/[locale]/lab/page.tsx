@@ -118,7 +118,14 @@ export default async function LabPage({ params, searchParams }: Props) {
           }}
           timeZone="UTC"
         >
-          {workspace.mode === "demo" && query.rerun !== undefined ? (
+          {workspace.mode === "signed-in" && workspace.role === "viewer" ? (
+            <section className="lab-card lab-state">
+              <p role="status">{t("readOnly")}</p>
+              <Link className="lab-button lab-primary" href={paths.dashboard}>
+                {data("navigation.dashboard")}
+              </Link>
+            </section>
+          ) : workspace.mode === "demo" && query.rerun !== undefined ? (
             <RerunScreen
               key={rerun.success ? rerun.data : "invalid"}
               id={rerun.success ? rerun.data : null}

@@ -8,11 +8,21 @@ import {
   setRequestLocale,
 } from "next-intl/server";
 import { routing } from "@/app/locales";
+import { activeMembership } from "@/modules/auth/active-company";
 import { listCompanies, type CompanyMembership } from "@/modules/auth/company";
 import { authPaths } from "@/modules/auth/config";
 import { getVerifiedUser } from "@/modules/auth/identity";
+import { activeCompanyCookieName } from "@/modules/auth/flow-policy";
+import { listCompanyMembers, type CompanyMember } from "@/modules/auth/members";
 import { authStore } from "@/modules/auth/next-server";
-import { deleteCompanyData, exportCompanyData } from "./actions";
+import {
+  changeCompanyMemberRole,
+  createCompanyInvitation,
+  deleteCompanyData,
+  exportCompanyData,
+  removeCompanyMember,
+  selectCompanyWorkspace,
+} from "./actions";
 import { SettingsScreen } from "./settings-screen";
 
 type Props = {
@@ -42,13 +52,26 @@ export default async function SettingsPage({ params, searchParams }: Props) {
     searchParams,
   ]);
   let companyUnavailable = false;
-  let scope: CompanyMembership | undefined;
+  let memberships: CompanyMembership[] = [];
   try {
-    [scope] = await listCompanies(store.client);
+    memberships = await listCompanies(store.client);
   } catch {
     // An unavailable company lookup must not hide account-level rights.
     companyUnavailable = true;
   }
+  const scope = activeMembership(
+    memberships,
+    store.jar.get(activeCompanyCookieName)?.value,
+  );
+  let members: CompanyMember[] | null = null;
+  if (scope) {
+    try {
+      members = await listCompanyMembers(store.client, scope.membership);
+    } catch {
+      // No full roster is inferred when authorization changed mid-request.
+    }
+  }
+  const owner = scope?.membership.role === "owner";
   const status =
     query.status === "account-invalid" ||
     query.status === "account-unavailable" ||
@@ -82,6 +105,37 @@ export default async function SettingsPage({ params, searchParams }: Props) {
         deleteCompanyAction={
           scope?.membership.role === "owner"
             ? deleteCompanyData.bind(null, locale, scope.company.id)
+            : undefined
+        }
+        memberManagement={
+          scope
+            ? {
+                companyId: scope.company.id,
+                actorId: scope.membership.userId,
+                members,
+                invitationRoles: ["editor", "viewer"],
+                createInvitationAction: owner
+                  ? createCompanyInvitation.bind(null, locale, scope.company.id)
+                  : undefined,
+                changeRoleAction: owner
+                  ? changeCompanyMemberRole.bind(null, locale, scope.company.id)
+                  : undefined,
+                removeMemberAction: owner
+                  ? removeCompanyMember.bind(null, locale, scope.company.id)
+                  : undefined,
+              }
+            : undefined
+        }
+        workspaceSelection={
+          scope && memberships.length > 1
+            ? {
+                currentId: scope.company.id,
+                companies: memberships.map(({ company: { id, name } }) => ({
+                  id,
+                  name,
+                })),
+                selectAction: selectCompanyWorkspace.bind(null, locale),
+              }
             : undefined
         }
       />

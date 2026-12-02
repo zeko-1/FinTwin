@@ -46,6 +46,7 @@ export function DataScreen({
   const t = useTranslations("data");
   const onboarding = useTranslations("onboarding");
   const router = useRouter();
+  const readOnly = !!access && !access.storage.saveSnapshot;
   const [store] = useState(access ? newWorkspaceStore : getWorkspaceStore);
   const [readingExcel, setReadingExcel] = useState(false);
   const {
@@ -94,7 +95,12 @@ export function DataScreen({
     excel && draft ? reviewExcelRows(excel.rows, draft.asOfDate, latest) : null;
   return (
     <>
-      {access && !latest && (
+      {readOnly && (
+        <p className="data-card data-empty" role="status">
+          {t("readOnly")}
+        </p>
+      )}
+      {access && !latest && !readOnly && (
         <section
           className="data-card data-empty"
           aria-labelledby="first-snapshot"
@@ -105,52 +111,54 @@ export function DataScreen({
           <p>{onboarding("firstSnapshotBody")}</p>
         </section>
       )}
-      <div className="data-sources">
-        {!access && (
+      {!readOnly && (
+        <div className="data-sources">
+          {!access && (
+            <button
+              className="data-card data-source data-source-demo"
+              type="button"
+              disabled={busy || readingExcel}
+              aria-pressed={source === "demo"}
+              onClick={() => {
+                selectSource(store, "demo");
+                focusField("openingCash");
+              }}
+            >
+              <span className="data-source-icon">
+                <DataIcon name="database" />
+              </span>
+              <span>
+                <strong>{t("actions.loadDemo")}</strong>
+                <span>{t("sources.demo")}</span>
+              </span>
+            </button>
+          )}
+          <ExcelSource
+            active={source === "excel"}
+            disabled={busy}
+            onReadingChange={setReadingExcel}
+            onPreview={(name, rows) => previewExcel(store, name, rows)}
+          />
           <button
-            className="data-card data-source data-source-demo"
+            className="data-card data-source"
             type="button"
             disabled={busy || readingExcel}
-            aria-pressed={source === "demo"}
+            aria-pressed={source === "manual"}
             onClick={() => {
-              selectSource(store, "demo");
+              selectSource(store, "manual");
               focusField("openingCash");
             }}
           >
             <span className="data-source-icon">
-              <DataIcon name="database" />
+              <DataIcon name="pencil" />
             </span>
             <span>
-              <strong>{t("actions.loadDemo")}</strong>
-              <span>{t("sources.demo")}</span>
+              <strong>{t("actions.manual")}</strong>
+              <span>{t("sources.manual")}</span>
             </span>
           </button>
-        )}
-        <ExcelSource
-          active={source === "excel"}
-          disabled={busy}
-          onReadingChange={setReadingExcel}
-          onPreview={(name, rows) => previewExcel(store, name, rows)}
-        />
-        <button
-          className="data-card data-source"
-          type="button"
-          disabled={busy || readingExcel}
-          aria-pressed={source === "manual"}
-          onClick={() => {
-            selectSource(store, "manual");
-            focusField("openingCash");
-          }}
-        >
-          <span className="data-source-icon">
-            <DataIcon name="pencil" />
-          </span>
-          <span>
-            <strong>{t("actions.manual")}</strong>
-            <span>{t("sources.manual")}</span>
-          </span>
-        </button>
-      </div>
+        </div>
+      )}
 
       <div className="data-card data-excel-template">
         <a
@@ -178,6 +186,7 @@ export function DataScreen({
           noValidate
           onSubmit={(event) => {
             event.preventDefault();
+            if (readOnly) return;
             void (
               excel ? saveExcel(store, access) : saveDraft(store, access)
             ).then(() => {
@@ -195,7 +204,10 @@ export function DataScreen({
             });
           }}
         >
-          <fieldset disabled={busy || readingExcel} className="data-form">
+          <fieldset
+            disabled={readOnly || busy || readingExcel}
+            className="data-form"
+          >
             <div className="data-summary">
               {summary.map(({ field, icon }) => (
                 <div
@@ -262,9 +274,9 @@ export function DataScreen({
             </div>
           </fieldset>
         </form>
-      ) : (
+      ) : !readOnly ? (
         <p className="data-card data-empty">{t("chooseSource")}</p>
-      )}
+      ) : null}
 
       <div className="data-footer">
         <p>{access ? onboarding("companyStorage") : t("storageNote")}</p>

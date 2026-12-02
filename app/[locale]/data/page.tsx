@@ -52,6 +52,8 @@ export default async function DataPage({
       </main>
     );
   const company = workspace.mode === "signed-in" ? workspace.company : null;
+  const readOnly =
+    workspace.mode === "signed-in" && workspace.role === "viewer";
   const label = company ? onboarding("openAccount") : t("navigation.home");
 
   return (
@@ -117,7 +119,7 @@ export default async function DataPage({
         >
           <DataScreen
             locale={locale}
-            key={company?.id ?? "demo"}
+            key={company ? `${company.id}:${readOnly}` : "demo"}
             access={
               company
                 ? {
@@ -128,11 +130,9 @@ export default async function DataPage({
                         locale,
                         company.id,
                       ),
-                      saveSnapshot: saveCompanySnapshot.bind(
-                        null,
-                        locale,
-                        company.id,
-                      ),
+                      saveSnapshot: readOnly
+                        ? undefined
+                        : saveCompanySnapshot.bind(null, locale, company.id),
                     },
                   }
                 : undefined

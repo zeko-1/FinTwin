@@ -20,7 +20,7 @@ Remove from "After the hackathon": "shared accountant access" and "cross-device 
 |---|---|---|
 | FR-11 | Sign in and create a company. | A user registers with an email address and password and confirms the address through the signup email. With a verified address, they can sign in, create a company, and land on the Data screen. A visible "Try the demo" path works with no account and fictional data. |
 | FR-12 | Company data is isolated. | A user in company A cannot read or change company B's data by any route, including direct API calls. Saved snapshots and runs are never edited or deleted by members. |
-| FR-13 | Members and roles. | Owners invite people with a one-time link and choose owner, editor or viewer. Viewers cannot save. The last owner cannot be removed. |
+| FR-13 | Members and roles. | Owners invite people as editors or viewers with a one-time link. An owner can promote an existing member to owner after the member joins (D-031). Viewers cannot save. The last owner cannot be removed or demoted. |
 | FR-14 | Same decision on any device. | After signing in on a second device, saved scenarios, runs and PDFs match the first device exactly. |
 | FR-15 | Privacy controls. | Members can export company data. Owners can delete the company. A user can delete their account. The Twin shows what is sent to the AI service and asks for acceptance before first use; the manual path works without it. |
 

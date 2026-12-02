@@ -12,6 +12,8 @@ import {
 } from "react";
 import type { AppLocale } from "@/app/locales";
 import { downloadCompanyJson } from "./company-download";
+import { MembersPanel, type MemberManagement } from "./members-panel";
+import { WorkspacePicker, type WorkspaceSelection } from "./workspace-picker";
 
 const accountStatuses = {
   "account-invalid": "accountStatus.invalid",
@@ -28,6 +30,8 @@ type Props = {
   deleteCompanyAction?: (
     confirmation: string,
   ) => Promise<{ ok: true } | Failure>;
+  memberManagement?: MemberManagement;
+  workspaceSelection?: WorkspaceSelection;
 };
 
 const focus =
@@ -45,6 +49,8 @@ export function SettingsScreen({
   status,
   exportCompanyAction,
   deleteCompanyAction,
+  memberManagement,
+  workspaceSelection,
 }: Props) {
   const t = useTranslations("settings");
   const router = useRouter();
@@ -140,6 +146,14 @@ export function SettingsScreen({
             )}
           </div>
         </header>
+
+        {workspaceSelection && workspaceSelection.companies.length > 1 && (
+          <WorkspacePicker
+            key={workspaceSelection.currentId}
+            selection={workspaceSelection}
+            disabled={busy}
+          />
+        )}
 
         <section
           className={`${outline} ${detail}`}
@@ -256,6 +270,15 @@ export function SettingsScreen({
             </>
           )}
         </section>
+
+        {company && memberManagement && (
+          <MembersPanel
+            key={`${memberManagement.companyId}:${memberManagement.actorId}`}
+            management={memberManagement}
+            canManage={company.role === "owner"}
+            disabled={busy}
+          />
+        )}
 
         <section
           className={`${outline} ${detail}`}

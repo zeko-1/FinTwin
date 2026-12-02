@@ -367,7 +367,7 @@ Priorities follow `PRD.md` section 3: **P0** = T1 to T9, **P1** = T10 to T14, ha
 
 **Verification (2026-12-03):** Lint, typecheck, 424 local tests and the production build passed. The T21 migration was applied only to the approved Sydney test project. All 205 hosted pgTAP assertions passed, including owner transfers, refusal without side effects, shared-record preservation, removal of creator references and invitation revocation. HTTP tests on the local build exported schema-valid JSON, refused a wrong company-name confirmation, then deleted the company and its test account. A separate HTTP test deleted a disposable account with a populated sole-member company and confirmed its old credentials no longer authenticated. Direct readback confirmed both fixtures were absent from the checked Auth and application tables. The service-role environment variable is read only in the account-delete route, and the client bundles and preview logs contained no secret markers. The four localized draft pages rendered over HTTP. Interactive browser inspection and clicking the download button were not verified because the browser host could not connect. The download bytes and filename were covered by a unit test. No dependencies were added and the app was not deployed.
 
-### [ ] T22: Members and roles
+### [x] T22: Members and roles
 **Scope**
 - Settings: list members; create invitation links (shared manually, no emails); accept-invitation page; change role; remove member; last-owner protection.
 - UI disables write actions for viewers (RLS remains the real enforcement).
@@ -378,6 +378,8 @@ Priorities follow `PRD.md` section 3: **P0** = T1 to T9, **P1** = T10 to T14, ha
 - The last owner cannot be removed or demoted.
 
 **Out of scope:** emailing invitations, SSO.
+
+**Verification (2026-12-03):** Lint, typecheck, 472 local tests and the production build passed. All 205 transactional pgTAP assertions passed on the approved Sydney test database, including hash storage, expiry, reuse, role authorization and last-owner protections. The local production app was exercised over HTTP with three disposable accounts. The owner issued editor and viewer links, both invitees joined with the intended roles, reuse failed, and an existing member switched between their two companies. Viewers could not append a snapshot or start a write-based preview. Editors could not manage members. The app refused last-owner demotion and removal, then let the owner promote a joined member who could remove a viewer. Both public invite locales loaded and all disposable records were verified removed. No invitation emails were sent and no dependencies, migration or app deployment were added. Interactive browser and clipboard testing were unavailable because the browser automation host could not connect.
 
 ### [ ] T23: Operations and observability
 **Scope**

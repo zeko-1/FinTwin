@@ -41,10 +41,8 @@ export type WorkspaceStore = StoreApi<Workspace>;
 
 const storage = storageForSession({ mode: "demo" });
 const demo = DEMO_DISTRIBUTOR_SNAPSHOT;
-export type DataStorage = Pick<
-  StorageAdapter,
-  "listSnapshots" | "saveSnapshot"
->;
+export type DataStorage = Pick<StorageAdapter, "listSnapshots"> &
+  Partial<Pick<StorageAdapter, "saveSnapshot">>;
 export type DataAccess = { companyId: string; storage: DataStorage };
 const demoAccess: DataAccess = { companyId: demo.companyId, storage };
 let browserStore: WorkspaceStore | undefined;
@@ -232,6 +230,7 @@ export function cancelDraft(store: WorkspaceStore) {
 }
 
 export async function saveDraft(store: WorkspaceStore, access = demoAccess) {
+  if (!access.storage.saveSnapshot) return;
   const { draft, latest, busy, excel } = store.getState();
   if (!draft || busy || excel) return;
   const result = buildSnapshot(draft, {
@@ -266,6 +265,7 @@ export async function saveDraft(store: WorkspaceStore, access = demoAccess) {
 }
 
 export async function saveExcel(store: WorkspaceStore, access = demoAccess) {
+  if (!access.storage.saveSnapshot) return;
   const { draft, excel, latest, busy } = store.getState();
   if (!draft || !excel || busy) return;
   const reviewed = reviewExcelRows(excel.rows, draft.asOfDate, latest);

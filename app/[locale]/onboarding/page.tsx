@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { hasLocale, NextIntlClientProvider } from "next-intl";
 import {
   getMessages,
@@ -45,6 +45,7 @@ export default async function OnboardingPage({ params, searchParams }: Props) {
         </Link>
       </main>
     );
+  if (workspace.role === "viewer") redirect(authPaths(locale).data);
   const status =
     query.status === "created" ||
     query.status === "invalid-company" ||

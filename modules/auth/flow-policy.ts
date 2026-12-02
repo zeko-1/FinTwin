@@ -1,6 +1,7 @@
 import { z } from "zod";
 
 export const demoCookieName = "fintwin-demo";
+export const activeCompanyCookieName = "fintwin-company";
 export const demoCookieValue = "fictional-v1";
 export const emailCookieName = "fintwin-email-confirmation";
 export const emailTokenSchema = z.string().regex(/^[A-Za-z0-9_-]{20,256}$/u);

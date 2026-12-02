@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { makeAuthClient, sessionCookieName } from "./client";
 import { authConfig, authPaths, type AuthLocale } from "./config";
 import {
+  activeCompanyCookieName,
   demoCookieName,
   demoCookieValue,
   emailCookieName,
@@ -55,6 +56,7 @@ export async function forgetAuthCookies() {
   for (const { name } of jar.getAll()) {
     if (
       serverAuthCookie(name, sessionCookieName) ||
+      name === activeCompanyCookieName ||
       name === demoCookieName ||
       name === emailCookieName
     )

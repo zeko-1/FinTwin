@@ -44,6 +44,7 @@ export function DashboardScreen({
 }) {
   const t = useTranslations("dashboard");
   const shared = useTranslations("data");
+  const readOnly = !!storage && !storage.saveRun;
   const [state, setState] = useState<LoadState>({ kind: "loading" });
   const [attempt, setAttempt] = useState(0);
 
@@ -68,7 +69,12 @@ export function DashboardScreen({
 
   if (state.kind === "ready")
     return (
-      <Dashboard data={state.data} locale={locale} justSaved={justSaved} />
+      <Dashboard
+        data={state.data}
+        locale={locale}
+        justSaved={justSaved}
+        readOnly={readOnly}
+      />
     );
   return (
     <section className="dash-card dash-state">
@@ -76,7 +82,7 @@ export function DashboardScreen({
       {state.kind === "empty" && (
         <>
           <h2>{t("emptyTitle")}</h2>
-          <p>{t("emptyBody")}</p>
+          <p>{t(readOnly ? "readOnlyEmpty" : "emptyBody")}</p>
           <Link className="dash-button" href={`/${locale}/data`}>
             {t("openData")}
           </Link>
@@ -105,10 +111,12 @@ function Dashboard({
   data,
   locale,
   justSaved,
+  readOnly,
 }: {
   data: DashboardData;
   locale: AppLocale;
   justSaved: boolean;
+  readOnly: boolean;
 }) {
   const t = useTranslations("dashboard");
   const shared = useTranslations("data");
@@ -129,7 +137,7 @@ function Dashboard({
 
   return (
     <>
-      {justSaved && (
+      {justSaved && !readOnly && (
         <p className="dash-saved" role="status">
           <DataIcon name="check" />
           {shared("notices.saved")}
@@ -171,10 +179,12 @@ function Dashboard({
           <p>{month(minBalanceMonth)}</p>
         </section>
       </div>
-      <Link className="dash-button dash-lab-cta" href={`/${locale}/lab`}>
-        <DataIcon name="lab" />
-        {t("testDecision")}
-      </Link>
+      {!readOnly && (
+        <Link className="dash-button dash-lab-cta" href={`/${locale}/lab`}>
+          <DataIcon name="lab" />
+          {t("testDecision")}
+        </Link>
+      )}
       <div className="dash-main-grid">
         <Forecast
           locale={locale}
@@ -185,6 +195,7 @@ function Dashboard({
           chooseMonth={chooseMonth}
         />
         <Movements
+          allowComparison={!readOnly}
           rows={movements[selected.month - 1]}
           flags={run.baseline.windowFlags}
           snapshot={snapshot}

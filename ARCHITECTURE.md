@@ -101,7 +101,7 @@ Server routes: `/api/twin/parse` and `/api/twin/explain` (Gemini) and `/api/acco
 │  ├─ [locale]/
 │  │  ├─ login/           # sign in, demo-mode entry
 │  │  ├─ onboarding/      # create company, import local data
-│  │  ├─ settings/        # company, members and roles, privacy, export, delete
+│  │  ├─ settings/        # company, members and roles, invite acceptance, privacy, export, delete
 │  │  ├─ legal/           # privacy policy, terms (DRAFT until legal review)
 │  │  ├─ data/            # Screen 1 · البيانات
 │  │  ├─ dashboard/       # Screen 2 · نظرة عامة
@@ -407,13 +407,13 @@ create index on runs (scenario_id);
 
 **RPCs (`SECURITY DEFINER`, explicit `search_path`)**
 - `create_company(name)`: inserts the company and the caller's owner membership atomically.
-- `create_invitation(company_id, role)`: owner only; returns a one-time token (stored as hash); expires in 7 days.
+- `create_invitation(company_id, role)`: owner only, for the editor or viewer role; returns a one-time token (stored as hash); expires in 7 days. Owner promotion is an explicit role change on an existing member (D-031).
 - `accept_invitation(token)`: validates the hash and expiry, creates the membership, marks the invitation used.
 - `change_member_role` and `remove_member`: owner only; cannot remove or demote the last owner.
 - `delete_company(company_id)`: owner only; deletes the company and all its rows.
 - `consume_ai_quota(daily_limit)`: atomically increments the caller's daily count and returns whether the call is allowed.
 
-Invitations are **links the owner shares manually**. The app sends no email invitations, which keeps the service-role key out of invite flows.
+Invitations are **links the owner shares manually**. The token is a URL fragment, never a server-rendered path or query value. The recipient signs in and then explicitly redeems it through a same-origin Server Action, which runs under their verified session. The app sends no email invitations and never uses the service-role key in this flow. A workspace preference is revalidated against the current user's memberships before each page uses it.
 
 ### 8.6 Data rights, retention and deletion
 - **Export:** any member can download their company's data as JSON (`exportCompany`).

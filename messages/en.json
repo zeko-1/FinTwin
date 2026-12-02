@@ -50,6 +50,20 @@
       "invalidTerms": "Select the test-use terms checkbox to continue."
     }
   },
+  "invite": {
+    "title": "Company invitation",
+    "reading": "Reading the invitation link…",
+    "invalid": "This invitation is invalid, has expired, or has already been used.",
+    "signInHint": "Keep this tab open. Sign in or create an account in the new tab and accept the test-use terms. Then return here and check your sign-in.",
+    "openSignIn": "Open sign-in in a new tab",
+    "recheck": "Check my sign-in",
+    "checking": "Checking sign-in…",
+    "confirmHint": "Accept the invitation to join the company with the role the sender chose.",
+    "accept": "Accept invitation",
+    "accepting": "Accepting invitation…",
+    "accepted": "Invitation accepted. Opening company data…",
+    "unavailable": "The invitation could not be accepted right now. Try again."
+  },
   "onboarding": {
     "createTitle": "Create a company",
     "createIntro": "Enter the company name to open its workspace.",
@@ -97,6 +111,47 @@
       "owner": "Owner",
       "editor": "Editor",
       "viewer": "Viewer"
+    },
+    "workspace": {
+      "title": "Company workspace",
+      "choose": "Choose a company",
+      "open": "Open workspace",
+      "switching": "Opening the workspace…",
+      "failed": "The workspace could not be opened. Refresh the list and try again."
+    },
+    "members": {
+      "title": "Members and roles",
+      "unavailable": "Membership details could not be loaded. Refresh and try again.",
+      "selfOnly": "You can see your own membership. Only company owners can see and manage the full list.",
+      "you": "You",
+      "memberId": "Member ID",
+      "lastOwner": "The last owner cannot be removed or given a different role.",
+      "newRole": "New role",
+      "saveRole": "Save role",
+      "remove": "Remove member",
+      "removeHint": "This member will lose access to the company workspace.",
+      "removeSelfHint": "This will remove your access to the company workspace.",
+      "confirmRemove": "Confirm removal",
+      "roleSaved": "The member’s role was saved.",
+      "memberRemoved": "The member was removed.",
+      "saving": "Saving the membership change…",
+      "inviteTitle": "Invite a member",
+      "inviteHint": "Share the link directly with the intended person. It expires after 7 days or once someone joins through it. FinTwin does not send email.",
+      "promoteAfterJoin": "To add another owner, invite them as an editor or viewer, then change their role after they join.",
+      "inviteRole": "Role for the invited member",
+      "chooseRole": "Choose a role",
+      "createInvite": "Create invitation link",
+      "inviting": "Creating the invitation link…",
+      "inviteLink": "New invitation link",
+      "copyInvite": "Copy link",
+      "copied": "Link copied.",
+      "copyManually": "The link is selected. Copy it manually from the field.",
+      "errors": {
+        "invalid": "The details could not be confirmed. Refresh the member list and try again.",
+        "denied": "Only a current owner can manage members and invitations.",
+        "last_owner": "The company must keep an owner. Refresh the list and appoint another owner first.",
+        "unavailable": "The request could not be completed. Try again."
+      }
     },
     "noCompany": "There is no company workspace to export or delete.",
     "exportHint": "Download the company’s saved snapshots, scenarios, and runs as JSON.",
@@ -157,6 +212,7 @@
   },
   "data": {
     "title": "Company Data",
+    "readOnly": "You can view company data. Viewers cannot edit it or save a new snapshot.",
     "company": "Demo distributor",
     "description": "Review the opening balance, reserve, and scheduled movements before confirming.",
     "demoOnly": "Fictional data only",
@@ -305,6 +361,7 @@
     }
   },
   "dashboard": {
+    "readOnlyEmpty": "There is no saved forecast to display. Ask an owner or editor to prepare it.",
     "testDecision": "Test a decision",
     "testReceipt": "Test a different collection date",
     "title": "Dashboard",
@@ -349,6 +406,7 @@
   },
   "lab": {
     "title": "Cash Lab",
+    "readOnly": "You can view company data and saved decisions. Viewers cannot create or save comparisons.",
     "description": "Test a decision and compare projected month-end balances without changing company data.",
     "emptyTitle": "No company data to test yet",
     "emptyBody": "Confirm your company data, then return to the Lab to test a decision.",

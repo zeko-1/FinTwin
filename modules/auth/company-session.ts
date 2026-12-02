@@ -1,7 +1,9 @@
 import { redirect } from "next/navigation";
+import { activeMembership } from "./active-company";
 import { listCompanies } from "./company";
 import { authPaths, type AuthLocale } from "./config";
 import { getVerifiedUser } from "./identity";
+import { activeCompanyCookieName } from "./flow-policy";
 import { authStore, isDemoWorkspace, mayUseAuthOrigin } from "./next-server";
 import { readOrCreateProfile } from "./profile";
 
@@ -38,10 +40,14 @@ export async function companyPage(locale: AuthLocale) {
   }
   if (!store) redirect(authPaths(locale).login);
   try {
-    const [current] = await listCompanies(store.client);
+    const current = activeMembership(
+      await listCompanies(store.client),
+      store.jar.get(activeCompanyCookieName)?.value,
+    );
     return {
       mode: "signed-in",
       company: current?.company ?? null,
+      role: current?.membership.role ?? null,
       aiNoticeAccepted: !!store.profile.aiNoticeAcceptedAt,
     } as const;
   } catch {
@@ -53,6 +59,7 @@ export async function workspacePage(locale: AuthLocale) {
   if (await isDemoWorkspace()) return { mode: "demo" } as const;
   const workspace = await companyPage(locale);
   if (workspace.mode === "unavailable") return workspace;
-  if (!workspace.company) redirect(authPaths(locale).onboarding);
-  return { ...workspace, company: workspace.company };
+  if (!workspace.company || !workspace.role)
+    redirect(authPaths(locale).onboarding);
+  return { ...workspace, company: workspace.company, role: workspace.role };
 }

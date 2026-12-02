@@ -191,6 +191,12 @@ Purpose: record anything that deviates from, or is not covered by, `PRD.md`, `AR
 - The verified self-service route uses the server-only Auth admin credential for hard deletion. The database serializes against ownership and membership changes and applies the checks and cascade in the same transaction. A friendly read-only precheck is not the authorization boundary.
 - Draft pages describe the planned retention policy and backup review only. No final legal notice, real-data use or deployment is approved.
 
+### D-031: Promote existing members to owner instead of issuing owner links
+
+- Approved by the human on 2026-12-03 for T22. The original FR-13 allowed an owner invitation while the existing database explicitly limited invitations to editor and viewer. Keep that limit. A current owner may promote a specific member after they have joined.
+- Use existing RLS and owner-only RPCs. Owners see their own company's roster. Other roles see only their own row, without access to accounts' email addresses. The new workspace preference never grants membership or write access.
+- Keep the token out of the invite page's HTTP URL and persistent browser storage. Share the link manually, sign in separately if needed, and explicitly accept in the original invite tab. The existing seven-day expiry, one-time redemption and last-owner protections are unchanged.
+
 ## Pending human decisions (record the answer here)
 
 - **Data region** for the Supabase production project (choose before creating it): ______

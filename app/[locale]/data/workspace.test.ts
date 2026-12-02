@@ -12,6 +12,21 @@ import {
 
 afterEach(() => vi.unstubAllGlobals());
 
+it("keeps a viewer's data unchanged when no write capability was supplied", async () => {
+  const snapshot = DEMO_DISTRIBUTOR_SNAPSHOT;
+  const storage = { listSnapshots: vi.fn().mockResolvedValue([snapshot]) };
+  const access = { companyId: snapshot.companyId, storage };
+  const store = newWorkspaceStore();
+  await loadLatest(store, access);
+  updateField(store, "openingCash", "100");
+  await saveDraft(store, access);
+  expect(store.getState().latest).toEqual(snapshot);
+  expect(store.getState().notice).not.toBe("saved");
+  expect(storage.listSnapshots).toHaveBeenCalledExactlyOnceWith(
+    snapshot.companyId,
+  );
+});
+
 it("saves a first manual snapshot and appends changes without touching the demo", async () => {
   vi.stubGlobal("indexedDB", new IDBFactory());
   const storage = createIndexedDbAdapter();

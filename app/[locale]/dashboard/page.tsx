@@ -53,6 +53,8 @@ export default async function DashboardPage({ params, searchParams }: Props) {
       </main>
     );
   const company = workspace.mode === "signed-in" ? workspace.company : null;
+  const readOnly =
+    workspace.mode === "signed-in" && workspace.role === "viewer";
   const label = company ? onboarding("openAccount") : data("navigation.home");
 
   return (
@@ -117,7 +119,7 @@ export default async function DashboardPage({ params, searchParams }: Props) {
           <DashboardScreen
             locale={locale}
             justSaved={query.saved === "1"}
-            key={company?.id ?? "demo"}
+            key={company ? `${company.id}:${readOnly}` : "demo"}
             companyId={company?.id}
             storage={
               company
@@ -128,16 +130,16 @@ export default async function DashboardPage({ params, searchParams }: Props) {
                       company.id,
                     ),
                     getRun: getCompanyBaseline.bind(null, locale, company.id),
-                    saveScenario: saveCompanyBaselineScenario.bind(
-                      null,
-                      locale,
-                      company.id,
-                    ),
-                    saveRun: saveCompanyBaselineRun.bind(
-                      null,
-                      locale,
-                      company.id,
-                    ),
+                    saveScenario: readOnly
+                      ? undefined
+                      : saveCompanyBaselineScenario.bind(
+                          null,
+                          locale,
+                          company.id,
+                        ),
+                    saveRun: readOnly
+                      ? undefined
+                      : saveCompanyBaselineRun.bind(null, locale, company.id),
                   }
                 : undefined
             }

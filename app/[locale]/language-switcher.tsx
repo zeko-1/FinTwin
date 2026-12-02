@@ -2,8 +2,50 @@
 
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
+import { useSyncExternalStore } from "react";
 import { directionFor, type AppLocale } from "../locales";
+import { invitationTokenFromFragment } from "./settings/invite/contract";
 import { changeLoginLocale } from "./login/actions";
+
+function subscribeToFragment(notify: () => void) {
+  window.addEventListener("hashchange", notify);
+  return () => window.removeEventListener("hashchange", notify);
+}
+
+function currentInviteToken() {
+  return invitationTokenFromFragment(window.location.hash);
+}
+
+function serverInviteToken() {
+  return null;
+}
+
+function InviteLanguageLink({
+  target,
+  label,
+  className,
+}: {
+  target: AppLocale;
+  label: string;
+  className: string;
+}) {
+  const token = useSyncExternalStore(
+    subscribeToFragment,
+    currentInviteToken,
+    serverInviteToken,
+  );
+  return (
+    <a
+      href={`/${target}/settings/invite${token ? `#${token}` : ""}`}
+      hrefLang={target}
+      lang={target}
+      dir={directionFor(target)}
+      className={className}
+    >
+      {label}
+    </a>
+  );
+}
 
 export function LanguageSwitcher({
   locale,
@@ -19,6 +61,15 @@ export function LanguageSwitcher({
   const href = `/${target}${path}${query ? `?${query}` : ""}`;
   const controlStyle =
     "inline-flex min-h-11 items-center rounded-lg border border-soil/50 bg-accent ps-4 pe-4 text-sm font-medium transition-colors hover:bg-accent/75 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-soil motion-reduce:transition-none";
+
+  if (path === "/settings/invite" || path === "/settings/invite/")
+    return (
+      <InviteLanguageLink
+        target={target}
+        label={label}
+        className={controlStyle}
+      />
+    );
 
   if (path === "/login" || path === "/login/") {
     const mode = params.get("mode") === "signup" ? "signup" : undefined;

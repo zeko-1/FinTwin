@@ -43,6 +43,7 @@ export async function applyAuthProxy(
   if (!locale) return plain();
   const routes = authPaths(locale);
   const isLogin = path === routes.login || path === `${routes.login}/`;
+  const isInvite = path === routes.invite || path === `${routes.invite}/`;
   const signedInRoute = [
     routes.onboarding,
     routes.data,
@@ -51,7 +52,7 @@ export async function applyAuthProxy(
     routes.settings,
   ].some((route) => path === route || path === `${route}/`);
   const workspace = demoWorkspacePath(path);
-  if (!isLogin && !workspace && !signedInRoute) return plain();
+  if (!isLogin && !isInvite && !workspace && !signedInRoute) return plain();
   const demo = request.cookies.get(demoCookieName)?.value === demoCookieValue;
   if (workspace && demo) return plain();
 

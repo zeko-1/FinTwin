@@ -19,12 +19,14 @@ export function Movements({
   snapshot,
   selected,
   locale,
+  allowComparison = true,
 }: {
   rows: readonly Transaction[];
   flags: PlanResult["windowFlags"];
   snapshot: Snapshot;
   selected: PlanResult["months"][number];
   locale: AppLocale;
+  allowComparison?: boolean;
 }) {
   const t = useTranslations("dashboard");
   const shared = useTranslations("data");
@@ -113,7 +115,8 @@ export function Movements({
                   </div>
                 </dl>
                 {row.direction === "receipt" &&
-                  row.flexibility === "flexible" && (
+                  row.flexibility === "flexible" &&
+                  allowComparison && (
                     <Link
                       className="dash-receipt-link"
                       href={`/${locale}/lab?receipt=${encodeURIComponent(row.id)}`}

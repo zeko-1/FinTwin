@@ -20,8 +20,9 @@ export type DashboardData = {
 };
 export type DashboardStorage = Pick<
   StorageAdapter,
-  "listSnapshots" | "getRun" | "saveScenario" | "saveRun"
->;
+  "listSnapshots" | "getRun"
+> &
+  Partial<Pick<StorageAdapter, "saveScenario" | "saveRun">>;
 
 async function fingerprint(parts: readonly string[]): Promise<string> {
   const input = new TextEncoder().encode(JSON.stringify(parts));
@@ -93,6 +94,7 @@ export async function loadDashboard(
   const runId = signedIn ? uuidFromHash(runKey) : `baseline-run:${runKey}`;
   let run = await storage.getRun(runId);
   if (!run) {
+    if (!storage.saveScenario || !storage.saveRun) return null;
     const scenario: Scenario = {
       id: scenarioId,
       companyId: snapshot.companyId,
