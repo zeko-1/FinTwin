@@ -1,0 +1,54 @@
+import { createStore } from "zustand/vanilla";
+import type { RunResult } from "@/modules/schemas";
+import { blankDraft, type DraftErrors, type LabDraft } from "./draft";
+
+type Workspace = {
+  snapshotId: string | null;
+  receiptRequest: string | null;
+  draft: LabDraft;
+  errors: DraftErrors;
+  confirmed: boolean;
+  busy: boolean;
+  failed: boolean;
+  run: RunResult | null;
+  dirty: boolean;
+  month: number;
+  alternative: number | null;
+};
+
+export function newWorkspace(snapshotId: string | null = null): Workspace {
+  return {
+    snapshotId,
+    receiptRequest: null,
+    draft: blankDraft(),
+    errors: {},
+    confirmed: false,
+    busy: false,
+    failed: false,
+    run: null,
+    dirty: false,
+    month: 1,
+    alternative: null,
+  };
+}
+
+const createWorkspace = () => createStore<Workspace>(() => newWorkspace());
+let browserStore: ReturnType<typeof createWorkspace> | undefined;
+export function getLabWorkspace() {
+  return typeof window === "undefined"
+    ? createWorkspace()
+    : (browserStore ??= createWorkspace());
+}
+
+export function editDraft(
+  store: ReturnType<typeof createWorkspace>,
+  draft: LabDraft,
+) {
+  store.setState(({ run }) => ({
+    draft,
+    errors: {},
+    confirmed: false,
+    failed: false,
+    dirty: run !== null,
+  }));
+}

@@ -132,8 +132,7 @@ export function simulate(
 ): PlanResult {
   const { schedule, windowFlags } = makeSchedule(snapshot, overrides);
   let opening = snapshot.openingCash;
-  let firstBreachMonth: number | null = null;
-  let drivers: Movement[] = [];
+  const breaches: { month: number; drivers: Movement[] }[] = [];
 
   const months = schedule.map((movements, index) => {
     const month = index + 1;
@@ -146,10 +145,8 @@ export function simulate(
     }
 
     const closing = safeHalalas(opening + (receipts - payments));
-    if (firstBreachMonth === null && closing < snapshot.reserve) {
-      firstBreachMonth = month;
-      drivers = movements;
-    }
+    if (closing < snapshot.reserve)
+      breaches.push({ month, drivers: movements });
     const result = { month, opening, receipts, payments, closing };
     opening = closing;
     return result;
@@ -160,11 +157,12 @@ export function simulate(
   );
   return {
     months,
-    firstBreachMonth,
+    firstBreachMonth: breaches[0]?.month ?? null,
     minBalance: minimum.closing,
     minBalanceMonth: minimum.month,
     endingCash: opening,
-    drivers,
+    drivers: breaches[0]?.drivers ?? [],
+    breaches,
     windowFlags,
   };
 }

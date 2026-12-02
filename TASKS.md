@@ -122,7 +122,7 @@ Priorities follow `PRD.md` section 3: **P0** = T1 to T9, **P1** = T10 to T14, ha
 
 **Out of scope:** Cash Lab, 3D, AI.
 
-### [ ] T7: Cash Lab with manual controls and 2D comparison (`مختبر السيولة`)
+### [~] T7: Cash Lab with manual controls and 2D comparison (`مختبر السيولة`)
 **Scope**
 - `/lab`: manual controls to move a receipt, add recurring hiring cost, add a one-time purchase, choose locked items, mark the one movable purchase, set the permitted search range, then run.
 - 2D chart and table: tested vs alternatives, same selected month in both series, common reserve line, exact SAR amounts, source transactions for each breach, minimum labelled as lowest month-end balance across six months.

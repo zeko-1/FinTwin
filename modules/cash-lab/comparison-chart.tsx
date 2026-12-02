@@ -1,0 +1,141 @@
+"use client";
+
+import {
+  CartesianGrid,
+  Line,
+  LineChart,
+  ReferenceDot,
+  ReferenceLine,
+  ResponsiveContainer,
+  XAxis,
+  YAxis,
+} from "recharts";
+import type { PlanResult } from "@/modules/schemas";
+
+type Props = {
+  tested: PlanResult;
+  alternative?: PlanResult;
+  reserve: number;
+  month: number;
+  rtl: boolean;
+  chartLabel: string;
+  formatAxis: (halalas: number) => string;
+  chooseMonth: (month: number) => void;
+};
+
+export function ComparisonChart({
+  tested,
+  alternative,
+  reserve,
+  month,
+  rtl,
+  chartLabel,
+  formatAxis,
+  chooseMonth,
+}: Props) {
+  const data = tested.months.map((row, index) => ({
+    month: row.month,
+    tested: row.closing,
+    alternative: alternative?.months[index].closing,
+  }));
+  const selected = data.find((row) => row.month === month) ?? data[0];
+  return (
+    <div className="lab-plot" role="group" aria-label={chartLabel}>
+      <ResponsiveContainer
+        width="100%"
+        height="100%"
+        initialDimension={{ width: 280, height: 220 }}
+      >
+        <LineChart
+          data={data}
+          accessibilityLayer={false}
+          margin={{
+            top: 14,
+            right: rtl ? 3 : 13,
+            left: rtl ? 13 : 3,
+            bottom: 0,
+          }}
+          onClick={({ activeLabel }) => {
+            if (data.some(({ month }) => month === Number(activeLabel)))
+              chooseMonth(Number(activeLabel));
+          }}
+        >
+          <CartesianGrid
+            vertical={false}
+            stroke="#70584d"
+            strokeOpacity={0.55}
+          />
+          <XAxis
+            dataKey="month"
+            interval={0}
+            reversed={rtl}
+            axisLine={false}
+            tickLine={false}
+            tickMargin={6}
+            tick={{ fill: "#f4e9dc", fontSize: 12 }}
+          />
+          <YAxis
+            orientation={rtl ? "right" : "left"}
+            width={rtl ? 54 : 46}
+            allowDecimals={false}
+            domain={["auto", "auto"]}
+            axisLine={false}
+            tickLine={false}
+            tick={{ fill: "#f4e9dc", fontSize: 11 }}
+            tickFormatter={formatAxis}
+          />
+          <ReferenceLine
+            y={reserve}
+            stroke="#f5efc6"
+            strokeWidth={2}
+            strokeDasharray="6 5"
+            ifOverflow="extendDomain"
+          />
+          <ReferenceLine x={month} stroke="#f4e9dc" strokeOpacity={0.38} />
+          <Line
+            dataKey="tested"
+            type="linear"
+            stroke="#e4a9a9"
+            strokeWidth={2.5}
+            strokeDasharray="7 3"
+            dot={{ r: 3, fill: "#42232a", stroke: "#e4a9a9", strokeWidth: 2 }}
+            isAnimationActive={false}
+          />
+          {alternative && (
+            <Line
+              dataKey="alternative"
+              type="linear"
+              stroke="#a5bcd6"
+              strokeWidth={3}
+              dot={{
+                r: 4,
+                fill: "#a5bcd6",
+                stroke: "#243953",
+                strokeWidth: 1.5,
+              }}
+              isAnimationActive={false}
+            />
+          )}
+          {selected.alternative !== undefined && (
+            <ReferenceDot
+              x={month}
+              y={selected.alternative}
+              r={7}
+              stroke="#243953"
+              strokeWidth={2}
+              fill="#a5bcd6"
+            />
+          )}
+          <ReferenceDot
+            x={month}
+            y={selected.tested}
+            r={6}
+            stroke="#e4a9a9"
+            strokeWidth={2}
+            fill="#42232a"
+          />
+        </LineChart>
+      </ResponsiveContainer>
+    </div>
+  );
+}

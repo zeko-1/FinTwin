@@ -60,6 +60,16 @@ const windowFlagSchema = z
   })
   .readonly();
 
+const breachSchema = z
+  .strictObject({
+    month: monthSchema,
+    drivers: z.array(driverSchema).readonly(),
+  })
+  .refine(({ month, drivers }) =>
+    drivers.every((driver) => driver.month === month),
+  )
+  .readonly();
+
 export const planResultSchema = z
   .strictObject({
     months: z
@@ -74,8 +84,19 @@ export const planResultSchema = z
     minBalanceMonth: monthSchema,
     endingCash: halalasSchema,
     drivers: z.array(driverSchema).readonly(),
+    breaches: z.array(breachSchema).max(HORIZON_MONTHS).readonly().optional(),
     windowFlags: z.array(windowFlagSchema).readonly(),
   })
+  .refine(
+    ({ breaches, firstBreachMonth }) =>
+      breaches === undefined ||
+      ((breaches[0]?.month ?? null) === firstBreachMonth &&
+        breaches.every(
+          ({ month }, index) =>
+            index === 0 || month > breaches[index - 1].month,
+        )),
+    { path: ["breaches"] },
+  )
   .readonly();
 
 const optionFields = { movableMonth: monthSchema, plan: planResultSchema };

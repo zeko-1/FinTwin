@@ -1,0 +1,204 @@
+"use client";
+
+import Link from "next/link";
+import { useTranslations } from "next-intl";
+import { useEffect, useState, type FormEvent } from "react";
+import { useStore } from "zustand";
+import type { AppLocale } from "@/app/locales";
+import { formatSar, halalasToSar } from "@/modules/cash-engine/money";
+import { LabComparison } from "@/modules/cash-lab/comparison";
+import { NextStepCard } from "@/modules/cash-lab/next-step-card";
+import type { Snapshot } from "@/modules/schemas";
+import { createIndexedDbAdapter } from "@/modules/storage";
+import { monthLabel } from "../dashboard/labels";
+import { parseDraft, receiptFields } from "./draft";
+import { ManualForm } from "./manual-form";
+import { loadLabSnapshot, runLabPreview } from "./preview";
+import { editDraft, getLabWorkspace, newWorkspace } from "./workspace";
+
+type Load =
+  | { kind: "loading" | "empty" | "error" }
+  | { kind: "ready"; snapshot: Snapshot };
+
+export function LabScreen({
+  locale,
+  receiptId,
+}: {
+  locale: AppLocale;
+  receiptId: string | null;
+}) {
+  const t = useTranslations("lab");
+  const shared = useTranslations("data");
+  const [state, setState] = useState<Load>({ kind: "loading" });
+  const [attempt, setAttempt] = useState(0);
+  const [store] = useState(getLabWorkspace);
+  const workspace = useStore(store);
+
+  useEffect(() => {
+    let current = true;
+    loadLabSnapshot(createIndexedDbAdapter()).then(
+      (snapshot) => {
+        if (!current) return;
+        if (!snapshot) {
+          store.setState(newWorkspace());
+          setState({ kind: "empty" });
+          return;
+        }
+        if (store.getState().snapshotId !== snapshot.id)
+          store.setState(newWorkspace(snapshot.id));
+        if (receiptId && store.getState().receiptRequest !== receiptId) {
+          const fields = receiptFields(snapshot, receiptId);
+          if (fields.receiptId) {
+            editDraft(store, { ...store.getState().draft, ...fields });
+            store.setState({ receiptRequest: receiptId });
+          }
+        }
+        setState({ kind: "ready", snapshot });
+      },
+      () => {
+        if (current) setState({ kind: "error" });
+      },
+    );
+    return () => {
+      current = false;
+    };
+  }, [attempt, receiptId, store]);
+
+  if (state.kind !== "ready")
+    return (
+      <section className="lab-card lab-state">
+        {state.kind === "loading" && <p role="status">{shared("loading")}</p>}
+        {state.kind === "empty" && (
+          <>
+            <h2>{t("emptyTitle")}</h2>
+            <p>{t("emptyBody")}</p>
+            <Link className="lab-button lab-primary" href={`/${locale}/data`}>
+              {t("openData")}
+            </Link>
+          </>
+        )}
+        {state.kind === "error" && (
+          <>
+            <p role="alert">{shared("notices.loadFailed")}</p>
+            <button
+              className="lab-button lab-primary"
+              type="button"
+              onClick={() => {
+                setState({ kind: "loading" });
+                setAttempt((prior) => prior + 1);
+              }}
+            >
+              {shared("actions.retry")}
+            </button>
+          </>
+        )}
+      </section>
+    );
+
+  const { snapshot } = state;
+  const {
+    draft,
+    errors,
+    confirmed,
+    busy,
+    failed,
+    run,
+    dirty,
+    month,
+    alternative,
+  } = workspace;
+  const money = (value: number) => formatSar(value, locale);
+  const compact = new Intl.NumberFormat(locale, {
+    notation: "compact",
+    numberingSystem: "latn",
+    maximumFractionDigits: 1,
+  });
+  const reserve = run?.explanationFacts.reserveHalalas;
+
+  async function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const active = store.getState();
+    if (!active.confirmed || active.busy || active.snapshotId !== snapshot.id)
+      return;
+    const result = parseDraft(active.draft, snapshot);
+    if (result.errors) {
+      const form = event.currentTarget;
+      store.setState({ errors: result.errors, failed: false });
+      requestAnimationFrame(() =>
+        form.querySelector<HTMLElement>("[aria-invalid='true']")?.focus(),
+      );
+      return;
+    }
+    store.setState({ busy: true, errors: {}, failed: false });
+    try {
+      const stored = await runLabPreview(
+        createIndexedDbAdapter(),
+        snapshot,
+        result.overrides,
+      );
+      if (store.getState().snapshotId !== snapshot.id) return;
+      store.setState({
+        run: stored,
+        busy: false,
+        dirty: store.getState().draft !== active.draft,
+        month: 1,
+        alternative:
+          stored.recommended?.movableMonth ??
+          stored.options[0]?.movableMonth ??
+          null,
+      });
+      requestAnimationFrame(() => {
+        const heading = document.getElementById("lab-result-heading");
+        heading?.focus({ preventScroll: true });
+        heading?.scrollIntoView({ block: "start" });
+      });
+    } catch {
+      if (store.getState().snapshotId === snapshot.id)
+        store.setState({ failed: true, busy: false });
+    }
+  }
+
+  return (
+    <div className="lab-flow">
+      <ManualForm
+        {...{ snapshot, locale, draft, errors, busy, confirmed }}
+        onEdit={(next) => editDraft(store, next)}
+        onConfirm={(value) => store.setState({ confirmed: value })}
+        onRun={submit}
+      />
+      {failed && (
+        <p className="lab-run-notice lab-error" role="alert">
+          {t("runFailed")}
+        </p>
+      )}
+      {run && typeof reserve === "number" && (
+        <div className="lab-run" key={run.id}>
+          {dirty && (
+            <p className="lab-run-notice" role="status">
+              {t("previousRun")}
+            </p>
+          )}
+          <LabComparison
+            run={run}
+            reserve={reserve}
+            month={month}
+            optionMonth={alternative}
+            money={money}
+            rtl={locale === "ar"}
+            label={(offset) => monthLabel(snapshot.asOfDate, offset, locale)}
+            formatAxis={(value) =>
+              Number.isSafeInteger(value)
+                ? compact.format(halalasToSar(value))
+                : ""
+            }
+            chooseMonth={(value) => store.setState({ month: value })}
+            chooseAlternative={(value) =>
+              store.setState({ alternative: value })
+            }
+          />
+          <NextStepCard run={run} money={money} />
+        </div>
+      )}
+    </div>
+  );
+}

@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { useTranslations } from "next-intl";
 import type { AppLocale } from "@/app/locales";
 import { formatSar } from "@/modules/cash-engine/money";
@@ -111,6 +112,15 @@ export function Movements({
                     </dd>
                   </div>
                 </dl>
+                {row.direction === "receipt" &&
+                  row.flexibility === "flexible" && (
+                    <Link
+                      className="dash-receipt-link"
+                      href={`/${locale}/lab?receipt=${encodeURIComponent(row.id)}`}
+                    >
+                      {t("testReceipt")}
+                    </Link>
+                  )}
               </details>
             </li>
           ))}

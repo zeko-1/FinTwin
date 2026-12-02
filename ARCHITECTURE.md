@@ -190,6 +190,7 @@ PlanResult {
   firstBreachMonth: number | null     // first month with closing < reserve
   minBalance, minBalanceMonth, endingCash,
   drivers: { transactionId, label, month, amount, direction }[], // movements behind the first breach
+  breaches?: { month, drivers: PlanResult["drivers"] }[], // all below-reserve months; absent in older runs (D-017)
   windowFlags: { transactionId, expectedDate, reason: "onOrBeforeAsOf" | "rolledForward" | "outsideWindow",
                  firstProjectedMonth: number | null }[] // null means there are no occurrences in the projection
 }
@@ -293,6 +294,8 @@ interface StorageAdapter {
 Every object read from either implementation is zod-validated.
 
 In demo mode, a snapshot's dashboard projection is saved as an append-only run under its internal, no-overrides baseline scenario. The dashboard reuses the run for that snapshot and engine version. Internal scenarios are excluded from `listScenarios` (the saved decision list) but included in the corresponding storage export. See D-015.
+
+A confirmed Cash Lab preview in demo mode appends a private scenario and its run. It uses the same storage adapter and is included in the local export, but not in the saved-decision list. See D-016.
 
 ### 8.2 Modes
 - **Demo mode** (no login): IndexedDB, fictional demo company only, data stays in the browser, no sync. A visible "Try the demo" path from the login page. Reviewers must never be forced to sign up.

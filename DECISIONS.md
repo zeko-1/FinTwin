@@ -93,6 +93,16 @@ Purpose: record anything that deviates from, or is not covered by, `PRD.md`, `AR
 - Task: T6 · Proposed by: agent · Status: approved by the human
 - Decision: In demo mode, the dashboard reads the latest snapshot's stored baseline run. On first use it creates a no-overrides internal scenario and an append-only run for that snapshot and engine version. The existing adapter and stores are used. Internal baseline scenarios are excluded from decision lists, and lab runs never replace the dashboard baseline. Signed-in behavior remains deferred.
 
+### D-016: Keep confirmed Lab previews out of Saved Decisions
+- Date: 2026-12-02
+- Task: T7 · Proposed by: agent · Status: approved by the human
+- Decision: In demo mode, pressing Run after confirming the inputs appends a private local scenario and its immutable run through the existing adapter. The Lab displays that stored result. Previews are not listed as saved decisions and do not change the company snapshot. User-controlled saving stays in T8. No unconfirmed inputs are saved or run.
+
+### D-017: Record sources for every projected reserve breach
+- Date: 2026-12-02
+- Task: T7 · Proposed by: agent · Status: approved by the human
+- Decision: The engine records the movements for each below-reserve month in the plan, keeping the first-breach `drivers` field for compatibility. Preserve older records and do not infer missing historical drivers in the view. The calculation and decision rules remain unchanged.
+
 ## Pending human decisions (record the answer here)
 
 - **Data region** for the Supabase production project (choose before creating it): ______

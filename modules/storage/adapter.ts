@@ -1,6 +1,7 @@
 import type { RunResult, Scenario, Snapshot } from "@/modules/schemas";
 
 export const BASELINE_SCENARIO_PREFIX = "baseline:";
+export const LAB_PREVIEW_SCENARIO_PREFIX = "lab-preview:";
 
 export type ExportBundle = {
   companyId: string;

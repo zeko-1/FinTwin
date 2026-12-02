@@ -178,13 +178,14 @@ describe("projection and scenario boundaries", () => {
     expect(result.minBalance).toBe(-199);
   });
 
-  it("passes at the reserve and breaches one halala below, with only the first breach's movements", () => {
+  it("passes at the reserve and preserves first-breach drivers alongside every below-reserve month's sources", () => {
     const atReserve = snapshot({ openingCash: 100, reserve: 100 });
     expect(simulate(atReserve)).toMatchObject({
       firstBreachMonth: null,
       minBalance: 100,
       minBalanceMonth: 1,
       drivers: [],
+      breaches: [],
     });
     const below = simulate(
       snapshot({
@@ -205,6 +206,18 @@ describe("projection and scenario boundaries", () => {
     expect(below.firstBreachMonth).toBe(2);
     expect(below.drivers.map(({ transactionId }) => transactionId)).toEqual([
       "first-breach",
+    ]);
+    expect(
+      below.breaches?.map(({ month, drivers }) => [
+        month,
+        drivers.map(({ transactionId }) => transactionId),
+      ]),
+    ).toEqual([
+      [2, ["first-breach"]],
+      [3, ["later-breach"]],
+      [4, []],
+      [5, []],
+      [6, []],
     ]);
   });
 

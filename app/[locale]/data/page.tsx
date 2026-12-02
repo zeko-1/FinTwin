@@ -53,6 +53,13 @@ export default async function DataPage({
           <DataIcon name="chart" />
         </Link>
         <Link
+          href={`/${locale}/lab`}
+          title={t("navigation.lab")}
+          aria-label={t("navigation.lab")}
+        >
+          <DataIcon name="lab" />
+        </Link>
+        <Link
           href={`/${locale}/data`}
           title={t("title")}
           aria-label={t("title")}
