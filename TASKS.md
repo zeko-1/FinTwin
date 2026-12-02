@@ -323,7 +323,7 @@ Priorities follow `PRD.md` section 3: **P0** = T1 to T9, **P1** = T10 to T14, ha
 
 **Sign-out feedback follow-up (2026-12-02):** The localized account view refreshes after local logout and returns to sign-in with a confirmation for a signed-out session. Live enhanced and plain form requests verified cookie cleanup and that another session stays signed in. The disposable account was removed. Lint, typecheck, 280 tests, and the local production build passed.
 
-### [ ] T19: Company onboarding and local-data import
+### [x] T19: Company onboarding and local-data import
 **Scope**
 - `/onboarding`: create a company via `create_company`; first-snapshot guidance; empty states.
 - Optional, user-triggered import of demo-mode (IndexedDB) data into the new company as **new** snapshots, validated and previewed.
@@ -334,6 +334,8 @@ Priorities follow `PRD.md` section 3: **P0** = T1 to T9, **P1** = T10 to T14, ha
 - Skipping the import leaves local data untouched.
 
 **Out of scope:** members, deletion.
+
+**Verification (2026-12-02):** Lint, typecheck, 326 local tests, and the production build passed. The locally served production app, using disposable fictional accounts in the approved Sydney test project, accepted signup and explicit test consent, created the company through `create_company`, and opened Data in English and Arabic RTL. Skipping the import wrote no company data. The manual workflow saved a first snapshot and stored its browser-side baseline. Previewing two IndexedDB fixture snapshots wrote nothing. Confirming appended both in one Supabase insert, preserved their lineage and halala values, and left the previous snapshot, its stored run, and the demo source unchanged. The imported golden baseline also reloaded from storage with the expected figures. The disposable company and accounts were removed and verified absent. This verification exercised the served pages and React actions over HTTP, plus in-process IndexedDB and browser-side workflow code. Interactive desktop and mobile inspection was unavailable because the browser automation host could not connect. No schema, hosted settings, dependencies, or deployment changed.
 
 ### [ ] T20: Protected Twin routes and quotas
 **Scope**

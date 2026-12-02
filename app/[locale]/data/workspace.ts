@@ -2,7 +2,7 @@ import { createStore, type StoreApi } from "zustand/vanilla";
 import { DEMO_DISTRIBUTOR_SNAPSHOT } from "@/fixtures/saudi-distributor";
 import type { ExcelColumn, ExcelRow } from "@/modules/inputs/excel-contract";
 import { snapshotSchema, type Snapshot } from "@/modules/schemas";
-import { storageForSession } from "@/modules/storage";
+import { storageForSession, type StorageAdapter } from "@/modules/storage";
 import {
   blankRow,
   buildSnapshot,
@@ -41,9 +41,15 @@ export type WorkspaceStore = StoreApi<Workspace>;
 
 const storage = storageForSession({ mode: "demo" });
 const demo = DEMO_DISTRIBUTOR_SNAPSHOT;
+export type DataStorage = Pick<
+  StorageAdapter,
+  "listSnapshots" | "saveSnapshot"
+>;
+export type DataAccess = { companyId: string; storage: DataStorage };
+const demoAccess: DataAccess = { companyId: demo.companyId, storage };
 let browserStore: WorkspaceStore | undefined;
 
-function newStore(): WorkspaceStore {
+export function newWorkspaceStore(): WorkspaceStore {
   return createStore<Workspace>(() => ({
     phase: "idle",
     source: null,
@@ -60,15 +66,15 @@ function newStore(): WorkspaceStore {
 
 export function getWorkspaceStore(): WorkspaceStore {
   // Only the browser shares an unsaved draft across locale routes.
-  if (typeof window === "undefined") return newStore();
-  return (browserStore ??= newStore());
+  if (typeof window === "undefined") return newWorkspaceStore();
+  return (browserStore ??= newWorkspaceStore());
 }
 
-export async function loadLatest(store: WorkspaceStore) {
+export async function loadLatest(store: WorkspaceStore, access = demoAccess) {
   if (store.getState().phase === "loading") return;
   store.setState({ phase: "loading" });
   try {
-    const [latest] = await storage.listSnapshots(demo.companyId);
+    const [latest] = await access.storage.listSnapshots(access.companyId);
     store.setState({
       latest: latest ?? null,
       draft: latest ? fromSnapshot(latest) : null,
@@ -225,12 +231,12 @@ export function cancelDraft(store: WorkspaceStore) {
   });
 }
 
-export async function saveDraft(store: WorkspaceStore) {
+export async function saveDraft(store: WorkspaceStore, access = demoAccess) {
   const { draft, latest, busy, excel } = store.getState();
   if (!draft || busy || excel) return;
   const result = buildSnapshot(draft, {
     id: crypto.randomUUID(),
-    companyId: demo.companyId,
+    companyId: access.companyId,
     createdAt: new Date().toISOString(),
     ...(latest ? { parentSnapshotId: latest.id } : {}),
   });
@@ -244,7 +250,7 @@ export async function saveDraft(store: WorkspaceStore) {
   }
   store.setState({ busy: true, notice: null, errors: null });
   try {
-    await storage.saveSnapshot(result.snapshot);
+    await access.storage.saveSnapshot(result.snapshot);
     store.setState({
       latest: result.snapshot,
       draft: fromSnapshot(result.snapshot),
@@ -259,7 +265,7 @@ export async function saveDraft(store: WorkspaceStore) {
   }
 }
 
-export async function saveExcel(store: WorkspaceStore) {
+export async function saveExcel(store: WorkspaceStore, access = demoAccess) {
   const { draft, excel, latest, busy } = store.getState();
   if (!draft || !excel || busy) return;
   const reviewed = reviewExcelRows(excel.rows, draft.asOfDate, latest);
@@ -268,7 +274,7 @@ export async function saveExcel(store: WorkspaceStore) {
     { ...draft, rows: [] },
     {
       id: crypto.randomUUID(),
-      companyId: demo.companyId,
+      companyId: access.companyId,
       createdAt,
       ...(latest ? { parentSnapshotId: latest.id } : {}),
     },
@@ -286,7 +292,7 @@ export async function saveExcel(store: WorkspaceStore) {
   }
   store.setState({ busy: true, notice: null, errors: null });
   try {
-    const [current] = await storage.listSnapshots(demo.companyId);
+    const [current] = await access.storage.listSnapshots(access.companyId);
     if (current?.id !== latest?.id) {
       store.setState({ latest: current ?? null, notice: "excelChanged" });
       return;
@@ -300,7 +306,7 @@ export async function saveExcel(store: WorkspaceStore) {
       ...base.snapshot,
       transactions: [...(current?.transactions ?? []), ...transactions],
     });
-    await storage.saveSnapshot(snapshot);
+    await access.storage.saveSnapshot(snapshot);
     store.setState({
       latest: snapshot,
       draft: fromSnapshot(snapshot),

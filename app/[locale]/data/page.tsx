@@ -7,7 +7,12 @@ import {
   setRequestLocale,
 } from "next-intl/server";
 import { routing } from "@/app/locales";
-import { requireDemoWorkspace } from "@/modules/auth/next-server";
+import { workspacePage } from "@/modules/auth/company-session";
+import { authPaths } from "@/modules/auth/config";
+import {
+  listCompanySnapshots,
+  saveCompanySnapshot,
+} from "../onboarding/workspace-actions";
 import { DataScreen } from "./data-screen";
 import { DataIcon } from "./data-icon";
 import "./data.css";
@@ -31,19 +36,31 @@ export default async function DataPage({
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) notFound();
   setRequestLocale(locale);
-  await requireDemoWorkspace(locale);
-  const [messages, t] = await Promise.all([
+  const [workspace, messages, t, onboarding] = await Promise.all([
+    workspacePage(locale),
     getMessages(),
     getTranslations("data"),
+    getTranslations("onboarding"),
   ]);
+  const paths = authPaths(locale);
+  if (workspace.mode === "unavailable")
+    return (
+      <main className="site-width data-content space-y-4 px-5 py-10">
+        <h1>{t("title")}</h1>
+        <p role="alert">{onboarding("companyUnavailable")}</p>
+        <Link href={paths.login}>{onboarding("openAccount")}</Link>
+      </main>
+    );
+  const company = workspace.mode === "signed-in" ? workspace.company : null;
+  const label = company ? onboarding("openAccount") : t("navigation.home");
 
   return (
     <main className="site-width data-workspace">
       <nav className="data-rail" aria-label={t("navigation.title")}>
         <Link
-          href={`/${locale}`}
-          title={t("navigation.home")}
-          aria-label={t("navigation.home")}
+          href={company ? paths.login : paths.home}
+          title={label}
+          aria-label={label}
         >
           <DataIcon name="home" />
         </Link>
@@ -54,20 +71,24 @@ export default async function DataPage({
         >
           <DataIcon name="chart" />
         </Link>
-        <Link
-          href={`/${locale}/lab`}
-          title={t("navigation.lab")}
-          aria-label={t("navigation.lab")}
-        >
-          <DataIcon name="lab" />
-        </Link>
-        <Link
-          href={`/${locale}/decisions`}
-          title={t("navigation.decisions")}
-          aria-label={t("navigation.decisions")}
-        >
-          <DataIcon name="bookmark" />
-        </Link>
+        {!company && (
+          <>
+            <Link
+              href={`/${locale}/lab`}
+              title={t("navigation.lab")}
+              aria-label={t("navigation.lab")}
+            >
+              <DataIcon name="lab" />
+            </Link>
+            <Link
+              href={`/${locale}/decisions`}
+              title={t("navigation.decisions")}
+              aria-label={t("navigation.decisions")}
+            >
+              <DataIcon name="bookmark" />
+            </Link>
+          </>
+        )}
         <Link
           href={`/${locale}/data`}
           title={t("title")}
@@ -82,19 +103,43 @@ export default async function DataPage({
           <div>
             <p className="data-eyebrow">
               <DataIcon name="layers" />
-              {t("company")}
+              {company ? <bdi>{company.name}</bdi> : t("company")}
             </p>
             <h1>{t("title")}</h1>
             <p>{t("description")}</p>
           </div>
-          <span className="data-badge data-demo-badge">{t("demoOnly")}</span>
+          {!company && (
+            <span className="data-badge data-demo-badge">{t("demoOnly")}</span>
+          )}
         </div>
         <NextIntlClientProvider
           locale={locale}
-          messages={{ data: messages.data }}
+          messages={{ data: messages.data, onboarding: messages.onboarding }}
           timeZone="UTC"
         >
-          <DataScreen locale={locale} />
+          <DataScreen
+            locale={locale}
+            key={company?.id ?? "demo"}
+            access={
+              company
+                ? {
+                    companyId: company.id,
+                    storage: {
+                      listSnapshots: listCompanySnapshots.bind(
+                        null,
+                        locale,
+                        company.id,
+                      ),
+                      saveSnapshot: saveCompanySnapshot.bind(
+                        null,
+                        locale,
+                        company.id,
+                      ),
+                    },
+                  }
+                : undefined
+            }
+          />
         </NextIntlClientProvider>
       </div>
     </main>

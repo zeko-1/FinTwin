@@ -18,6 +18,10 @@ export type DashboardData = {
   reserve: number;
   movements: readonly (readonly Transaction[])[];
 };
+export type DashboardStorage = Pick<
+  StorageAdapter,
+  "listSnapshots" | "getRun" | "saveScenario" | "saveRun"
+>;
 
 async function fingerprint(parts: readonly string[]): Promise<string> {
   const input = new TextEncoder().encode(JSON.stringify(parts));
@@ -25,6 +29,16 @@ async function fingerprint(parts: readonly string[]): Promise<string> {
   return Array.from(bytes, (byte) => byte.toString(16).padStart(2, "0")).join(
     "",
   );
+}
+
+function uuidFromHash(hash: string) {
+  return [
+    hash.slice(0, 8),
+    hash.slice(8, 12),
+    `8${hash.slice(13, 16)}`,
+    `8${hash.slice(17, 20)}`,
+    hash.slice(20, 32),
+  ].join("-");
 }
 
 function movementsByMonth(snapshot: Snapshot) {
@@ -59,20 +73,24 @@ function movementsByMonth(snapshot: Snapshot) {
 
 // Page-level loader. No engine calls are needed when the matching baseline already exists.
 export async function loadDashboard(
-  storage: StorageAdapter,
+  storage: DashboardStorage,
+  companyId = DEMO_DISTRIBUTOR_SNAPSHOT.companyId,
 ): Promise<DashboardData | null> {
-  const [snapshot] = await storage.listSnapshots(
-    DEMO_DISTRIBUTOR_SNAPSHOT.companyId,
-  );
+  const [snapshot] = await storage.listSnapshots(companyId);
   if (!snapshot) return null;
+  if (snapshot.companyId !== companyId)
+    throw new Error("invalid_stored_baseline");
 
+  const signedIn = companyId !== DEMO_DISTRIBUTOR_SNAPSHOT.companyId;
   const identity = [snapshot.companyId, snapshot.id];
   const [scenarioKey, runKey] = await Promise.all([
     fingerprint(identity),
     fingerprint([...identity, ENGINE_VERSION]),
   ]);
-  const scenarioId = `${BASELINE_SCENARIO_PREFIX}${scenarioKey}`;
-  const runId = `baseline-run:${runKey}`;
+  const scenarioId = signedIn
+    ? uuidFromHash(scenarioKey)
+    : `${BASELINE_SCENARIO_PREFIX}${scenarioKey}`;
+  const runId = signedIn ? uuidFromHash(runKey) : `baseline-run:${runKey}`;
   let run = await storage.getRun(runId);
   if (!run) {
     const scenario: Scenario = {
@@ -82,6 +100,7 @@ export async function loadDashboard(
       name: "baseline",
       createdAt: snapshot.createdAt,
       overrides: { lockedTransactionIds: [] },
+      ...(signedIn ? { kind: "baseline" as const } : {}),
     };
     const result = runScenario(snapshot, scenario, {
       id: runId,
@@ -90,12 +109,17 @@ export async function loadDashboard(
     await storage.saveScenario(scenario);
     try {
       await storage.saveRun(result);
-      run = result;
+      run = signedIn ? await storage.getRun(runId) : result;
     } catch (error) {
       // Another tab may have appended the same baseline while this page opened.
-      if (!(error instanceof Error) || error.message !== "storage_duplicate_id")
+      // Signed-in action errors are redacted by Next in production.
+      if (
+        !signedIn &&
+        (!(error instanceof Error) || error.message !== "storage_duplicate_id")
+      )
         throw error;
       run = await storage.getRun(runId);
+      if (!run) throw error;
     }
   }
 

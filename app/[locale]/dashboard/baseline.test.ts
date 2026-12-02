@@ -28,6 +28,35 @@ describe("dashboard baseline", () => {
     });
   });
 
+  it("scopes a signed-in baseline to its company and reuses UUID keys", async () => {
+    const storage = createIndexedDbAdapter();
+    await storage.saveSnapshot(snapshot);
+    const signedCompanyId = "a919ae56-d792-4f5e-bcd7-3009cfee2486";
+    expect(await loadDashboard(storage, signedCompanyId)).toBeNull();
+    const signedSnapshot = {
+      ...snapshot,
+      companyId: signedCompanyId,
+      id: "b919ae56-d792-4f5e-bcd7-3009cfee2486",
+    };
+    await storage.saveSnapshot(signedSnapshot);
+    const first = await loadDashboard(storage, signedCompanyId);
+    expect(first?.run).toMatchObject({
+      id: expect.stringMatching(
+        /^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/u,
+      ),
+      companyId: signedCompanyId,
+      snapshotId: signedSnapshot.id,
+      baseline: { minBalance: 12_500_000 },
+    });
+    expect(await storage.getScenario(first!.run.scenarioId)).toMatchObject({
+      companyId: signedCompanyId,
+      kind: "baseline",
+    });
+    expect(await loadDashboard(storage, signedCompanyId)).toEqual(first);
+    expect(await storage.listScenarios(signedCompanyId)).toEqual([]);
+    expect((await storage.exportCompany(companyId)).runs).toEqual([]);
+  });
+
   it("reads the confirmed demo through IndexedDB, appends the baseline once, and keeps it out of Decisions", async () => {
     const storage = createIndexedDbAdapter();
     await storage.saveSnapshot(snapshot);

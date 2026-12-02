@@ -64,5 +64,12 @@ export function parseAuthLocale(value: unknown): AuthLocale | null {
 export function authPaths(locale: AuthLocale) {
   const home = `/${locale}`;
   const login = `${home}/login`;
-  return { home, login, callback: login, dashboard: `${home}/dashboard` };
+  return {
+    home,
+    login,
+    callback: login,
+    onboarding: `${home}/onboarding`,
+    data: `${home}/data`,
+    dashboard: `${home}/dashboard`,
+  };
 }

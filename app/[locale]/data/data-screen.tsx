@@ -16,12 +16,14 @@ import {
   cancelDraft,
   clearDemo,
   getWorkspaceStore,
+  newWorkspaceStore,
   loadLatest,
   previewExcel,
   saveDraft,
   saveExcel,
   selectSource,
   updateField,
+  type DataAccess,
 } from "./workspace";
 
 const summary = [
@@ -34,10 +36,17 @@ function focusField(id: DraftField) {
   requestAnimationFrame(() => document.getElementById(id)?.focus());
 }
 
-export function DataScreen({ locale }: { locale: AppLocale }) {
+export function DataScreen({
+  locale,
+  access,
+}: {
+  locale: AppLocale;
+  access?: DataAccess;
+}) {
   const t = useTranslations("data");
+  const onboarding = useTranslations("onboarding");
   const router = useRouter();
-  const [store] = useState(getWorkspaceStore);
+  const [store] = useState(access ? newWorkspaceStore : getWorkspaceStore);
   const [readingExcel, setReadingExcel] = useState(false);
   const {
     phase,
@@ -53,8 +62,8 @@ export function DataScreen({ locale }: { locale: AppLocale }) {
   } = useStore(store);
 
   useEffect(() => {
-    if (store.getState().phase === "idle") void loadLatest(store);
-  }, [store]);
+    if (store.getState().phase === "idle") void loadLatest(store, access);
+  }, [store, access]);
 
   if (phase === "idle" || phase === "loading")
     return (
@@ -69,7 +78,7 @@ export function DataScreen({ locale }: { locale: AppLocale }) {
         <button
           className="data-button"
           type="button"
-          onClick={() => void loadLatest(store)}
+          onClick={() => void loadLatest(store, access)}
         >
           {t("actions.retry")}
         </button>
@@ -85,25 +94,38 @@ export function DataScreen({ locale }: { locale: AppLocale }) {
     excel && draft ? reviewExcelRows(excel.rows, draft.asOfDate, latest) : null;
   return (
     <>
-      <div className="data-sources">
-        <button
-          className="data-card data-source data-source-demo"
-          type="button"
-          disabled={busy || readingExcel}
-          aria-pressed={source === "demo"}
-          onClick={() => {
-            selectSource(store, "demo");
-            focusField("openingCash");
-          }}
+      {access && !latest && (
+        <section
+          className="data-card data-empty"
+          aria-labelledby="first-snapshot"
         >
-          <span className="data-source-icon">
-            <DataIcon name="database" />
-          </span>
-          <span>
-            <strong>{t("actions.loadDemo")}</strong>
-            <span>{t("sources.demo")}</span>
-          </span>
-        </button>
+          <h2 id="first-snapshot" className="font-semibold">
+            {onboarding("firstSnapshotTitle")}
+          </h2>
+          <p>{onboarding("firstSnapshotBody")}</p>
+        </section>
+      )}
+      <div className="data-sources">
+        {!access && (
+          <button
+            className="data-card data-source data-source-demo"
+            type="button"
+            disabled={busy || readingExcel}
+            aria-pressed={source === "demo"}
+            onClick={() => {
+              selectSource(store, "demo");
+              focusField("openingCash");
+            }}
+          >
+            <span className="data-source-icon">
+              <DataIcon name="database" />
+            </span>
+            <span>
+              <strong>{t("actions.loadDemo")}</strong>
+              <span>{t("sources.demo")}</span>
+            </span>
+          </button>
+        )}
         <ExcelSource
           active={source === "excel"}
           disabled={busy}
@@ -156,7 +178,9 @@ export function DataScreen({ locale }: { locale: AppLocale }) {
           noValidate
           onSubmit={(event) => {
             event.preventDefault();
-            void (excel ? saveExcel(store) : saveDraft(store)).then(() => {
+            void (
+              excel ? saveExcel(store, access) : saveDraft(store, access)
+            ).then(() => {
               const outcome = store.getState().notice;
               if (outcome === "saved")
                 router.push(`/${locale}/dashboard?saved=1`);
@@ -243,8 +267,8 @@ export function DataScreen({ locale }: { locale: AppLocale }) {
       )}
 
       <div className="data-footer">
-        <p>{t("storageNote")}</p>
-        {latest && !confirmClear && (
+        <p>{access ? onboarding("companyStorage") : t("storageNote")}</p>
+        {!access && latest && !confirmClear && (
           <button
             className="data-button data-quiet data-danger"
             type="button"
@@ -255,7 +279,7 @@ export function DataScreen({ locale }: { locale: AppLocale }) {
           </button>
         )}
       </div>
-      {confirmClear && (
+      {!access && confirmClear && (
         <section
           aria-labelledby="clear-heading"
           className="data-card data-confirm-clear"

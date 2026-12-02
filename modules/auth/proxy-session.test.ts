@@ -88,23 +88,47 @@ describe("authentication proxy", () => {
   });
 
   it.each([
-    ["/ar/data?next=https://elsewhere.example.invalid", "/ar/login"],
-    ["/en/dashboard", "/en/login"],
+    ["/ar/lab?next=https://elsewhere.example.invalid", "/ar/login"],
     ["/en/decisions/print?run=fixture", "/en/login"],
-  ])(
-    "requires the demo mode for %s before company context exists",
-    async (path, destination) => {
-      const response = await request(path, {
-        headers: { cookie: "fintwin-session.0=fixture" },
-      });
-      expect(response.status).toBe(303);
-      expect(response.headers.get("location")).toBe(
-        new URL(destination, config.appOrigin).href,
+  ])("requires demo mode for %s", async (path, destination) => {
+    const response = await request(path, {
+      headers: { cookie: "fintwin-session.0=fixture" },
+    });
+    expect(response.status).toBe(303);
+    expect(response.headers.get("location")).toBe(
+      new URL(destination, config.appOrigin).href,
+    );
+    expect(response.headers.get("cache-control")).toContain("no-store");
+    expect(getVerifiedUser).not.toHaveBeenCalled();
+  });
+
+  it.each(["/ar/onboarding", "/en/data", "/en/dashboard"])(
+    "checks the session before opening %s and leaves membership to the page",
+    async (path) => {
+      const anonymous = await request(path);
+      expect(anonymous.status).toBe(303);
+      expect(anonymous.headers.get("location")).toBe(
+        new URL(`/${path.split("/")[1]}/login`, config.appOrigin).href,
       );
-      expect(response.headers.get("cache-control")).toContain("no-store");
       expect(getVerifiedUser).not.toHaveBeenCalled();
+      const init = { headers: { cookie: "fintwin-session.0=fixture" } };
+      const authenticated = await request(path, init);
+      expect(authenticated.headers.get("x-middleware-next")).toBe("1");
+      expect(authenticated.headers.get("cache-control")).toBe(
+        "private, no-store",
+      );
+      getVerifiedUser.mockResolvedValue(null);
+      expect((await request(path, init)).status).toBe(303);
     },
   );
+
+  it("does not let the demo marker open signed-in onboarding", async () => {
+    const demo = await request("/ar/onboarding", {
+      headers: { cookie: `${demoCookieName}=${demoCookieValue}` },
+    });
+    expect(demo.status).toBe(303);
+    expect(getVerifiedUser).not.toHaveBeenCalled();
+  });
 
   it("admits an explicit fictional demo without opening the authenticated client", async () => {
     const response = await request("/ar/lab?company=other-workspace", {

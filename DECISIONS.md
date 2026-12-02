@@ -171,6 +171,12 @@ Purpose: record anything that deviates from, or is not covered by, `PRD.md`, `AR
 - Impact: This supersedes D-026 for the test environments only. Automatic confirmation does not prove mailbox ownership. Session checks, RLS, tenant isolation, and the prohibition on real company data before launch are unchanged. No application deployment is authorized.
 - Verification: The only hosted configuration change was `auth.email.enable_confirmations=false` in the verified Sydney test project. A fresh fictional account signed in immediately from the rebuilt local app. Supabase recorded no confirmation email request and created the profile. Password sign-in in an independent session, reload, and local sign-out succeeded. The temporary test account and associated profile and sessions were removed. The separate production environment was not changed.
 
+### D-028: Keep signed-in credentials out of browser code during company storage
+
+- Approved on 2026-12-02 for T19. Architecture §4 originally specified direct browser-to-Supabase calls, while Security §3 requires an HttpOnly session.
+- Relay storage operations through same-origin Next.js Server Actions, using the existing Supabase adapter and verified user's session. Require test consent while the app is test-only, validate bound tenant and data, and retain Postgres RLS. Do not send access credentials to client code, add an API route, or use a service-role key.
+- Onboarding copies only the reviewed demo snapshots into new rows, without automatically reading or clearing browser storage. Calculation and rendering of company projections remain browser-only.
+
 ## Pending human decisions (record the answer here)
 
 - **Data region** for the Supabase production project (choose before creating it): ______

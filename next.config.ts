@@ -25,6 +25,11 @@ const config: NextConfig = {
         destination: `/${routing.defaultLocale}/login`,
         permanent: false,
       },
+      {
+        source: "/onboarding",
+        destination: `/${routing.defaultLocale}/onboarding`,
+        permanent: false,
+      },
     ];
   },
 };

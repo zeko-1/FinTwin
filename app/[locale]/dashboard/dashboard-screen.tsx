@@ -9,7 +9,11 @@ import type { AppLocale } from "@/app/locales";
 import { formatSar } from "@/modules/cash-engine/money";
 import { storageForSession } from "@/modules/storage";
 import { DataIcon } from "../data/data-icon";
-import { loadDashboard, type DashboardData } from "./baseline";
+import {
+  loadDashboard,
+  type DashboardData,
+  type DashboardStorage,
+} from "./baseline";
 import { Forecast } from "./forecast";
 import { Movements } from "./movements";
 import { monthLabel } from "./labels";
@@ -30,9 +34,13 @@ function getSelection() {
 export function DashboardScreen({
   locale,
   justSaved,
+  companyId,
+  storage,
 }: {
   locale: AppLocale;
   justSaved: boolean;
+  companyId?: string;
+  storage?: DashboardStorage;
 }) {
   const t = useTranslations("dashboard");
   const shared = useTranslations("data");
@@ -41,7 +49,10 @@ export function DashboardScreen({
 
   useEffect(() => {
     let current = true;
-    loadDashboard(storageForSession({ mode: "demo" })).then(
+    loadDashboard(
+      storage ?? storageForSession({ mode: "demo" }),
+      companyId,
+    ).then(
       (data) => {
         if (current)
           setState(data ? { kind: "ready", data } : { kind: "empty" });
@@ -53,11 +64,16 @@ export function DashboardScreen({
     return () => {
       current = false;
     };
-  }, [attempt]);
+  }, [attempt, companyId, storage]);
 
   if (state.kind === "ready")
     return (
-      <Dashboard data={state.data} locale={locale} justSaved={justSaved} />
+      <Dashboard
+        data={state.data}
+        locale={locale}
+        justSaved={justSaved}
+        demo={!companyId}
+      />
     );
   return (
     <section className="dash-card dash-state">
@@ -94,10 +110,12 @@ function Dashboard({
   data,
   locale,
   justSaved,
+  demo,
 }: {
   data: DashboardData;
   locale: AppLocale;
   justSaved: boolean;
+  demo: boolean;
 }) {
   const t = useTranslations("dashboard");
   const shared = useTranslations("data");
@@ -160,10 +178,12 @@ function Dashboard({
           <p>{month(minBalanceMonth)}</p>
         </section>
       </div>
-      <Link className="dash-button dash-lab-cta" href={`/${locale}/lab`}>
-        <DataIcon name="lab" />
-        {t("testDecision")}
-      </Link>
+      {demo && (
+        <Link className="dash-button dash-lab-cta" href={`/${locale}/lab`}>
+          <DataIcon name="lab" />
+          {t("testDecision")}
+        </Link>
+      )}
       <div className="dash-main-grid">
         <Forecast
           locale={locale}

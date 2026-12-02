@@ -8,7 +8,7 @@ import {
 } from "./contract-fixture";
 import { storageForSession } from "./mode";
 import { runToRow, snapshotToRow } from "./supabase-rows";
-import { createSupabaseAdapter } from "./supabase";
+import { appendCompanySnapshots, createSupabaseAdapter } from "./supabase";
 
 const origin = "https://storage.example.invalid";
 const companyId = fixtureCompanyId;
@@ -130,5 +130,27 @@ describe("Supabase adapter safe reads and mode boundaries", () => {
     expect(fetch).toHaveBeenCalledOnce();
     await expect(signed.getSnapshot(snapshot.id)).resolves.toEqual(snapshot);
     expect(fetch).toHaveBeenCalledTimes(2);
+  });
+
+  it("appends a validated batch with one insert and rejects foreign rows before sending anything", async () => {
+    const { client, fetch } = storageWithResponse(
+      () => new Response(null, { status: 201 }),
+    );
+    await expect(
+      appendCompanySnapshots(client, companyId, [
+        snapshot,
+        { ...revised, companyId: otherCompanyId },
+      ]),
+    ).rejects.toThrow("storage_company_mismatch");
+    expect(fetch).not.toHaveBeenCalled();
+
+    await appendCompanySnapshots(client, companyId, [snapshot, revised]);
+    expect(fetch).toHaveBeenCalledOnce();
+    const request = new Request(...fetch.mock.calls[0]);
+    expect(request.method).toBe("POST");
+    expect(await request.json()).toEqual([
+      snapshotToRow(snapshot),
+      snapshotToRow(revised),
+    ]);
   });
 });

@@ -89,7 +89,7 @@ It is a **planning tool only**. It never moves or holds money, sends collection 
                            explain)        on screen & PDF)
 ```
 
-Server routes: `/api/twin/parse` and `/api/twin/explain` (Gemini) and `/api/account/delete` (account deletion, the only place the service-role key is used). Signed-in data access goes from the browser to Supabase directly, protected by RLS.
+Server routes: `/api/twin/parse` and `/api/twin/explain` (Gemini) and `/api/account/delete` (account deletion, the only place the service-role key is used). Signed-in storage calls use same-origin Server Actions with the user's HttpOnly session and Supabase RLS (D-028). The actions validate inputs and relay storage operations. The browser alone calculates projections and generates PDFs.
 
 ---
 
@@ -300,7 +300,7 @@ A confirmed Cash Lab preview in demo mode appends a private scenario and its run
 ### 8.2 Modes
 - **Demo mode** (no login): IndexedDB, fictional demo company only, data stays in the browser, no sync. A visible "Try the demo" path from the login page. Reviewers must never be forced to sign up.
 - The demo adapter lists the latest records first. Invalid stored records return `null` on single reads and are omitted from lists without being changed. A demo export contains the company ID, snapshots, scenarios, and runs. A corrupt record indexed under the requested company rejects the export instead of returning an incomplete bundle.
-- **Signed-in mode**: Supabase. The adapter is chosen by session state, not by an env flag. Switching modes never mixes data.
+- **Signed-in mode**: Supabase. The adapter is chosen by session state, not by an env flag. Same-origin Server Actions recheck the session and company membership before using the signed-in adapter. Switching modes never mixes data. The onboarding import is an exception initiated by the user: after reviewing snapshots from IndexedDB, the user may append new copies via one validated Supabase insert. The source snapshots, scenarios, and runs remain local. The import copies snapshots only and does not loosen the request or database size limits.
 
 ### 8.3 Behaviour rules
 - A changed payment date creates a **new snapshot** (`parentSnapshotId`), the saved scenario is rerun against it, and a **new run** is stored. Old runs and PDFs render and export from their stored data **without recomputation**.

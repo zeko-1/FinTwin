@@ -43,8 +43,11 @@ export async function applyAuthProxy(
   if (!locale) return plain();
   const routes = authPaths(locale);
   const isLogin = path === routes.login || path === `${routes.login}/`;
+  const signedInRoute = [routes.onboarding, routes.data, routes.dashboard].some(
+    (route) => path === route || path === `${route}/`,
+  );
   const workspace = demoWorkspacePath(path);
-  if (!isLogin && !workspace) return plain();
+  if (!isLogin && !workspace && !signedInRoute) return plain();
   const demo = request.cookies.get(demoCookieName)?.value === demoCookieValue;
   if (workspace && demo) return plain();
 
@@ -84,7 +87,9 @@ export async function applyAuthProxy(
     if (!redirectOrigin) {
       // An unconfigured host can still use demo mode. The server page checks
       // the demo cookie independently and redirects it to its own login page.
-      return workspace ? plain() : new NextResponse(null, { status: 400 });
+      return workspace || signedInRoute
+        ? plain()
+        : new NextResponse(null, { status: 400 });
     }
     const destination = new URL(routes.login, redirectOrigin);
     if (status) destination.searchParams.set("status", status);
@@ -131,16 +136,16 @@ export async function applyAuthProxy(
     }
   }
 
-  // Authenticated users are welcomed on the account screen. A selected company
-  // is added by onboarding; this demo-only workspace never consumes a session.
-  if (workspace) return finish(goToLogin());
-
-  if (
+  // Cash Lab and Decisions stay demo-only. Data and Dashboard can use the
+  // signed-in company after the pages re-check consent and membership.
+  if (workspace && !signedInRoute) return finish(goToLogin());
+  const user =
     client &&
     request.cookies
       .getAll()
       .some(({ name }) => serverAuthCookie(name, sessionCookieName))
-  )
-    await getVerifiedUser(client);
+      ? await getVerifiedUser(client)
+      : null;
+  if (signedInRoute && !user) return finish(goToLogin());
   return finish(plain());
 }

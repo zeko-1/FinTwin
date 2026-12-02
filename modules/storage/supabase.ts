@@ -21,6 +21,7 @@ import {
   snapshotFromRow,
   snapshotToRow,
 } from "./supabase-rows";
+import type { Snapshot } from "@/modules/schemas";
 import { scenarioFromRow, scenarioToRow } from "./supabase-scenario";
 
 type TenantRecord = { id: string; companyId: string };
@@ -41,6 +42,23 @@ function newestFirst<T extends TenantRecord>(
     (a, b) =>
       Date.parse(date(b)) - Date.parse(date(a)) ||
       (a.id < b.id ? -1 : a.id === b.id ? 0 : 1),
+  );
+}
+
+// One insert keeps a reviewed import atomic, with the same codec and RLS
+// as ordinary snapshot saves. The caller uses a verified user session.
+export async function appendCompanySnapshots(
+  client: SupabaseClient,
+  scopedCompanyId: string,
+  snapshots: readonly Snapshot[],
+) {
+  const companyId = databaseUuidSchema.parse(scopedCompanyId);
+  const rows = snapshots.map(snapshotToRow);
+  if (!rows.length || rows.some(({ company_id }) => company_id !== companyId))
+    throw new Error("storage_company_mismatch");
+  checkWrite(
+    (await client.from("snapshots").insert(rows.length === 1 ? rows[0] : rows))
+      .error,
   );
 }
 
@@ -134,9 +152,7 @@ export function createSupabaseAdapter(
 
   return {
     async saveSnapshot(snapshot) {
-      const row = snapshotToRow(snapshot);
-      requireCompany(row.company_id);
-      checkWrite((await client.from("snapshots").insert(row)).error);
+      await appendCompanySnapshots(client, companyId, [snapshot]);
     },
     getSnapshot: (id) => get("snapshots", id, snapshotFromRow),
     async listSnapshots(id) {

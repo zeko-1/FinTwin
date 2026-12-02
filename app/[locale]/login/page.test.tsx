@@ -40,8 +40,8 @@ async function renderLogin(
   searchParams: Record<string, string> = {},
 ) {
   readLogin.mockResolvedValue(state);
-  translate.mockResolvedValue(
-    createTranslator({ locale, messages: messages[locale], namespace: "auth" }),
+  translate.mockImplementation(async (namespace: "auth" | "onboarding") =>
+    createTranslator({ locale, messages: messages[locale], namespace }),
   );
   const page = await LoginPage({
     params: Promise.resolve({ locale }),
@@ -216,13 +216,14 @@ describe.each(["ar", "en"] as const)("login UI in %s", (locale) => {
     expect(html).not.toContain('name="email"');
   });
 
-  it("displays the workspace status instead of prompting for consent again", async () => {
+  it("offers the company setup link instead of prompting for consent again", async () => {
     const html = await renderLogin(locale, {
       state: "signed-in",
       profileReady: true,
       hasAcceptedTestTerms: true,
     });
-    expect(html).toContain(copy.workspaceUnavailable);
+    expect(html).toContain(messages[locale].onboarding.continueToCompany);
+    expect(html).toContain(`href="/${locale}/onboarding"`);
     expect(html).toContain(copy.testTermsAccepted);
     expect(html).toContain('role="status"');
     expect(html).toContain(copy.signOut);

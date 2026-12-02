@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { hasLocale } from "next-intl";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { routing } from "@/app/locales";
+import { authPaths } from "@/modules/auth/config";
 import { getLoginState } from "@/modules/auth/next-server";
 import {
   acceptTestTerms,
@@ -67,8 +68,9 @@ export default async function LoginPage({ params, searchParams }: Props) {
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) notFound();
   setRequestLocale(locale);
-  const [t, account, query] = await Promise.all([
+  const [t, onboarding, account, query] = await Promise.all([
     getTranslations("auth"),
+    getTranslations("onboarding"),
     getLoginState(locale),
     searchParams,
   ]);
@@ -180,9 +182,9 @@ export default async function LoginPage({ params, searchParams }: Props) {
                   >
                     {t("testTermsAccepted")}
                   </p>
-                  <p className="border-t border-soil/35 pt-3 text-sm leading-loose text-soil">
-                    {t("workspaceUnavailable")}
-                  </p>
+                  <Link href={authPaths(locale).onboarding} className={primary}>
+                    {onboarding("continueToCompany")}
+                  </Link>
                 </>
               )}
               <form action={signOut.bind(null, locale)}>
