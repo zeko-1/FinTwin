@@ -1,0 +1,104 @@
+# DECISIONS.md: Decision log
+
+Purpose: record anything that deviates from, or is not covered by, `PRD.md`, `ARCHITECTURE.md`, `SECURITY.md` or `TASKS.md`.
+
+## How to use
+- **Agent:** to add a dependency, change structure, skip a requirement or deviate in any way, **stop and ask first**. After approval, add an entry here.
+- **Human:** set Status to approved or rejected. Only approved entries may be implemented.
+- Never delete entries. Mark replaced ones `superseded by D-xxx`.
+
+## Entry template
+```
+### D-000: Short title
+- Date: YYYY-MM-DD
+- Task: T#
+- Proposed by: agent | human
+- Status: proposed | approved | rejected | superseded
+- Context:
+- Decision:
+- Alternatives considered:
+- Impact:
+```
+
+---
+
+## Standing decisions
+
+### D-001: Single Next.js app, not a monorepo
+- Task: T0 · Proposed by: human · Status: approved
+- Decision: one Next.js (App Router) + TypeScript app. Boundaries enforced by `modules/` folders and ESLint import rules.
+
+### D-002: Money as integer halalas
+- Task: T1 · Proposed by: human · Status: approved
+- Decision: all money is integer halalas (1 SAR = 100 halalas); format to SAR in display only.
+
+### D-003: Storage behind one interface, two implementations
+- Task: T4, T17 · Proposed by: human · Status: approved
+- Decision: `StorageAdapter` with IndexedDB (demo mode, built in T4) and Supabase (signed-in mode, built in T17). Supersedes the earlier "IndexedDB only" decision: real companies will use the product from several devices.
+
+### D-004: PDF generated in the browser from a stored run
+- Task: T9 · Proposed by: human · Status: approved (per PRD FR-10)
+- Decision: `@react-pdf/renderer` in the browser with embedded fonts, no recalculation, no server route. Fallback: print-optimized HTML view of the same run. Log the outcome here if the fallback is used.
+
+### D-005: Monthly engine only
+- Task: T2 · Proposed by: human · Status: approved
+- Decision: six calendar months, month-end balances, no day-level alerts. Say "below the reserve".
+
+### D-006: Decision Guard is intentionally simple
+- Task: T3 · Proposed by: human · Status: approved (per PRD FR-07)
+- Decision: one movable purchase, permitted months, locked items fixed, earliest passing month. If none passes, Hold and the remaining gap. No ranking engine.
+
+### D-007: Month 1 and window rules
+- Task: T2 · Proposed by: agent (drafted) · Status: **proposed, human to confirm and mirror in PRD**
+- Decision: Month 1 is the calendar month after the month containing the as-of date. Items on or before the as-of date are excluded; items after it within the as-of month roll into Month 1 (flagged); items after Month 6 are excluded (flagged). Monthly recurrence runs from `max(1, month of expectedDate)` through Month 6.
+
+### D-008: Arabic and English, switchable
+- Task: T0 · Proposed by: human · Status: approved
+- Decision: Arabic (default, RTL) and English (LTR), header switcher, `/ar` and `/en` routes, all text in `ar.json` and `en.json`. `RunResult` stores message keys and params, not sentences. Latin digits in both languages. PDF follows the active language. Arabic voice is the required tested path; English voice is best effort. User-entered labels are not translated.
+
+### D-009: Accounts and multi-tenant production product
+- Task: T16 to T24 · Proposed by: human · Status: approved
+- Context: real companies will use FinTwin from several places after the hackathon.
+- Decision: Supabase Auth (magic link and Google) and Postgres with RLS. Hackathon P0 and P1 are built first in demo mode; production tasks follow after Milestone B. Supersedes the PRD line that keeps Supabase disabled; the human updates `PRD.md` to match.
+
+### D-010: Roles and tenancy model
+- Task: T16, T22 · Proposed by: agent (drafted) · Status: **proposed, human to confirm**
+- Decision: companies with memberships and three roles: owner, editor, viewer. `snapshots` and `runs` insert-only; scenarios editable, not deletable. Invitations are one-time links shared manually (no app-sent emails), so no service-role key is needed for invites.
+
+### D-011: Demo mode stays
+- Task: T18 · Proposed by: agent (drafted) · Status: **proposed, human to confirm**
+- Decision: a "Try the demo" path without an account, using IndexedDB and fictional data, so judges and prospects are never forced to sign up.
+
+### D-012: Service-role key limited to account deletion
+- Task: T21 · Proposed by: agent (drafted) · Status: **proposed, human to confirm**
+- Decision: `SUPABASE_SERVICE_ROLE_KEY` is used only in `/api/account/delete`. Everything else uses the anon key plus RLS and `SECURITY DEFINER` RPCs.
+
+### D-013: Ownership is granted separately from invitations
+- Date: 2026-12-02
+- Task: T16, T22 · Proposed by: agent · Status: approved (decision delegated by the human)
+- Context: `PRD_ADDITIONS.md` FR-13 lists owner as an invitation role, while `ARCHITECTURE.md` section 8.4 explicitly disallows owner invitations.
+- Decision: Invitation links grant editor or viewer membership only. An existing owner may explicitly promote an existing member to owner through `change_member_role`. Owner-only authorization and last-owner protection remain enforced by the database.
+- Alternatives considered: Allow an invitation link to directly grant ownership.
+- Impact: Supersedes only the direct owner invitation part of FR-13. Possession of an invitation link cannot grant ownership. Implementation stays in the production tasks after Milestone B.
+
+---
+
+## Pending human decisions (record the answer here)
+
+- **Data region** for the Supabase production project (choose before creating it): ______
+- **Gemini with real data:** provider terms reviewed, plan and retention understood, decision to proceed: ______
+- **Retention rule** published in the privacy policy: ______
+- **Legal review** of privacy policy and terms (who, when): ______
+- **Backup plan and restore test result:** ______
+- **Launch sign-off** (name, date): ______
+
+## Dependency approvals
+(name, version, reason, task, date)
+
+- `@types/node` 22.20.5 and `@types/react` 19.3.0. Development-only types required by Next.js to type-check a strict TypeScript App Router project. Approved by the human for T0 on 2026-12-02.
+
+## Ideas (not approved, not to be implemented)
+(Agent: add ideas here instead of building them.)
+
+## Deviations and incidents
+(Rule exceptions, leaked secrets, rotated keys, reverted work.)

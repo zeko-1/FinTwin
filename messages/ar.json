@@ -1,0 +1,9 @@
+{
+  "home": {
+    "brand": "FinTwin",
+    "heading": "مختبر السيولة",
+    "description": "اختبر أثر قراراتك على السيولة الشهرية.",
+    "digits": "مثال على عرض الأرقام: {sample, number, latin}",
+    "switchLabel": "English"
+  }
+}

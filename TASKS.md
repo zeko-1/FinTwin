@@ -1,0 +1,390 @@
+# TASKS.md: Ordered task list
+
+## Rules
+- Work on **one task at a time**, in order. Do not start the next until the human says "go to T#".
+- Each task has **Scope**, **Acceptance criteria** and **Out of scope**. Do only what is in Scope.
+- Every task ends with `lint`, `typecheck`, `test`, `build` passing, a summary report, and one commit `T#: <description>`.
+- If a task is unclear, conflicts with another document, or needs something unlisted (such as a dependency), **stop and ask**.
+- Mark `[x]` only when the human approves.
+
+Legend: `[ ]` not started, `[~]` in progress, `[x]` approved
+Priorities follow `PRD.md` section 3: **P0** = T1 to T9, **P1** = T10 to T14, hackathon hardening = T15, **Production** = T16 to T24 (accounts, tenancy, privacy, operations). Do not start Production tasks until Milestone B is approved.
+
+---
+
+## Phase 0: Foundation
+
+### [~] T0: Project setup and guardrails
+**Scope**
+- Next.js (App Router) + TypeScript strict + Tailwind. Folder layout from `ARCHITECTURE.md` section 5 (placeholder `index.ts` files are fine).
+- ESLint `no-restricted-imports` enforcing the dependency direction (engine imports `schemas` only; `cash-lab`, `reports`, `twin`, `inputs` cannot import the engine).
+- Prettier, Vitest, scripts: `lint`, `typecheck`, `test`, `build`.
+- `.gitignore` (including `.env*`), `.env.example` (`GEMINI_API_KEY` only), and the six docs at the repo root.
+- `next-intl` with Arabic (default, RTL) and English (LTR): `messages/ar.json` and `messages/en.json`, `/[locale]` routing, a header language switcher, Latin digits in both languages, a trivial home page proving both directions with local fonts (no CDN).
+- Security headers (`SECURITY.md` section 7).
+
+**Acceptance criteria**
+- All four scripts pass on a clean install.
+- A deliberate forbidden import (engine importing React) fails lint; demonstrate, then remove.
+- Home page renders RTL in Arabic and LTR in English with local fonts; the switcher changes language and direction without a full data loss.
+- No dependency outside the allowed list; no Supabase or auth packages.
+
+**Out of scope:** features, screens, storage, AI, 3D, PDF.
+
+---
+
+## Phase 1: Core engine (no UI) · P0
+
+### [ ] T1: Schemas and money helpers
+**Scope**
+- zod schemas and types in `modules/schemas` per `ARCHITECTURE.md` section 6.
+- `money.ts`: `sarToHalalas`, `halalasToSar`, `formatSar` (display only).
+- Tests for helpers and schema accept/reject cases.
+
+**Acceptance criteria**
+- Schemas reject non-integer or non-positive amounts, invalid dates and over-long strings.
+- No floating-point drift (test inputs like 0.1 + 0.2 SAR).
+- `NextStep`, `OptionResult.failure` and `assumptions` store **message keys and params, never rendered text**; a schema test rejects free-text sentence fields.
+- All tests pass.
+
+**Out of scope:** simulation, storage, UI.
+
+### [ ] T2: Simulation engine and golden tests
+**Scope**
+- `months.ts` and `simulate(snapshot, overrides) -> PlanResult` per `ARCHITECTURE.md` sections 7.1 and 7.2.
+- `fixtures/`: fictional distributor. Opening SAR 200,000; reserve SAR 100,000; operating payments SAR 85,000 per month; receipts SAR 100,000 per month where Month 1's includes a SAR 90,000 invoice moved to Month 3 (Month 1 receives 10,000, Month 2 receives 100,000, Month 3 receives 190,000).
+- Golden tests for the table in `ARCHITECTURE.md` section 14 (baseline; buy in month 1, 2, 3; invoice slips to month 4 gives month 3 close SAR 57,000).
+- Edge tests: unchanged scenario equals baseline; invoice conservation (moved, not duplicated); recurring cost from start month every month; one-time cost once; closing equal to reserve passes and one halala below fails; negative balances; input not mutated.
+- Window tests: item on or before as-of date excluded; item after as-of date in as-of month rolled into Month 1 and flagged; item after Month 6 excluded and flagged; recurring item starting before the window.
+- `version.ts` with `ENGINE_VERSION`.
+
+**Acceptance criteria**
+- All golden numbers match exactly in halalas.
+- Engine imports only `modules/schemas` (lint-verified).
+- Output includes per-month opening, receipts, payments, closing, first breach, minimum and its month, ending cash, drivers, and window flags.
+
+**Out of scope:** Decision Guard, next step, UI, storage.
+
+### [ ] T3: Decision Guard, next step and run assembly
+**Scope**
+- `guard.ts`: one movable item, `searchRange`, locked items fixed; run every permitted month; recommend the **earliest passing month**; explain why earlier months failed. **No ranking engine.**
+- `nextStep.ts`: `proceed | defer | hold` with message keys and params for reason, trade-off, next action, assumption to verify and rerun condition (no hard-coded sentences in the engine), and one sensitivity (delayed receipt slips one more month: recommended month's close and whether it breaches). If nothing passes: `hold` with `remainingGap`, no fabricated fix.
+- `runScenario.ts`: assemble the full `RunResult` (baseline, tested, options, recommended, nextStep, assumptions, explanationFacts, engineVersion).
+- Tests: golden demo gives `defer` to month 3, tested minimum 58,000 to recommended 108,000, month 2 fails, sensitivity month 3 close 57,000 breaching; locked items never moved; hiring and total six-month spend identical across options; no-feasible case returns Hold and gap; equal-to-reserve passes.
+
+**Acceptance criteria**
+- Golden demo produces `defer`, month 3, with the SAR 90,000 collection date as the assumption to verify (as a message key with params).
+- The engine contains no Arabic or English text.
+- No-feasible case never fabricates a fix.
+- Engine still imports only `schemas`.
+
+**Out of scope:** UI, AI, storage, PDF.
+
+---
+
+## Phase 2: Persistence and the end-to-end manual path · P0
+
+### [ ] T4: Storage adapter (IndexedDB)
+**Scope**
+- `StorageAdapter` and IndexedDB implementation in `modules/storage` (`ARCHITECTURE.md` section 8). Insert-only snapshots and runs; `clearAll()`.
+- Tests with `fake-indexeddb`.
+
+**Acceptance criteria**
+- Save then reload returns identical objects, zod-validated on read.
+- No update or delete methods for snapshots or runs.
+- Corrupt records are rejected safely without crashing.
+
+**Out of scope:** Supabase, Auth, UI.
+
+### [ ] T5: Data screen (`البيانات`)
+**Scope**
+- `/data`: load the fictional company; edit opening cash, as-of date, reserve; add, edit, remove transactions manually (movable or fixed; confirmed or assumed).
+- Save creates a **new snapshot** with `parentSnapshotId`. "Clear my data" action.
+- Visible flags for rolled-forward and excluded items.
+- All strings through `ar.json` and `en.json`; correct in both RTL and LTR.
+
+**Acceptance criteria**
+- Demo loads and saves a snapshot.
+- Editing and saving again creates a second snapshot; the first is unchanged.
+- Invalid data cannot be saved; errors shown inline.
+
+**Out of scope:** Excel import, AI.
+
+### [ ] T6: Dashboard (`نظرة عامة`)
+**Scope**
+- `/dashboard`: last recorded balance and date (labelled separately from projections), reserve, projected month-end line (Recharts), first breach or "none" with contributing movements, upcoming receipts and payments, confirmed vs assumed, source and update info.
+- Reads `RunResult.baseline` from a page-level container calling `runScenario()`. No money arithmetic in UI. Unaffected by lab scenarios. Projection label visible.
+
+**Acceptance criteria**
+- Demo baseline shows no breach and lowest month-end SAR 125,000.
+- Works at mobile width.
+- Wording uses "below the reserve".
+
+**Out of scope:** Cash Lab, 3D, AI.
+
+### [ ] T7: Cash Lab with manual controls and 2D comparison (`مختبر السيولة`)
+**Scope**
+- `/lab`: manual controls to move a receipt, add recurring hiring cost, add a one-time purchase, choose locked items, mark the one movable purchase, set the permitted search range, then run.
+- 2D chart and table: tested vs alternatives, same selected month in both series, common reserve line, exact SAR amounts, source transactions for each breach, minimum labelled as lowest month-end balance across six months.
+- Next-step card (`وش الخطوة التالية؟`).
+
+**Acceptance criteria**
+- Manual controls reproduce the golden demo: month 3 gives 108,000; month 2 fails at 58,000 with its reason shown.
+- No-feasible case shows Hold and the remaining gap.
+- Stored snapshot unchanged after testing.
+
+**Out of scope:** Twin, 3D, voice.
+
+### [ ] T8: Saved decisions (`القرارات المحفوظة`)
+**Scope**
+- Save a scenario and its runs. `/decisions` lists scenarios and runs.
+- "Rerun against latest snapshot" stores a **new run**; the old run is kept. Opening an old run renders it **without recomputation**.
+
+**Acceptance criteria**
+- Change an invoice date on `/data`, rerun a saved scenario, see two runs; the old one shows its original numbers and assumptions.
+- Reload preserves everything in the same browser.
+
+**Out of scope:** PDF, Supabase, cross-device sync.
+
+### [ ] T9: PDF in the browser (Arabic and English)
+**Scope**
+- One-page PDF generated **in the browser** from a stored `RunResult` using `@react-pdf/renderer` (dynamic import) and embedded Arabic and Latin fonts in `public/fonts`. The PDF follows the active language. No recalculation, no server route.
+- Contents per `ARCHITECTURE.md` section 12. Download buttons on `/decisions` and `/lab`.
+- If direct rendering cannot meet Arabic quality, build the print-optimized HTML view fed by the same stored run and **stop for approval**; log in `DECISIONS.md` (D-004).
+
+**Acceptance criteria**
+- Arabic is shaped and RTL-correct on the golden run (manual inspection); the English PDF is LTR with the same figures.
+- Changing the UI language and re-downloading an old run gives the same numbers in the other language.
+- Parity test: min balance, first breach, ending cash and recommended action equal the screen for the same run.
+- Old run's PDF still shows its original figures after a rerun.
+
+**Out of scope:** Twin, Excel.
+
+> **Milestone A (P0 complete):** from a fresh browser, manual flow works end to end: dashboard, change purchase month, compare, save, reload, rerun, download the PDF in both languages, with no AI, mic or WebGL. **Stop and report.**
+
+---
+
+## Phase 3: Inputs and the Twin · P1
+
+### [ ] T10: Excel template and import preview
+**Scope**
+- Downloadable `.xlsx` template and client-side importer in `modules/inputs`, following `SECURITY.md` section 4.
+- Preview shows amount, direction, category, due date, expected date, recurrence and movable status; flags invalid values, missing required fields, possible duplicates, rolled-forward and excluded items. User can **confirm or cancel**; nothing imports until confirmed; confirmation creates a new snapshot.
+
+**Acceptance criteria**
+- Valid file imports after confirmation; cancelling imports nothing.
+- Invalid rows are flagged, not silently fixed.
+- `.xlsm`, oversized and over-limit files are rejected; `=`, `+`, `-`, `@` cells are treated as text.
+
+**Out of scope:** accounting integrations, invoice extraction.
+
+### [ ] T11: Twin parse (text first)
+**Scope**
+- `POST /api/twin/parse` with Gemini function calling (`propose_scenario`, `ask_clarification`) per `ARCHITECTURE.md` section 9 and `SECURITY.md` section 5: validation, length limits, rate limit, timeout.
+- `/lab` UI: text box, clarification questions, assumptions confirmation card, then run. Accepts Arabic or English text and replies in the active language. Manual path remains when Gemini is unavailable.
+
+**Acceptance criteria**
+- `أجّل المعدات، بس لا تغيّر التوظيف` proposes: equipment as movable, hires locked, search range months 2 to 6; waits for confirmation; then the run recommends month 3.
+- The English equivalent ("Delay the equipment purchase, but keep the hiring plan") produces the same proposal and result.
+- "Find the earliest date" confirms the allowed range instead of demanding a target date.
+- An ambiguous item, amount or range triggers one clarification, not a run.
+- Invalid or injected model output is rejected (mocked bad outputs tested).
+- API key is absent from the client bundle (verify).
+
+**Out of scope:** voice, 3D, explanation text.
+
+### [ ] T12: Twin explanation with fallback
+**Scope**
+- `POST /api/twin/explain`: first-person text in the active language (Arabic or English) from `explanationFacts` and approved assumptions only. Server verifies every number appears in `explanationFacts`, otherwise returns the deterministic template. Template also used when Gemini fails.
+
+**Acceptance criteria**
+- Golden explanation states the SAR 108,000 figure and the next step correctly.
+- A mocked output with an unlisted number is replaced by the template.
+- With Gemini disabled, an explanation still appears.
+
+**Out of scope:** voice playback, 3D.
+
+---
+
+## Phase 4: Signature experience · P1
+
+### [ ] T13: 3D tanks and timeline
+**Scope**
+- R3F scene in `modules/cash-lab`: equal-scale before/after tanks (tested vs recommended), shared reserve line, exact SAR labels as HTML text, subtle flow cues, fixed camera, animated levels, no fluid physics.
+- Month replay with both tanks on the same month; final label states the lowest **month-end** balance across six months. Drag the purchase card or choose a month; selecting a risky month shows the receipts and payments behind it.
+- 2D chart and table fallback without WebGL and on mobile. Scene takes `RunResult` props only.
+
+**Acceptance criteria**
+- Golden demo shows SAR 58,000 vs SAR 108,000 against the reserve line.
+- Negative values are shown in text even when the tank is empty.
+- Fallback appears without WebGL.
+- No engine import in `cash-lab` (lint-verified).
+
+**Out of scope:** voice.
+
+### [ ] T14: Voice input (Arabic required, English best effort)
+**Scope**
+- Web Speech API with language following the active locale (`ar-SA`, `en-US`) feeding the same parse flow as typed text; mic and waveform indicator; typed fallback when unsupported or denied. Optional explanation playback, off by default.
+
+**Acceptance criteria**
+- The spoken Arabic golden command follows the typed path, including confirmation, on the chosen demo browser. English voice works on a best-effort basis.
+- Unsupported browser or denied permission falls back to typing without errors.
+
+**Out of scope:** server-side speech-to-text.
+
+---
+
+## Phase 5: Hardening
+
+### [ ] T15: Hackathon hardening and demo readiness
+**Scope**
+- Walk the demo-mode items of the `SECURITY.md` checklist and fix gaps.
+- Run the `PRD.md` section 8 release checklist: golden fixture and boundary tests; manual 2D flow; Excel preview and cancellation; invalid AI response; one clarification; golden Arabic voice or text fallback; both languages checked on every screen and in the PDF; save, reload, rerun after a changed date with the old PDF unchanged; clean browser profile check of the deployed demo and downloaded PDF.
+- Empty, loading and error states; mobile width; basic accessibility (contrast, keyboard, labels).
+- Update `DECISIONS.md` with outcomes (for example the PDF approach).
+
+**Acceptance criteria**
+- Security checklist ticked or each gap documented.
+- The demo test (`ARCHITECTURE.md` section 17) passes from a fresh browser session, including the no-AI and no-WebGL paths and both languages.
+- `lint`, `typecheck`, `test`, `build` pass.
+
+**Out of scope:** new features.
+
+---
+
+> **Milestone B (hackathon-ready):** P0 and P1 work, T15 passes, the demo is deployed in demo mode. **Stop and report.** Production tasks start only after the human says so.
+
+---
+
+## Phase 6: Production (accounts, tenancy, privacy, operations)
+
+**Human prerequisites before T16 (the agent cannot do these):** create separate Supabase projects for preview and production and **choose the region deliberately** (hard to change later; verify current options and Saudi PDPL implications with qualified advice); obtain Google OAuth credentials and a custom SMTP provider with a verified sender domain; set the keys in Vercel and `.env.local` yourself (never paste them into chat).
+
+### [ ] T16: Supabase schema, RLS and RPCs
+**Scope**
+- Supabase CLI config and `supabase/migrations` implementing `ARCHITECTURE.md` sections 8.4 and 8.5: tables, indexes, size checks, helper `has_role`, RPCs (`create_company`, `create_invitation`, `accept_invitation`, `change_member_role`, `remove_member`, `delete_company`, `consume_ai_quota`), RLS on **every** table, revoked `UPDATE`/`DELETE` on `snapshots` and `runs`.
+- `supabase/tests`: automated RLS and RPC tests per `ARCHITECTURE.md` section 14, runnable against a local Supabase in CI.
+- `.env.example` updated with the Supabase variable names (no values).
+
+**Acceptance criteria**
+- `supabase db reset` applies cleanly from zero.
+- All tenancy tests pass: cross-company read/write denied, viewer cannot insert, editor cannot update or delete `snapshots`/`runs`, only owners manage members and delete, last owner protected, anonymous access denied, invitation expiry and reuse rejected, `delete_company` removes all rows.
+- Every table has RLS enabled (a test lists tables and fails if any lacks it).
+- No service-role key in any client file.
+
+**Out of scope:** UI, adapter, auth screens.
+
+### [ ] T17: SupabaseAdapter and mode switching
+**Scope**
+- `SupabaseAdapter` implementing `StorageAdapter` in `modules/storage`; adapter chosen by session state (signed in: Supabase; demo mode: IndexedDB).
+- One shared **contract test suite** run against both adapters.
+- `exportCompany` implemented and validated against the schemas.
+
+**Acceptance criteria**
+- The contract suite passes for both adapters.
+- All reads are zod-validated; corrupt rows are rejected safely.
+- Demo-mode data and signed-in data never mix.
+- No page or view imports a Supabase client directly.
+
+**Out of scope:** login screens.
+
+### [ ] T18: Authentication and demo mode
+**Scope**
+- `/login`: email magic link and Google sign-in via Supabase Auth with `@supabase/ssr`; a clear **"Try the demo"** path that needs no account.
+- Session middleware; company routes require a session unless in demo mode; sign out.
+- `profiles` row on first login; terms acceptance recorded; locale preference saved.
+- Redirect URLs allow-listed; no open redirects.
+
+**Acceptance criteria**
+- An unauthenticated visitor cannot reach company data; demo mode still works with fictional data only.
+- Session survives refresh; sign out clears it; a second device can sign in.
+- Both languages and both directions work on the login screens.
+
+**Out of scope:** onboarding, members.
+
+### [ ] T19: Company onboarding and local-data import
+**Scope**
+- `/onboarding`: create a company via `create_company`; first-snapshot guidance; empty states.
+- Optional, user-triggered import of demo-mode (IndexedDB) data into the new company as **new** snapshots, validated and previewed.
+
+**Acceptance criteria**
+- A new user can go from sign-in to a first saved snapshot and run.
+- Importing local data creates new rows and never edits existing ones.
+- Skipping the import leaves local data untouched.
+
+**Out of scope:** members, deletion.
+
+### [ ] T20: Protected Twin routes and quotas
+**Scope**
+- `/api/twin/*` verify the session server-side in signed-in mode; enforce the per-user daily quota with `consume_ai_quota`; keep the strict per-IP limit for demo mode.
+- AI notice (what is sent to Gemini and why) shown and recorded before first Twin use; the manual path works without it.
+- Confirm only item ids and labels are sent to the model.
+
+**Acceptance criteria**
+- A request without a valid session is rejected in signed-in mode.
+- Exceeding the quota returns a friendly message and the manual path still works.
+- No company data appears in logs.
+
+**Out of scope:** new Twin features.
+
+### [ ] T21: Privacy and data rights
+**Scope**
+- `/legal` pages (privacy policy, terms) as **clearly marked DRAFT placeholders that require legal review**. Do not present them as final or claim compliance.
+- Settings: export company data (JSON), delete company (owner), delete account (`/api/account/delete`, the only user of the service-role key; blocks a sole owner of a company that still has other members).
+- Visible retention statement placeholder and backup note for legal to complete.
+
+**Acceptance criteria**
+- Export downloads valid JSON that passes the schemas.
+- After deleting a company or account, tests confirm no rows remain in any table.
+- Service-role key is read only in `app/api/account/delete`.
+
+**Out of scope:** writing final legal text.
+
+### [ ] T22: Members and roles
+**Scope**
+- Settings: list members; create invitation links (shared manually, no emails); accept-invitation page; change role; remove member; last-owner protection.
+- UI disables write actions for viewers (RLS remains the real enforcement).
+
+**Acceptance criteria**
+- An invited user joins with the chosen role; an expired or reused link fails.
+- A viewer cannot save; an editor cannot manage members; only owners can.
+- The last owner cannot be removed or demoted.
+
+**Out of scope:** emailing invitations, SSO.
+
+### [ ] T23: Operations and observability
+**Scope**
+- Error monitoring (`@sentry/nextjs`) with data scrubbing; structured logs with route, status and duration only.
+- `/api/health` and an uptime check on the main page and the Twin routes.
+- CI applies migrations and runs RLS tests; preview deployments use the preview Supabase project.
+- `docs/OPERATIONS.md`: environments, key rotation, custom SMTP, backup and restore steps, incident response contacts and steps, rollback plan.
+- Perform one backup restore test and record the result.
+
+**Acceptance criteria**
+- A test error reaches monitoring without any company data.
+- CI fails if a migration or RLS test fails.
+- The restore test is documented.
+
+**Out of scope:** new features.
+
+### [ ] T24: Production hardening and launch checklist
+**Scope**
+- Complete the full `SECURITY.md` checklist and the `PRD.md` release checklist for signed-in mode.
+- Manual cross-tenant attack attempts (direct API calls with another company's ids); dependency audit; CSP updated for Supabase domains; rate limits verified.
+- Run the product test (`ARCHITECTURE.md` section 17) on two devices and with two companies; both languages; mobile width; basic accessibility.
+- Record legal review status, region choice, retention rule and backup plan in `DECISIONS.md`.
+
+**Acceptance criteria**
+- Checklist fully ticked or each gap documented and accepted by the human.
+- Product test passes.
+- **Human launch sign-off recorded.** Real company data is not accepted before this sign-off.
+
+> **Milestone C (production launch).**
+
+---
+
+## Later (not tasks)
+Billing and subscriptions, SSO, daily engine with weekly action plan, invoice extraction, forecast-vs-actual, accounting or bank connections, Excel export, financing comparison. Do not start these.
+
+## Ideas
+Agent: put ideas in `DECISIONS.md` under "Ideas". Do not implement them.

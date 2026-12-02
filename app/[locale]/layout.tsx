@@ -1,0 +1,60 @@
+import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+import { hasLocale } from "next-intl";
+import { getTranslations, setRequestLocale } from "next-intl/server";
+import type { ReactNode } from "react";
+import { directionFor, routing } from "../locales";
+import { LanguageSwitcher } from "./language-switcher";
+import "../globals.css";
+
+// Each document needs the nonce for its own CSP, so do not pre-render it.
+export const dynamic = "force-dynamic";
+export const dynamicParams = false;
+
+type LocaleParams = Promise<{ locale: string }>;
+
+export function generateStaticParams() {
+  return routing.locales.map((locale) => ({ locale }));
+}
+
+export async function generateMetadata({
+  params,
+}: {
+  params: LocaleParams;
+}): Promise<Metadata> {
+  const { locale } = await params;
+  if (!hasLocale(routing.locales, locale)) notFound();
+
+  const t = await getTranslations({ locale, namespace: "home" });
+  return { title: t("brand"), description: t("description") };
+}
+
+export default async function LocaleLayout({
+  children,
+  params,
+}: {
+  children: ReactNode;
+  params: LocaleParams;
+}) {
+  const { locale } = await params;
+  if (!hasLocale(routing.locales, locale)) notFound();
+
+  setRequestLocale(locale);
+  const t = await getTranslations("home");
+
+  return (
+    <html lang={locale} dir={directionFor(locale)}>
+      <body className="min-h-screen bg-shell text-ink">
+        <header className="border-b border-soil/25 bg-surface">
+          <div className="site-width flex items-center justify-between gap-4 py-4 ps-5 pe-5 sm:ps-8 sm:pe-8">
+            <span className="text-lg font-medium" dir="ltr">
+              {t("brand")}
+            </span>
+            <LanguageSwitcher locale={locale} label={t("switchLabel")} />
+          </div>
+        </header>
+        {children}
+      </body>
+    </html>
+  );
+}

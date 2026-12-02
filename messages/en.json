@@ -1,0 +1,9 @@
+{
+  "home": {
+    "brand": "FinTwin",
+    "heading": "Cash Lab",
+    "description": "See how your decisions affect projected month-end cash.",
+    "digits": "Number display example: {sample, number, latin}",
+    "switchLabel": "العربية"
+  }
+}
