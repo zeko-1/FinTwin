@@ -29,6 +29,14 @@ export type TwinState = {
       };
 };
 
+export function withTwinTranscript(twin: TwinState, text: string): TwinState {
+  if (twin.outcome.kind === "loading" || twin.outcome.kind === "review")
+    return twin;
+  return twin.outcome.kind === "clarification"
+    ? { ...twin, answer: text }
+    : { text, answer: "", outcome: { kind: "idle" } };
+}
+
 export function startTwinContext(
   snapshot: Snapshot,
   base: LabDraft,

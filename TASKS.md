@@ -228,13 +228,15 @@ Priorities follow `PRD.md` section 3: **P0** = T1 to T9, **P1** = T10 to T14, ha
 
 **Out of scope:** voice.
 
-### [ ] T14: Voice input (Arabic required, English best effort)
+### [x] T14: Voice input (Arabic required, English best effort)
 **Scope**
 - Web Speech API with language following the active locale (`ar-SA`, `en-US`) feeding the same parse flow as typed text; mic and waveform indicator; typed fallback when unsupported or denied. Optional explanation playback, off by default.
 
 **Acceptance criteria**
 - The spoken Arabic golden command follows the typed path, including confirmation, on the chosen demo browser. English voice works on a best-effort basis.
 - Unsupported browser or denied permission falls back to typing without errors.
+
+**Verification (2026-12-02):** The human confirmed the voice feature worked in Chrome and approved T14. All 162 tests, lint, type check and production build passed. A simulated Arabic transcript followed the text request through explicit confirmation to the golden amounts, and tests covered unsupported, denied and unavailable speech. The live parse route returned the expected equipment and hiring-lock proposal for Arabic and English text. English microphone capture was not independently verified.
 
 **Out of scope:** server-side speech-to-text.
 

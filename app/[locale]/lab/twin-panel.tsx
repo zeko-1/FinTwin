@@ -11,10 +11,12 @@ import {
   twinRequestSchema,
   twinResponseSchema,
 } from "@/modules/twin/parse-contract";
+import { VoiceInput } from "@/modules/twin/voice-input";
 import type { LabDraft } from "./draft";
 import {
   reviewTwinProposal,
   startTwinContext,
+  withTwinTranscript,
   type TwinState,
 } from "./twin-flow";
 import type { getLabWorkspace } from "./workspace";
@@ -46,6 +48,27 @@ export function TwinPanel({
   const change = (update: Partial<TwinState>) =>
     store.setState(({ twin }) => ({ twin: { ...twin, ...update } }));
   const reset = () => change({ answer: "", outcome: { kind: "idle" } });
+  const voiceField = clarifying ? "lab-twin-answer" : "lab-twin-text";
+
+  function captureTranscript() {
+    const start = store.getState();
+    return (value: string) => {
+      const current = store.getState();
+      // A late transcript must not overwrite typed edits or a new question.
+      if (
+        current.snapshotId !== snapshot.id ||
+        current.busy ||
+        current.draft !== start.draft ||
+        current.twin !== start.twin
+      )
+        return false;
+      const twin = withTwinTranscript(current.twin, value);
+      if (twin === current.twin) return false;
+      store.setState({ twin });
+      requestAnimationFrame(() => document.getElementById(voiceField)?.focus());
+      return true;
+    };
+  }
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -183,6 +206,14 @@ export function TwinPanel({
           <p className="lab-error" role="alert">
             {t(`errors.${outcome.code}`)}
           </p>
+        )}
+        {!review && !pending && !busy && (
+          <VoiceInput
+            key={`${snapshot.id}:${locale}:${voiceField}`}
+            locale={locale}
+            field={voiceField}
+            onStart={captureTranscript}
+          />
         )}
         {!review && (
           <div className="lab-twin-actions">
