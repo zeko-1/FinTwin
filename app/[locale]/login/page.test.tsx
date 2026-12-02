@@ -244,4 +244,35 @@ describe.each(["ar", "en"] as const)("login UI in %s", (locale) => {
     expect(html).toContain('role="alert"');
     expect(html).not.toContain(copy.testTermsAccepted);
   });
+
+  it("confirms sign-out and keeps password login and the demo available", async () => {
+    const html = await renderLogin(
+      locale,
+      {
+        state: "signed-out",
+        configured: true,
+        pendingEmail: false,
+      },
+      { status: "signed-out" },
+    );
+    expect(html).toContain('id="auth-feedback" role="status"');
+    expect(html).toContain(copy.status.signedOut);
+    expect(html).toContain('name="password"');
+    expect(html).toContain(copy.tryDemo);
+  });
+
+  it("ignores a sign-out status in the URL while the user is signed in", async () => {
+    const html = await renderLogin(
+      locale,
+      {
+        state: "signed-in",
+        profileReady: true,
+        hasAcceptedTestTerms: true,
+      },
+      { status: "signed-out" },
+    );
+    expect(html).not.toContain(copy.status.signedOut);
+    expect(html).toContain(copy.testTermsAccepted);
+    expect(html).toContain(`>${copy.signOut}</button>`);
+  });
 });

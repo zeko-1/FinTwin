@@ -24,6 +24,7 @@ type Props = {
 
 const statusKeys = {
   "verify-email": "status.verifyEmail",
+  "signed-out": "status.signedOut",
   "signup-error": "status.signupError",
   "invalid-email": "status.invalidEmail",
   "invalid-password": "status.invalidPassword",
@@ -45,7 +46,9 @@ const input = `min-h-11 w-full min-w-0 rounded-lg border border-[#6f5749] bg-[#e
 
 function loginStatus(
   value: string | string[] | undefined,
+  signedIn: boolean,
 ): keyof typeof statusKeys | undefined {
+  if (value === "signed-out" && signedIn) return undefined;
   return typeof value === "string" && Object.hasOwn(statusKeys, value)
     ? (value as keyof typeof statusKeys)
     : undefined;
@@ -73,8 +76,10 @@ export default async function LoginPage({ params, searchParams }: Props) {
   const pendingEmail = !signedIn && account.pendingEmail;
   const signingUp = query.mode === "signup";
   const status =
-    loginStatus(query.status) ??
+    loginStatus(query.status, signedIn) ??
     (signedIn && !account.profileReady ? "profile-error" : undefined);
+  const informationalStatus =
+    status === "verify-email" || status === "signed-out";
   const emailError =
     status === "invalid-email" || status === "invalid-credentials";
   const passwordError =
@@ -118,8 +123,8 @@ export default async function LoginPage({ params, searchParams }: Props) {
           {status && (
             <p
               id="auth-feedback"
-              role={status === "verify-email" ? "status" : "alert"}
-              className={`mt-4 rounded-lg border p-3 text-sm leading-relaxed ${status === "verify-email" ? "border-soil/60 bg-[#c8ced3]" : "border-[#7c4338] bg-[#e7c8b8] text-[#4d0e12]"}`}
+              role={informationalStatus ? "status" : "alert"}
+              className={`mt-4 rounded-lg border p-3 text-sm leading-relaxed ${informationalStatus ? "border-soil/60 bg-[#c8ced3]" : "border-[#7c4338] bg-[#e7c8b8] text-[#4d0e12]"}`}
             >
               {t(statusKeys[status])}
             </p>
@@ -181,7 +186,10 @@ export default async function LoginPage({ params, searchParams }: Props) {
                 </>
               )}
               <form action={signOut.bind(null, locale)}>
-                <button type="submit" className={secondary}>
+                <button
+                  type="submit"
+                  className={`${secondary} w-full sm:w-auto sm:min-w-[9rem]`}
+                >
                   {t("signOut")}
                 </button>
               </form>

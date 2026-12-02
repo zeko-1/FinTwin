@@ -36,6 +36,7 @@
     "acceptTestTerms": "Confirm acceptance",
     "testTermsAccepted": "Your acceptance of the test-use terms has been saved.",
     "status": {
+      "signedOut": "Signed out.",
       "verifyEmail": "Check your inbox and spam folder. If you receive a confirmation email, open its link. If you already confirmed your email, select Return to sign in.",
       "signupError": "Account creation could not be completed. Check your details or select Return to sign in.",
       "invalidEmail": "Enter a valid email address.",

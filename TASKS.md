@@ -321,6 +321,8 @@ Priorities follow `PRD.md` section 3: **P0** = T1 to T9, **P1** = T10 to T14, ha
 
 **Consent feedback follow-up (2026-12-02):** The account page refreshes after storing explicit test-use consent and displays separate confirmation and workspace status messages. A live browser-style server-action request verified that an unchecked form was rejected, explicit consent returned the saved feedback immediately, and it remained after reload. Only the test-use timestamp was saved. The fictional account was removed. Lint, typecheck, 276 tests, and the local production build passed.
 
+**Sign-out feedback follow-up (2026-12-02):** The localized account view refreshes after local logout and returns to sign-in with a confirmation for a signed-out session. Live enhanced and plain form requests verified cookie cleanup and that another session stays signed in. The disposable account was removed. Lint, typecheck, 280 tests, and the local production build passed.
+
 ### [ ] T19: Company onboarding and local-data import
 **Scope**
 - `/onboarding`: create a company via `create_company`; first-snapshot guidance; empty states.

@@ -374,15 +374,18 @@ describe("localized login actions", () => {
       new Error("fixture provider unavailable"),
     );
 
-    await goesTo(signOut("en"), "/en/login");
+    await goesTo(signOut("en"), "/en/login?status=signed-out");
     expect(fake.client.auth.signOut).toHaveBeenCalledExactlyOnceWith({
       scope: "local",
     });
     expect(fake.forgetAuthCookies).toHaveBeenCalledOnce();
+    expect(fake.revalidatePath).toHaveBeenCalledExactlyOnceWith("/en/login");
+    expect(fake.forgetAuthCookies).toHaveBeenCalledBefore(fake.revalidatePath);
 
     fake.authStore.mockResolvedValue(null);
     await goesTo(tryDemo("ar"), "/ar/dashboard");
     expect(fake.client.auth.signOut).toHaveBeenCalledOnce();
+    expect(fake.revalidatePath).toHaveBeenCalledOnce();
     expect(fake.jar.set).toHaveBeenCalledExactlyOnceWith(
       demoCookieName,
       demoCookieValue,

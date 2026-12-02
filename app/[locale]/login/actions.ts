@@ -33,6 +33,7 @@ import {
 } from "@/modules/auth/profile";
 
 type Status =
+  | "signed-out"
   | "verify-email"
   | "invalid-email"
   | "invalid-password"
@@ -172,8 +173,10 @@ async function endLocalSession() {
 }
 
 export async function signOut(rawLocale: AuthLocale) {
+  const locale = keepLocale(rawLocale);
   await endLocalSession();
-  finish(keepLocale(rawLocale));
+  revalidatePath(authPaths(locale).login);
+  finish(locale, "signed-out");
 }
 
 export async function tryDemo(rawLocale: AuthLocale) {
