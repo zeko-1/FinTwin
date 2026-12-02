@@ -443,6 +443,7 @@ Use separate Supabase projects for preview and production. Never point preview d
 **Explain (`POST /api/twin/explain`)**
 - Input is `explanationFacts`, approved assumptions and the active locale. Output is first-person text in that language (Arabic or English).
 - Server verifies every number in the output appears in `explanationFacts`; otherwise it returns the **deterministic template** text. The template (one per language, from the message files) is also used when Gemini is unavailable.
+- Explanation text carries validated fact references, not rendered figures. Gemini can choose a grounded supporting detail without receiving raw balances, and the browser formats the referenced amounts from the selected stored run. Opening the explanation first shows the same local template, so the result remains readable offline.
 
 **Voice:** Web Speech API; language follows the active locale (`ar-SA` for Arabic, `en-US` for English). **Arabic is the required, tested voice path** and the golden demo; English voice is best effort. Same flow as typed text; typed fallback always present.
 

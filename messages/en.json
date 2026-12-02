@@ -207,6 +207,19 @@
     "emptyBody": "Confirm your company data, then return to the Lab to test a decision.",
     "openData": "Open Company Data",
     "runFailed": "The simulation result could not be saved in this browser. Your inputs are still here. Try again.",
+    "explain": {
+      "title": "Twin explanation",
+      "missing": "I don’t have enough saved facts to explain this run. You can still review its result and next step.",
+      "defer": "I’d postpone the purchase to month [purchaseMonth]. The lowest projected month-end balance with that change is [recommendedMinHalalas].",
+      "proceedScheduled": "I’d proceed with the purchase in month [purchaseMonth]. The lowest projected month-end balance in that plan is [recommendedMinHalalas].",
+      "proceed": "I’d proceed with the tested plan. Its lowest projected month-end balance is [testedMinHalalas].",
+      "hold": "I’d wait before committing. The gap to the reserve is still [remainingGapHalalas].",
+      "adjust": "I’d review the inputs before changing the plan. The tested plan’s lowest projected month-end balance is [testedMinHalalas].",
+      "reserve": "I used a reserve of [reserveHalalas] for this comparison.",
+      "breach": "I first see the tested plan fall below the reserve in month [testedFirstBreachMonth].",
+      "locked": "I kept the commitments marked as fixed unchanged in the comparison.",
+      "collection": "I’d verify the expected receipt date of [receiptExpectedDate] before relying on this projection."
+    },
     "twin": {
       "title": "Ask the Cash Twin",
       "intro": "Describe a change to the fictional plan. Gemini receives your text and item names and IDs for matching. Nothing runs until you confirm.",

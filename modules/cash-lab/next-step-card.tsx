@@ -1,6 +1,7 @@
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import type { RunResult } from "@/modules/schemas";
 import { RunNextStep } from "@/modules/reports/result-content";
+import { TwinExplanation } from "@/modules/twin/explanation-panel";
 
 export { localizeParams } from "@/modules/reports/result-content";
 
@@ -12,6 +13,7 @@ export function NextStepCard({
   money: (halalas: number) => string;
 }) {
   const translate = useTranslations();
+  const locale = useLocale() === "ar" ? "ar" : "en";
   return (
     <RunNextStep run={run} money={money} translate={translate}>
       {(card) => (
@@ -46,6 +48,10 @@ export function NextStepCard({
               </div>
             ))}
           </dl>
+          <TwinExplanation
+            key={`${run.id}:${locale}`}
+            {...{ run, locale, money }}
+          />
           <details className="lab-disclosure">
             <summary>{card.rerun.heading}</summary>
             <p>{card.rerun.text}</p>

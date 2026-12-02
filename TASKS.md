@@ -195,7 +195,7 @@ Priorities follow `PRD.md` section 3: **P0** = T1 to T9, **P1** = T10 to T14, ha
 
 **Out of scope:** voice, 3D, explanation text.
 
-### [ ] T12: Twin explanation with fallback
+### [x] T12: Twin explanation with fallback
 **Scope**
 - `POST /api/twin/explain`: first-person text in the active language (Arabic or English) from `explanationFacts` and approved assumptions only. Server verifies every number appears in `explanationFacts`, otherwise returns the deterministic template. Template also used when Gemini fails.
 
@@ -203,6 +203,8 @@ Priorities follow `PRD.md` section 3: **P0** = T1 to T9, **P1** = T10 to T14, ha
 - Golden explanation states the SAR 108,000 figure and the next step correctly.
 - A mocked output with an unlisted number is replaced by the template.
 - With Gemini disabled, an explanation still appears.
+
+**Verification (2026-12-02):** The served production route returned grounded Gemini explanations in Arabic and English and the localized template in both languages when started without a key. Automated tests verified the stored golden result renders SAR 108,000 and month 3, unlisted numbers and unsupported claims are replaced, and older runs retain their original facts. The Chrome automation host was unavailable for an interactive click-through.
 
 **Out of scope:** voice playback, 3D.
 
