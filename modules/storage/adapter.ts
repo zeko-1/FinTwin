@@ -1,0 +1,22 @@
+import type { RunResult, Scenario, Snapshot } from "@/modules/schemas";
+
+export type ExportBundle = {
+  companyId: string;
+  snapshots: Snapshot[];
+  scenarios: Scenario[];
+  runs: RunResult[];
+};
+
+export interface StorageAdapter {
+  saveSnapshot(snapshot: Snapshot): Promise<void>;
+  getSnapshot(id: string): Promise<Snapshot | null>;
+  listSnapshots(companyId: string): Promise<Snapshot[]>;
+  saveScenario(scenario: Scenario): Promise<void>;
+  getScenario(id: string): Promise<Scenario | null>;
+  listScenarios(companyId: string): Promise<Scenario[]>;
+  saveRun(run: RunResult): Promise<void>;
+  getRun(id: string): Promise<RunResult | null>;
+  listRuns(scenarioId: string): Promise<RunResult[]>;
+  exportCompany(companyId: string): Promise<ExportBundle>;
+  clearAll(): Promise<void>;
+}

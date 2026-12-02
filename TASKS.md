@@ -84,7 +84,7 @@ Priorities follow `PRD.md` section 3: **P0** = T1 to T9, **P1** = T10 to T14, ha
 
 ## Phase 2: Persistence and the end-to-end manual path · P0
 
-### [ ] T4: Storage adapter (IndexedDB)
+### [~] T4: Storage adapter (IndexedDB)
 **Scope**
 - `StorageAdapter` and IndexedDB implementation in `modules/storage` (`ARCHITECTURE.md` section 8). Insert-only snapshots and runs; `clearAll()`.
 - Tests with `fake-indexeddb`.

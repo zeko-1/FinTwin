@@ -294,6 +294,7 @@ Every object read from either implementation is zod-validated.
 
 ### 8.2 Modes
 - **Demo mode** (no login): IndexedDB, fictional demo company only, data stays in the browser, no sync. A visible "Try the demo" path from the login page. Reviewers must never be forced to sign up.
+- The demo adapter lists the latest records first. Invalid stored records return `null` on single reads and are omitted from lists without being changed. A demo export contains the company ID, snapshots, scenarios, and runs. A corrupt record indexed under the requested company rejects the export instead of returning an incomplete bundle.
 - **Signed-in mode**: Supabase. The adapter is chosen by session state, not by an env flag. Switching modes never mixes data.
 
 ### 8.3 Behaviour rules
