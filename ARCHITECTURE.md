@@ -183,7 +183,7 @@ ScenarioOverrides {                // applied to a COPY of a snapshot
   lockedTransactionIds: string[]
 }
 
-Scenario { id, companyId, snapshotId, name, overrides, createdAt }
+Scenario { id, companyId, snapshotId, name, overrides, createdAt, savedAt? } // optional demo metadata (D-018)
 
 PlanResult {
   months: { month, opening, receipts, payments, closing }[]     // 6 entries
@@ -295,7 +295,7 @@ Every object read from either implementation is zod-validated.
 
 In demo mode, a snapshot's dashboard projection is saved as an append-only run under its internal, no-overrides baseline scenario. The dashboard reuses the run for that snapshot and engine version. Internal scenarios are excluded from `listScenarios` (the saved decision list) but included in the corresponding storage export. See D-015.
 
-A confirmed Cash Lab preview in demo mode appends a private scenario and its run. It uses the same storage adapter and is included in the local export, but not in the saved-decision list. See D-016.
+A confirmed Cash Lab preview in demo mode appends a private scenario and its run. It uses the same storage adapter and is included in the local export, but not in the saved-decision list until the user explicitly saves it. Saving sets the scenario's optional `savedAt` without changing any run. See D-016 and D-018.
 
 ### 8.2 Modes
 - **Demo mode** (no login): IndexedDB, fictional demo company only, data stays in the browser, no sync. A visible "Try the demo" path from the login page. Reviewers must never be forced to sign up.

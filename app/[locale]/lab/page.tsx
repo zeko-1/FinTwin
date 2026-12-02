@@ -10,12 +10,16 @@ import { routing } from "@/app/locales";
 import { idSchema } from "@/modules/schemas/primitives";
 import { DataIcon } from "../data/data-icon";
 import { LabScreen } from "./lab-screen";
+import { RerunScreen } from "./rerun-screen";
 import "../dashboard/dashboard.css";
 import "./lab.css";
 
 type Props = {
   params: Promise<{ locale: string }>;
-  searchParams: Promise<{ receipt?: string | string[] }>;
+  searchParams: Promise<{
+    receipt?: string | string[];
+    rerun?: string | string[];
+  }>;
 };
 
 export async function generateMetadata({ params }: Pick<Props, "params">) {
@@ -36,10 +40,16 @@ export default async function LabPage({ params, searchParams }: Props) {
     searchParams,
   ]);
   const receipt = idSchema.safeParse(query.receipt);
+  const rerun = idSchema.safeParse(query.rerun);
   const nav = [
     { path: "", name: "home", title: data("navigation.home") },
     { path: "/dashboard", name: "chart", title: data("navigation.dashboard") },
     { path: "/lab", name: "lab", title: t("title") },
+    {
+      path: "/decisions",
+      name: "bookmark",
+      title: data("navigation.decisions"),
+    },
     { path: "/data", name: "layers", title: data("title") },
   ] as const;
   return (
@@ -76,13 +86,22 @@ export default async function LabPage({ params, searchParams }: Props) {
             data: messages.data,
             dashboard: messages.dashboard,
             decision: messages.decision,
+            decisions: messages.decisions,
           }}
           timeZone="UTC"
         >
-          <LabScreen
-            locale={locale}
-            receiptId={receipt.success ? receipt.data : null}
-          />
+          {query.rerun !== undefined ? (
+            <RerunScreen
+              key={rerun.success ? rerun.data : "invalid"}
+              id={rerun.success ? rerun.data : null}
+              locale={locale}
+            />
+          ) : (
+            <LabScreen
+              locale={locale}
+              receiptId={receipt.success ? receipt.data : null}
+            />
+          )}
         </NextIntlClientProvider>
       </div>
     </main>

@@ -85,6 +85,7 @@ export const scenarioSchema = z.strictObject({
   name: nonBlankText(160),
   overrides: scenarioOverridesSchema,
   createdAt: timestampSchema,
+  savedAt: timestampSchema.optional(),
 });
 
 export type Transaction = z.infer<typeof transactionSchema>;

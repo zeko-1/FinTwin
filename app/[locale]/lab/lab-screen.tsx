@@ -14,6 +14,7 @@ import { monthLabel } from "../dashboard/labels";
 import { parseDraft, receiptFields } from "./draft";
 import { ManualForm } from "./manual-form";
 import { loadLabSnapshot, runLabPreview } from "./preview";
+import { SaveDecision } from "./save-decision";
 import { editDraft, getLabWorkspace, newWorkspace } from "./workspace";
 
 type Load =
@@ -197,6 +198,7 @@ export function LabScreen({
             }
           />
           <NextStepCard run={run} money={money} />
+          <SaveDecision locale={locale} runId={run.id} />
         </div>
       )}
     </div>

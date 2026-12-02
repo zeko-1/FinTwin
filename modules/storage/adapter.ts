@@ -3,6 +3,14 @@ import type { RunResult, Scenario, Snapshot } from "@/modules/schemas";
 export const BASELINE_SCENARIO_PREFIX = "baseline:";
 export const LAB_PREVIEW_SCENARIO_PREFIX = "lab-preview:";
 
+export function isSavedScenario(scenario: Scenario) {
+  return (
+    !scenario.id.startsWith(BASELINE_SCENARIO_PREFIX) &&
+    (!scenario.id.startsWith(LAB_PREVIEW_SCENARIO_PREFIX) ||
+      scenario.savedAt !== undefined)
+  );
+}
+
 export type ExportBundle = {
   companyId: string;
   snapshots: Snapshot[];

@@ -103,6 +103,11 @@ Purpose: record anything that deviates from, or is not covered by, `PRD.md`, `AR
 - Task: T7 · Proposed by: agent · Status: approved by the human
 - Decision: The engine records the movements for each below-reserve month in the plan, keeping the first-breach `drivers` field for compatibility. Preserve older records and do not infer missing historical drivers in the view. The calculation and decision rules remain unchanged.
 
+### D-018: Explicitly save the existing demo scenario
+- Date: 2026-12-02
+- Task: T8 · Proposed by: agent · Status: approved by the human
+- Decision: The local scenario gains an optional `savedAt`. Explicit saving sets it on the existing record and keeps the original `RunResult` and its ID unchanged. Baselines are never shown. Reruns review the newest snapshot and then append a run under the same saved decision without rewriting the scenario's original snapshot or any older run. No IndexedDB migration or production schema change is required.
+
 ## Pending human decisions (record the answer here)
 
 - **Data region** for the Supabase production project (choose before creating it): ______

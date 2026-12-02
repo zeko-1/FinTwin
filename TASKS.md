@@ -135,7 +135,7 @@ Priorities follow `PRD.md` section 3: **P0** = T1 to T9, **P1** = T10 to T14, ha
 
 **Out of scope:** Twin, 3D, voice.
 
-### [ ] T8: Saved decisions (`القرارات المحفوظة`)
+### [~] T8: Saved decisions (`القرارات المحفوظة`)
 **Scope**
 - Save a scenario and its runs. `/decisions` lists scenarios and runs.
 - "Rerun against latest snapshot" stores a **new run**; the old run is kept. Opening an old run renders it **without recomputation**.

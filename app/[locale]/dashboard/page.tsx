@@ -60,6 +60,13 @@ export default async function DashboardPage({ params, searchParams }: Props) {
           <DataIcon name="lab" />
         </Link>
         <Link
+          href={`/${locale}/decisions`}
+          title={data("navigation.decisions")}
+          aria-label={data("navigation.decisions")}
+        >
+          <DataIcon name="bookmark" />
+        </Link>
+        <Link
           href={`/${locale}/data`}
           title={data("title")}
           aria-label={data("title")}
