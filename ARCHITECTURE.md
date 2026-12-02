@@ -292,6 +292,8 @@ interface StorageAdapter {
 ```
 Every object read from either implementation is zod-validated.
 
+In demo mode, a snapshot's dashboard projection is saved as an append-only run under its internal, no-overrides baseline scenario. The dashboard reuses the run for that snapshot and engine version. Internal scenarios are excluded from `listScenarios` (the saved decision list) but included in the corresponding storage export. See D-015.
+
 ### 8.2 Modes
 - **Demo mode** (no login): IndexedDB, fictional demo company only, data stays in the browser, no sync. A visible "Try the demo" path from the login page. Reviewers must never be forced to sign up.
 - The demo adapter lists the latest records first. Invalid stored records return `null` on single reads and are omitted from lists without being changed. A demo export contains the company ID, snapshots, scenarios, and runs. A corrupt record indexed under the requested company rejects the export instead of returning an incomplete bundle.

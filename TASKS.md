@@ -110,7 +110,7 @@ Priorities follow `PRD.md` section 3: **P0** = T1 to T9, **P1** = T10 to T14, ha
 
 **Out of scope:** Excel import, AI.
 
-### [ ] T6: Dashboard (`نظرة عامة`)
+### [~] T6: Dashboard (`نظرة عامة`)
 **Scope**
 - `/dashboard`: last recorded balance and date (labelled separately from projections), reserve, projected month-end line (Recharts), first breach or "none" with contributing movements, upcoming receipts and payments, confirmed vs assumed, source and update info.
 - Reads `RunResult.baseline` from a page-level container calling `runScenario()`. No money arithmetic in UI. Unaffected by lab scenarios. Projection label visible.

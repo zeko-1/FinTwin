@@ -3,7 +3,7 @@ import {
   scenarioSchema,
   snapshotSchema,
 } from "@/modules/schemas";
-import type { StorageAdapter } from "./adapter";
+import { BASELINE_SCENARIO_PREFIX, type StorageAdapter } from "./adapter";
 import { STORES, transact, type StoreName } from "./idb";
 
 type Validator<T> = {
@@ -99,7 +99,9 @@ export function createIndexedDbAdapter(): StorageAdapter {
     getScenario: (id) => get("scenarios", id, scenarioSchema),
     async listScenarios(companyId) {
       return newestFirst(
-        await list("scenarios", "companyId", companyId, scenarioSchema),
+        (
+          await list("scenarios", "companyId", companyId, scenarioSchema)
+        ).filter(({ id }) => !id.startsWith(BASELINE_SCENARIO_PREFIX)),
         ({ createdAt }) => createdAt,
       );
     },

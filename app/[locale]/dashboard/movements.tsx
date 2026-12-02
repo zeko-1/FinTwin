@@ -1,0 +1,148 @@
+import { useTranslations } from "next-intl";
+import type { AppLocale } from "@/app/locales";
+import { formatSar } from "@/modules/cash-engine/money";
+import type { PlanResult, Snapshot, Transaction } from "@/modules/schemas";
+import { monthLabel } from "./labels";
+
+function DateText({ value }: { value: string }) {
+  return (
+    <time dateTime={value}>
+      <bdi dir="ltr">{value.slice(0, 10)}</bdi>
+    </time>
+  );
+}
+
+export function Movements({
+  rows,
+  flags,
+  snapshot,
+  selected,
+  locale,
+}: {
+  rows: readonly Transaction[];
+  flags: PlanResult["windowFlags"];
+  snapshot: Snapshot;
+  selected: PlanResult["months"][number];
+  locale: AppLocale;
+}) {
+  const t = useTranslations("dashboard");
+  const shared = useTranslations("data");
+  const money = (value: number) => <bdi>{formatSar(value, locale)}</bdi>;
+  const selectedLabel = monthLabel(snapshot.asOfDate, selected.month, locale);
+  const records = new Map(snapshot.transactions.map((row) => [row.id, row]));
+
+  return (
+    <section
+      className="dash-card dash-upcoming"
+      aria-labelledby="dash-upcoming-heading"
+    >
+      <div className="dash-section-heading">
+        <h2 id="dash-upcoming-heading">{t("upcoming")}</h2>
+      </div>
+      <div className="dash-month-detail" aria-live="polite">
+        <p>
+          <strong>{t("selectedMonth", { month: selectedLabel })}</strong>
+        </p>
+        <dl className="dash-totals">
+          <div>
+            <dt>{t("receipts")}</dt>
+            <dd>{money(selected.receipts)}</dd>
+          </div>
+          <div>
+            <dt>{t("payments")}</dt>
+            <dd>{money(selected.payments)}</dd>
+          </div>
+        </dl>
+      </div>
+      {rows.length === 0 ? (
+        <p className="dash-muted">{t("noMovements")}</p>
+      ) : (
+        <ul key={`${snapshot.id}:${selected.month}`} className="dash-movements">
+          {rows.map((row) => (
+            <li key={row.id}>
+              <details>
+                <summary>
+                  <span>
+                    <strong>
+                      <bdi>{row.label}</bdi>
+                    </strong>
+                    <small>{shared(`values.${row.direction}`)}</small>
+                  </span>
+                  <span>
+                    {money(row.amount)}
+                    <small className={`dash-status dash-status-${row.status}`}>
+                      {shared(`values.${row.status}`)}
+                    </small>
+                  </span>
+                </summary>
+                <dl className="dash-movement-detail">
+                  <div>
+                    <dt>{shared("columns.amount")}</dt>
+                    <dd>{money(row.amount)}</dd>
+                  </div>
+                  <div>
+                    <dt>{shared("fields.dueDate")}</dt>
+                    <dd>
+                      <DateText value={row.dueDate} />
+                    </dd>
+                  </div>
+                  <div>
+                    <dt>{shared("columns.date")}</dt>
+                    <dd>
+                      <DateText value={row.expectedDate} />
+                    </dd>
+                  </div>
+                  <div>
+                    <dt>{shared("fields.recurrence")}</dt>
+                    <dd>{shared(`values.${row.recurrence}`)}</dd>
+                  </div>
+                  <div>
+                    <dt>{shared("fields.status")}</dt>
+                    <dd>{shared(`values.${row.status}`)}</dd>
+                  </div>
+                  <div>
+                    <dt>{t("source")}</dt>
+                    <dd>{t(`sources.${row.source}`)}</dd>
+                  </div>
+                  <div>
+                    <dt>{t("updated")}</dt>
+                    <dd>
+                      <DateText value={row.updatedAt} />
+                    </dd>
+                  </div>
+                </dl>
+              </details>
+            </li>
+          ))}
+        </ul>
+      )}
+      {flags.length > 0 && (
+        <details className="dash-disclosure">
+          <summary>{t("windowFlags")}</summary>
+          <ul className="dash-flags">
+            {flags.map((flag) => (
+              <li key={flag.transactionId}>
+                <strong>
+                  <bdi>
+                    {records.get(flag.transactionId)?.label ??
+                      flag.transactionId}
+                  </bdi>
+                </strong>
+                <DateText value={flag.expectedDate} />
+                <span>
+                  {shared(
+                    `flags.${flag.reason === "onOrBeforeAsOf" && flag.firstProjectedMonth !== null ? "ongoing" : flag.reason}`,
+                  )}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </details>
+      )}
+      <p className="dash-updated">
+        <span>{t("snapshotSaved")}</span>{" "}
+        <DateText value={snapshot.createdAt} />
+      </p>
+    </section>
+  );
+}

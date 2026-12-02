@@ -31,6 +31,12 @@ export default async function Home({
         >
           {t("openData")}
         </Link>
+        <Link
+          href={`/${locale}/dashboard`}
+          className="ms-3 mt-6 inline-flex min-h-11 items-center rounded-lg border border-soil/40 ps-4 pe-4 text-sm font-medium focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-soil"
+        >
+          {t("openDashboard")}
+        </Link>
       </section>
     </main>
   );

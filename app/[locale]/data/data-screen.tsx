@@ -1,6 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
+import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { useStore } from "zustand";
 import type { AppLocale } from "@/app/locales";
@@ -30,6 +31,7 @@ function focusField(id: DraftField) {
 
 export function DataScreen({ locale }: { locale: AppLocale }) {
   const t = useTranslations("data");
+  const router = useRouter();
   const [store] = useState(getWorkspaceStore);
   const {
     phase,
@@ -126,7 +128,10 @@ export function DataScreen({ locale }: { locale: AppLocale }) {
           onSubmit={(event) => {
             event.preventDefault();
             void saveDraft(store).then(() => {
-              if (store.getState().notice === "invalid")
+              const outcome = store.getState().notice;
+              if (outcome === "saved")
+                router.push(`/${locale}/dashboard?saved=1`);
+              if (outcome === "invalid")
                 requestAnimationFrame(() => {
                   document
                     .querySelector<HTMLElement>(

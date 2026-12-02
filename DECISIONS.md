@@ -88,6 +88,11 @@ Purpose: record anything that deviates from, or is not covered by, `PRD.md`, `AR
 
 ---
 
+### D-015: Store the dashboard baseline separately from decisions
+- Date: 2026-12-02
+- Task: T6 · Proposed by: agent · Status: approved by the human
+- Decision: In demo mode, the dashboard reads the latest snapshot's stored baseline run. On first use it creates a no-overrides internal scenario and an append-only run for that snapshot and engine version. The existing adapter and stores are used. Internal baseline scenarios are excluded from decision lists, and lab runs never replace the dashboard baseline. Signed-in behavior remains deferred.
+
 ## Pending human decisions (record the answer here)
 
 - **Data region** for the Supabase production project (choose before creating it): ______

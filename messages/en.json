@@ -1,5 +1,6 @@
 {
   "home": {
+    "openDashboard": "Open Dashboard",
     "brand": "FinTwin",
     "heading": "Cash Lab",
     "description": "See how your decisions affect projected month-end cash.",
@@ -18,6 +19,7 @@
     "datePlaceholder": "YYYY-MM-DD",
     "emptyValue": "—",
     "navigation": {
+      "dashboard": "Dashboard",
       "title": "FinTwin navigation",
       "home": "Home"
     },
@@ -120,6 +122,47 @@
     "clear": {
       "title": "Clear your data?",
       "description": "Confirming removes demo snapshots, scenarios, and results from this browser."
+    }
+  },
+  "dashboard": {
+    "title": "Dashboard",
+    "description": "Track cash from your confirmed company data, with no scenario applied.",
+    "emptyTitle": "No saved company data yet",
+    "emptyBody": "Review and confirm your company data to see six month-end projections.",
+    "openData": "Open Company Data",
+    "loadError": "Could not load projections from this browser.",
+    "lastRecorded": "Last recorded balance",
+    "reserve": "Cash reserve",
+    "reserveHint": "Threshold for month-end balances",
+    "minimum": "Lowest projected month-end balance",
+    "forecastTitle": "Cash forecast",
+    "forecastHint": "Select a month to review its projected receipts and payments.",
+    "projection": "Month-end projections",
+    "closing": "Month-end balance",
+    "exactValues": "{month}, month-end balance {closing}, cash reserve {reserve}",
+    "chooseMonth": "Select a projection month",
+    "monthNumber": "{number, number, latin}",
+    "monthColumn": "Month",
+    "tableTitle": "Month-end balances table",
+    "riskTitle": "First month below the reserve",
+    "noBreach": "None of the six projected month-end balances is below the reserve.",
+    "breach": "The projected balance at the end of {month} is the first below the reserve.",
+    "drivers": "Contributing movements",
+    "showBreachMonth": "Show this month’s details",
+    "upcoming": "Upcoming movements",
+    "selectedMonth": "Selected month · {month}",
+    "receipts": "Receipts",
+    "payments": "Payments",
+    "noMovements": "No movements are expected in this month.",
+    "source": "Source",
+    "updated": "Last updated",
+    "snapshotSaved": "Data saved on",
+    "windowFlags": "Rolled or excluded movements",
+    "sources": {
+      "demo": "Sample data",
+      "excel": "Excel file",
+      "manual": "Manual entry",
+      "twin": "Financial Twin"
     }
   },
   "decision": {
