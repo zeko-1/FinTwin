@@ -1,5 +1,5 @@
 import { useTranslations } from "next-intl";
-import type { FormEvent, ReactNode } from "react";
+import { useLayoutEffect, useRef, type FormEvent, type ReactNode } from "react";
 import type { AppLocale } from "@/app/locales";
 import { monthLabel } from "../dashboard/labels";
 import type { Snapshot } from "@/modules/schemas";
@@ -12,6 +12,7 @@ import {
   type DraftErrors,
   type LabDraft,
 } from "./draft";
+import "./manual-form.css";
 
 type Props = {
   snapshot: Snapshot;
@@ -21,6 +22,7 @@ type Props = {
   busy: boolean;
   confirmed: boolean;
   showSample?: boolean;
+  openReceipt?: boolean;
   onEdit: (draft: LabDraft) => void;
   onConfirm: (confirmed: boolean) => void;
   onRun: (event: FormEvent<HTMLFormElement>) => void;
@@ -34,14 +36,33 @@ export function ManualForm({
   busy,
   confirmed,
   showSample = true,
+  openReceipt = false,
   onEdit,
   onConfirm,
   onRun,
 }: Props) {
   const t = useTranslations("lab");
   const shared = useTranslations("data");
+  const formRef = useRef<HTMLFormElement>(null);
   const receipts = snapshot.transactions.filter(availableReceipt);
   const selectedReceipt = receipts.find(({ id }) => id === draft.receiptId);
+  const lockedCount = snapshot.transactions.filter(
+    (row) => row.flexibility === "fixed" || draft.lockedIds.includes(row.id),
+  ).length;
+
+  useLayoutEffect(() => {
+    if (!openReceipt) return;
+    const receipt = formRef.current?.querySelector<HTMLDetailsElement>(
+      "#lab-manual-receipt",
+    );
+    if (receipt) receipt.open = true;
+  }, [openReceipt, draft.receiptId]);
+
+  useLayoutEffect(() => {
+    if (formRef.current && Object.keys(errors).length)
+      revealManualErrors(formRef.current);
+  }, [errors]);
+
   const edit = (change: Partial<LabDraft>) => onEdit({ ...draft, ...change });
   const emptyCost = (): CostDraft => ({
     id: crypto.randomUUID(),
@@ -49,12 +70,14 @@ export function ManualForm({
     amount: "",
     month: 1,
   });
+  const displayMonth = (month: number) =>
+    t("monthOption", {
+      number: month,
+      date: monthLabel(snapshot.asOfDate, month, locale),
+    });
   const months = MONTHS.map((month) => (
     <option key={month} value={month}>
-      {t("monthOption", {
-        number: month,
-        date: monthLabel(snapshot.asOfDate, month, locale),
-      })}
+      {displayMonth(month)}
     </option>
   ));
   const selectMonth = (
@@ -123,6 +146,7 @@ export function ManualForm({
 
   return (
     <form
+      ref={formRef}
       className="lab-card lab-form"
       noValidate
       onSubmit={onRun}
@@ -146,8 +170,19 @@ export function ManualForm({
             </button>
           )}
         </div>
-        <fieldset className="lab-panel">
-          <legend>{t("form.receipt")}</legend>
+        <ManualCategory
+          id="lab-manual-receipt"
+          title={t("form.receipt")}
+          brief={
+            selectedReceipt
+              ? t("form.receiptChoice", {
+                  label: selectedReceipt.label,
+                  date:
+                    draft.receiptDate.trim() || selectedReceipt.expectedDate,
+                })
+              : t(receipts.length ? "form.noReceiptMove" : "form.noReceipts")
+          }
+        >
           {receipts.length ? (
             <div className="lab-fields">
               <Field
@@ -203,11 +238,28 @@ export function ManualForm({
               )}
             </div>
           ) : (
-            <p>{t("form.noReceipts")}</p>
+            <>
+              <p>{t("form.noReceipts")}</p>
+              {errors.receipt && (
+                <p className="lab-error" role="alert" tabIndex={-1}>
+                  {errorText("receipt")}
+                </p>
+              )}
+            </>
           )}
-        </fieldset>
-        <fieldset className="lab-panel">
-          <legend>{t("form.hiring")}</legend>
+        </ManualCategory>
+        <ManualCategory
+          id="lab-manual-hiring"
+          title={t("form.hiring")}
+          brief={
+            draft.hires.length
+              ? t("form.hiringSummary", {
+                  count: draft.hires.length,
+                  number: String(draft.hires.length),
+                })
+              : t("form.addHire")
+          }
+        >
           <p>{t("form.hiringFixed")}</p>
           {draft.hires.map((hire, index) => (
             <div className="lab-input-row" key={hire.id}>
@@ -239,9 +291,26 @@ export function ManualForm({
           >
             {t("form.addHire")}
           </button>
-        </fieldset>
-        <fieldset className="lab-panel">
-          <legend>{t("form.purchase")}</legend>
+        </ManualCategory>
+        <ManualCategory
+          id="lab-manual-purchase"
+          title={t("form.purchase")}
+          brief={
+            draft.purchase ? (
+              <>
+                {draft.purchase.label.trim() && (
+                  <>
+                    <bdi>{draft.purchase.label.trim()}</bdi>
+                    <span aria-hidden="true">{" · "}</span>
+                  </>
+                )}
+                {displayMonth(draft.purchase.month)}
+              </>
+            ) : (
+              t("form.addPurchase")
+            )
+          }
+        >
           {draft.purchase ? (
             <>
               <div className="lab-input-row">
@@ -297,10 +366,16 @@ export function ManualForm({
               {t("form.addPurchase")}
             </button>
           )}
-        </fieldset>
+        </ManualCategory>
         {snapshot.transactions.length > 0 && (
-          <details className="lab-disclosure">
-            <summary>{t("form.locks")}</summary>
+          <ManualCategory
+            id="lab-manual-locks"
+            title={t("form.locks")}
+            brief={t("form.locksSummary", {
+              count: lockedCount,
+              number: String(lockedCount),
+            })}
+          >
             <p>{t("form.locksHint")}</p>
             <ul className="lab-locks">
               {snapshot.transactions.map((row) => (
@@ -333,7 +408,7 @@ export function ManualForm({
                 </li>
               ))}
             </ul>
-          </details>
+          </ManualCategory>
         )}
         <div className="lab-submit">
           <label className="lab-check">
@@ -345,7 +420,7 @@ export function ManualForm({
             {t("form.confirm")}
           </label>
           {errors.form && (
-            <p className="lab-error" role="alert">
+            <p className="lab-error" role="alert" tabIndex={-1}>
               {errorText("form")}
             </p>
           )}
@@ -366,6 +441,60 @@ export function ManualForm({
       </fieldset>
     </form>
   );
+}
+
+function ManualCategory({
+  id,
+  title,
+  brief,
+  children,
+}: {
+  id: string;
+  title: string;
+  brief: ReactNode;
+  children: ReactNode;
+}) {
+  return (
+    <details className="lab-category" id={id}>
+      <summary>
+        <span className="lab-category-copy">
+          <span className="lab-category-title" id={`${id}-title`}>
+            {title}
+          </span>
+          <span className="lab-category-brief">{brief}</span>
+        </span>
+        <svg
+          className="lab-category-chevron"
+          viewBox="0 0 16 16"
+          fill="none"
+          aria-hidden="true"
+          focusable="false"
+        >
+          <path
+            d="m4 6 4 4 4-4"
+            stroke="currentColor"
+            strokeWidth="1.5"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+        </svg>
+      </summary>
+      <fieldset className="lab-panel" aria-labelledby={`${id}-title`}>
+        {children}
+      </fieldset>
+    </details>
+  );
+}
+
+export function revealManualErrors(form: HTMLFormElement) {
+  const fields = form.querySelectorAll<HTMLElement>(
+    "[aria-invalid='true'], .lab-error[tabindex='-1']",
+  );
+  for (const field of fields) {
+    const category = field.closest("details");
+    if (category) category.open = true;
+  }
+  fields.item(0)?.focus();
 }
 
 function errorAttrs(id: string, errors: DraftErrors, key = id, note?: string) {

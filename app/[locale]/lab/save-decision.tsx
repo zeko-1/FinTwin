@@ -13,19 +13,15 @@ export function SaveDecision({
 }: {
   locale: AppLocale;
   runId: string;
-  saveAction?: (runId: string) => Promise<{ scenarioId: string; runId: string }>;
+  saveAction?: (
+    runId: string,
+  ) => Promise<{ scenarioId: string; runId: string }>;
 }) {
   const t = useTranslations("decisions");
   const router = useRouter();
   const [state, setState] = useState<"idle" | "busy" | "error">("idle");
   return (
-    <section className="lab-card lab-state">
-      <p>{t("saveHint")}</p>
-      {state === "error" && (
-        <p className="lab-error" role="alert">
-          {t("saveError")}
-        </p>
-      )}
+    <div className="lab-save">
       <button
         className="lab-button lab-primary"
         type="button"
@@ -35,7 +31,9 @@ export function SaveDecision({
           try {
             if (saveAction) {
               const result = await saveAction(runId);
-              router.push(decisionHref(locale, result.scenarioId, result.runId));
+              router.push(
+                decisionHref(locale, result.scenarioId, result.runId),
+              );
             } else {
               const { scenario, run } = await saveLabDecision(
                 storageForSession({ mode: "demo" }),
@@ -50,6 +48,11 @@ export function SaveDecision({
       >
         {t(state === "busy" ? "saving" : "save")}
       </button>
-    </section>
+      {state === "error" && (
+        <p className="lab-error" role="alert">
+          {t("saveError")}
+        </p>
+      )}
+    </div>
   );
 }

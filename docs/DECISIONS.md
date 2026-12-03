@@ -224,6 +224,12 @@ Purpose: record anything that deviates from, or is not covered by, `PRD.md`, `AR
 - Requested on 2026-12-03. Scale down prominent screen titles and figures while preserving readable small text and existing touch targets. Use shared translucent warm card surfaces with backdrop blur and a solid fallback. Keep the brown navigation, blue actions, status colors, and dark Cash Lab stage distinct.
 - Put the existing login form and the optional fictional demo in separate responsive cards. Keep all authentication, demo, cash calculations, and print/PDF behavior unchanged.
 
+### D-037: Cash Lab input and result layout
+
+- Requested on 2026-12-03. Center a larger Fin above the wider composer, shorten routine guidance, and collapse manual categories without hiding validation errors or changing the consent and confirmation flows.
+- Use the existing purchase-month cards for alternative previews and remove the duplicate drag and select controls. Keep six-month playback independent of the purchase choice.
+- Place the next-step and report cards side by side when space allows. Keep Save Decision centered below. In signed-in workspaces, downloads still require a saved decision.
+
 ## Pending human decisions (record the answer here)
 
 - **Production data region:** pending selection before creating the project. Sydney (`ap-southeast-2`) is approved for fictional tests only.

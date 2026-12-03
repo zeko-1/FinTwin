@@ -23,6 +23,7 @@ import {
   type TwinState,
 } from "./twin-flow";
 import type { getLabWorkspace } from "./workspace";
+import "./twin-composer.css";
 
 type Store = ReturnType<typeof getLabWorkspace>;
 type TwinNotice = { accepted: boolean; accept: () => Promise<boolean> };
@@ -246,11 +247,9 @@ export function TwinPanel({
       className="lab-card lab-form lab-twin"
       aria-labelledby="lab-twin-heading"
     >
-      <div className="lab-heading-row">
-        <div>
-          <h2 id="lab-twin-heading">{t("title")}</h2>
-          <p>{t("intro")}</p>
-        </div>
+      <div className="lab-twin-composer-heading">
+        <h2 id="lab-twin-heading">{t("title")}</h2>
+        <p>{t("intro")}</p>
       </div>
       <form className="lab-twin-form" onSubmit={submit}>
         <VoiceInput
@@ -260,6 +259,22 @@ export function TwinPanel({
           blocked={voiceBlocked}
           onStart={captureTranscript}
         >
+          <div className="lab-field lab-twin-request">
+            <label htmlFor="lab-twin-text">{t("input")}</label>
+            <textarea
+              ref={textarea}
+              id="lab-twin-text"
+              dir="auto"
+              maxLength={TWIN_TEXT_LIMIT}
+              rows={4}
+              value={text}
+              disabled={pending || busy}
+              placeholder={t("example")}
+              onChange={(event) =>
+                store.setState({ twin: twinWithText(event.target.value) })
+              }
+            />
+          </div>
           {examples.length > 0 && (
             <div
               className="lab-twin-actions"
@@ -283,22 +298,6 @@ export function TwinPanel({
               ))}
             </div>
           )}
-          <div className="lab-field">
-            <label htmlFor="lab-twin-text">{t("input")}</label>
-            <textarea
-              ref={textarea}
-              id="lab-twin-text"
-              dir="auto"
-              maxLength={TWIN_TEXT_LIMIT}
-              rows={2}
-              value={text}
-              disabled={pending || busy}
-              placeholder={t("example")}
-              onChange={(event) =>
-                store.setState({ twin: twinWithText(event.target.value) })
-              }
-            />
-          </div>
           {clarifying && (
             <div className="lab-twin-review">
               <h3 id="lab-twin-response" tabIndex={-1}>
@@ -324,8 +323,8 @@ export function TwinPanel({
             </p>
           )}
         </VoiceInput>
-        {!review && (
-          <div className="lab-twin-actions">
+        <div className="lab-twin-actions">
+          {!review && (
             <button
               className="lab-button lab-primary"
               type="submit"
@@ -335,23 +334,21 @@ export function TwinPanel({
                 pending ? "working" : clarifying ? "sendAnswer" : "reviewInput",
               )}
             </button>
-            {clarifying && (
-              <button
-                className="lab-button lab-secondary"
-                type="button"
-                onClick={reset}
-              >
-                {t("cancel")}
-              </button>
-            )}
-            {outcome.kind === "error" && (
-              <a href="#lab-form-heading" className="lab-button lab-secondary">
-                {t("manual")}
-              </a>
-            )}
-            {pending && <p role="status">{t("working")}</p>}
-          </div>
-        )}
+          )}
+          {clarifying && (
+            <button
+              className="lab-button lab-secondary"
+              type="button"
+              onClick={reset}
+            >
+              {t("cancel")}
+            </button>
+          )}
+          <a href="#lab-form-heading" className="lab-button lab-secondary">
+            {t("manual")}
+          </a>
+          {pending && <p role="status">{t("working")}</p>}
+        </div>
       </form>
       {review && purchase && (
         <div className="lab-twin-review">

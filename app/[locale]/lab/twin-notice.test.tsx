@@ -98,6 +98,20 @@ describe.each(["ar", "en"] as const)("Cash Twin consent (%s)", (locale) => {
     expect(accept).not.toHaveBeenCalled();
   });
 
+  it("puts Fin before the larger request field and keeps privacy and Manual available", () => {
+    const { html, copy } = render(locale);
+    const microphone = html.indexOf('class="lab-voice-button"');
+    const request = html.indexOf('<textarea id="lab-twin-text"');
+    const examples = html.indexOf('id="lab-twin-example-label"');
+    expect(microphone).toBeGreaterThan(-1);
+    expect(request).toBeGreaterThan(microphone);
+    expect(examples).toBeGreaterThan(request);
+    expect(html).toMatch(/<textarea\b[^>]*\brows="4"/u);
+    expect(html).toContain(copy.voice.notice);
+    expect(html).toContain('href="#lab-form-heading"');
+    expect(html).toContain(copy.manual);
+  });
+
   it("renders Fin's localized voice CTA as a single non-submit button beside the command", () => {
     const { html, copy } = render(locale, {
       accepted: true,

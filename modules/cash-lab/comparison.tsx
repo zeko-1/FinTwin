@@ -106,17 +106,31 @@ export function LabComparison({
             ))}
           </div>
           {option && (
-            <p
-              className={`lab-option-reason${option.failure ? " lab-option-fail" : ""}`}
-              role="status"
-            >
-              {option.failure
-                ? t(
-                    option.failure.key,
-                    localizeParams(option.failure.params, money),
-                  )
-                : t("lab.result.passesHint")}
-            </p>
+            <>
+              <p
+                className={`lab-option-reason${option.failure ? " lab-option-fail" : ""}`}
+                role="status"
+              >
+                {option.failure
+                  ? t(
+                      option.failure.key,
+                      localizeParams(option.failure.params, money),
+                    )
+                  : t("lab.result.passesHint")}
+              </p>
+              <div className="lab-option-actions">
+                {reviewAlternative && (
+                  <button
+                    type="button"
+                    className="lab-button lab-option-review"
+                    onClick={() => reviewAlternative(option.movableMonth)}
+                  >
+                    {t("lab.result.reviewPurchase")}
+                  </button>
+                )}
+                <p>{t("lab.result.previewOnly")}</p>
+              </div>
+            </>
           )}
         </>
       ) : (
@@ -193,9 +207,6 @@ export function LabComparison({
           setPlaying,
           chooseMonth,
           chooseMinimum,
-          chooseAlternative,
-          reviewAlternative,
-          optionMonth: option?.movableMonth,
         }}
       />
       <details className="lab-disclosure">

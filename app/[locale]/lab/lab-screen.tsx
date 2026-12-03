@@ -149,7 +149,7 @@ export function LabScreen({
   });
   const reserve = run?.explanationFacts.reserveHalalas;
 
-  async function runConfirmedDraft(approved: LabDraft, form?: HTMLFormElement) {
+  async function runConfirmedDraft(approved: LabDraft) {
     const active = store.getState();
     if (!active.confirmed || active.busy || active.snapshotId !== snapshot.id)
       return;
@@ -157,9 +157,6 @@ export function LabScreen({
     const result = parseDraft(approved, snapshot);
     if (result.errors) {
       store.setState({ errors: result.errors, failed: false });
-      requestAnimationFrame(() =>
-        form?.querySelector<HTMLElement>("[aria-invalid='true']")?.focus(),
-      );
       return;
     }
     store.setState({ busy: true, errors: {}, failed: false });
@@ -190,7 +187,7 @@ export function LabScreen({
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    void runConfirmedDraft(store.getState().draft, event.currentTarget);
+    void runConfirmedDraft(store.getState().draft);
   }
 
   function reviewPurchase(value: number) {
@@ -209,9 +206,13 @@ export function LabScreen({
       ...active.draft,
       purchase: { ...active.draft.purchase, month: value },
     });
-    const heading = document.getElementById("lab-form-heading");
-    heading?.focus({ preventScroll: true });
-    heading?.scrollIntoView({ block: "start" });
+    const purchase = document.getElementById("lab-manual-purchase");
+    if (purchase instanceof HTMLDetailsElement) purchase.open = true;
+    const target =
+      purchase?.querySelector("summary") ??
+      document.getElementById("lab-form-heading");
+    target?.focus({ preventScroll: true });
+    target?.scrollIntoView({ block: "start" });
   }
 
   return (
@@ -241,6 +242,7 @@ export function LabScreen({
       <ManualForm
         {...{ snapshot, locale, draft, errors, busy, confirmed }}
         showSample={!access}
+        openReceipt={!!receiptId && draft.receiptId === receiptId}
         onEdit={(next) => editDraft(store, next)}
         onConfirm={(value) => store.setState({ confirmed: value })}
         onRun={submit}
@@ -281,23 +283,30 @@ export function LabScreen({
               !dirty && !busy && draft.movable ? reviewPurchase : undefined
             }
           />
-          <NextStepCard
-            run={run}
-            money={money}
-            allowRemoteExplanation={allowRemoteExplanation}
-          />
-          {!access && (
-            <section className="lab-card" aria-labelledby="lab-report-heading">
+          <div className="lab-result-summary">
+            <NextStepCard
+              run={run}
+              money={money}
+              allowRemoteExplanation={allowRemoteExplanation}
+            />
+            <section
+              className="lab-card lab-result-report"
+              aria-labelledby="lab-report-heading"
+            >
               <h2 id="lab-report-heading">{report("title")}</h2>
               <ReportPlanStats run={run} locale={locale} />
-              <ReportDownload
-                key={run.id}
-                locale={locale}
-                runId={run.id}
-                from="lab"
-              />
+              {access ? (
+                <p className="lab-report-hint">{report("saveToDownload")}</p>
+              ) : (
+                <ReportDownload
+                  key={run.id}
+                  locale={locale}
+                  runId={run.id}
+                  from="lab"
+                />
+              )}
             </section>
-          )}
+          </div>
           <SaveDecision
             key={run.id}
             locale={locale}
