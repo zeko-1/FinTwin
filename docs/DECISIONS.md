@@ -245,6 +245,10 @@ Purpose: record anything that deviates from, or is not covered by, `PRD.md`, `AR
 - Requested on 2026-12-03. Reserve the tank space during setup instead of briefly showing the 2D chart on a supported desktop. Retain the chart for compact screens and when the tank view cannot be shown.
 - Collapse the entire manual form by default, opening it for direct links or a relevant validation error. Give the next-step and report panels equal compact headers at rest and reveal their full content on demand. Keep PDF, saving, and simulation behavior unchanged.
 
+### D-041: Compact comparison controls and reserve details
+
+- Requested on 2026-12-03. Keep the alternative preview and review shortcut compact and show the balances table and reserve details on demand. Show the first risky month or no breach for each available plan in the closed summary. Preserve links to the source details for each risky month and the six-month replay.
+
 ## Pending human decisions (record the answer here)
 
 - **Production data region:** pending selection before creating the project. Sydney (`ap-southeast-2`) is approved for fictional tests only.

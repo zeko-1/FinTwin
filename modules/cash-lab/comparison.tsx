@@ -1,5 +1,5 @@
 import { useTranslations } from "next-intl";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import type { PlanResult, RunResult } from "@/modules/schemas";
 import { ComparisonChart } from "./comparison-chart";
 import { ComparisonTimeline } from "./comparison-timeline";
@@ -38,12 +38,19 @@ export function LabComparison({
 }: Props) {
   const t = useTranslations();
   const [playing, setPlaying] = useState(false);
+  const reserveDetails = useRef<HTMLDetailsElement>(null);
   const view = comparisonView(run, month, optionMonth, mode);
   if (!view) return null;
   const { option, alternative, reserve, tested, compared } = view;
   const selectedMonth = mode === "month" ? tested.month : null;
   const scrub = (number: number) => {
     setPlaying(false);
+    if (
+      reserveDetails.current &&
+      (hasBreach(run.tested, number) ||
+        (alternative && hasBreach(alternative, number)))
+    )
+      reserveDetails.current.open = true;
     chooseMonth(number);
   };
   const show = t("lab.result.alternative");
@@ -165,7 +172,7 @@ export function LabComparison({
             ))}
           </div>
           {option && (
-            <>
+            <div className="lab-option-strip">
               <p
                 className={`lab-option-reason${option.failure ? " lab-option-fail" : ""}`}
                 role="status"
@@ -189,7 +196,7 @@ export function LabComparison({
                 )}
                 <p>{t("lab.result.previewOnly")}</p>
               </div>
-            </>
+            </div>
           )}
         </>
       ) : (
@@ -206,78 +213,112 @@ export function LabComparison({
           chooseMinimum,
         }}
       />
-      <details className="lab-disclosure">
-        <summary>{t("dashboard.tableTitle")}</summary>
-        <table className="lab-table" aria-label={t("dashboard.tableTitle")}>
-          <thead>
-            <tr>
-              <th scope="col">{t("dashboard.monthColumn")}</th>
-              <th scope="col">{testedTitle}</th>
-              {alternative && <th scope="col">{altTitle}</th>}
-              <th scope="col">{t("dashboard.reserve")}</th>
-            </tr>
-          </thead>
-          <tbody>
-            {run.tested.months.map((row, index) => (
-              <tr
-                key={row.month}
-                data-selected={row.month === selectedMonth || undefined}
-              >
-                <th scope="row">
-                  <button
-                    type="button"
-                    className="lab-table-month"
-                    data-month={row.month}
-                    aria-label={amounts(row.month)}
-                    aria-pressed={row.month === selectedMonth}
-                    onClick={() => scrub(row.month)}
-                  >
-                    {label(row.month)}
-                  </button>
-                </th>
-                <Balance
-                  plan={run.tested}
-                  index={index}
-                  kind="tested"
-                  money={money}
-                  chooseMonth={scrub}
-                />
-                {alternative && (
+      <div className="lab-insights">
+        <details className="lab-insight">
+          <summary>
+            <span className="lab-insight-title">
+              {t("dashboard.tableTitle")}
+            </span>
+          </summary>
+          <table className="lab-table" aria-label={t("dashboard.tableTitle")}>
+            <thead>
+              <tr>
+                <th scope="col">{t("dashboard.monthColumn")}</th>
+                <th scope="col">{testedTitle}</th>
+                {alternative && <th scope="col">{altTitle}</th>}
+                <th scope="col">{t("dashboard.reserve")}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {run.tested.months.map((row, index) => (
+                <tr
+                  key={row.month}
+                  data-selected={row.month === selectedMonth || undefined}
+                >
+                  <th scope="row">
+                    <button
+                      type="button"
+                      className="lab-table-month"
+                      data-month={row.month}
+                      aria-label={amounts(row.month)}
+                      aria-pressed={row.month === selectedMonth}
+                      onClick={() => scrub(row.month)}
+                    >
+                      {label(row.month)}
+                    </button>
+                  </th>
                   <Balance
-                    plan={alternative}
+                    plan={run.tested}
                     index={index}
-                    kind="alternative"
+                    kind="tested"
                     money={money}
                     chooseMonth={scrub}
                   />
-                )}
-                <td>
-                  <bdi>{money(reserve)}</bdi>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </details>
-      <div className="lab-breach-grid" key={`sources-${option?.movableMonth}`}>
-        <BreachList
-          plan={run.tested}
-          title={testedTitle}
-          kind="tested"
-          money={money}
-          label={label}
-          selectedMonth={selectedMonth}
-        />
-        {alternative && (
-          <BreachList
-            plan={alternative}
-            title={altTitle}
-            kind="alternative"
-            money={money}
-            label={label}
-            selectedMonth={selectedMonth}
-          />
-        )}
+                  {alternative && (
+                    <Balance
+                      plan={alternative}
+                      index={index}
+                      kind="alternative"
+                      money={money}
+                      chooseMonth={scrub}
+                    />
+                  )}
+                  <td>
+                    <bdi>{money(reserve)}</bdi>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </details>
+        <details
+          className="lab-insight"
+          ref={reserveDetails}
+          data-reserve-details=""
+        >
+          <summary>
+            <span className="lab-insight-title">
+              {t("lab.result.reserveMonths")}
+            </span>
+            <span className="lab-reserve-preview">
+              <BreachPreview
+                plan={run.tested}
+                title={testedTitle}
+                label={label}
+              />
+              {alternative && (
+                <BreachPreview plan={alternative} title={show} label={label} />
+              )}
+            </span>
+          </summary>
+          <div className="lab-breach-body">
+            {run.tested.firstBreachMonth !== null && (
+              <BreachList
+                plan={run.tested}
+                title={testedTitle}
+                kind="tested"
+                money={money}
+                label={label}
+                selectedMonth={playing ? null : selectedMonth}
+              />
+            )}
+            {alternative && alternative.firstBreachMonth !== null && (
+              <BreachList
+                key={option?.movableMonth}
+                plan={alternative}
+                title={altTitle}
+                kind="alternative"
+                money={money}
+                label={label}
+                selectedMonth={playing ? null : selectedMonth}
+              />
+            )}
+            {run.tested.firstBreachMonth === null &&
+              (!alternative || alternative.firstBreachMonth === null) && (
+                <p>{t("dashboard.noBreach")}</p>
+              )}
+          </div>
+        </details>
       </div>
     </section>
   );
@@ -320,6 +361,33 @@ function breaches(plan: PlanResult) {
   );
 }
 
+function hasBreach(plan: PlanResult, month: number) {
+  return breaches(plan).some((row) => row.month === month);
+}
+
+function BreachPreview({
+  plan,
+  title,
+  label,
+}: {
+  plan: PlanResult;
+  title: string;
+  label: Props["label"];
+}) {
+  const t = useTranslations("lab.result");
+  const first = plan.firstBreachMonth;
+  return (
+    <span
+      className="lab-reserve-status"
+      data-warning={first !== null || undefined}
+    >
+      {first === null
+        ? t("reserveClear", { plan: title })
+        : t("reserveFirst", { plan: title, month: label(first) })}
+    </span>
+  );
+}
+
 function Balance({
   plan,
   index,
@@ -335,16 +403,22 @@ function Balance({
 }) {
   const t = useTranslations("lab.result");
   const { month, closing } = plan.months[index];
-  const breach = breaches(plan).some((row) => row.month === month);
   const id = `lab-${kind}-breach-${month}`;
   return (
     <td>
       <bdi>{money(closing)}</bdi>
-      {breach && (
+      {hasBreach(plan, month) && (
         <a
           className="lab-breach-link"
           href={`#${id}`}
-          onClick={() => {
+          onClick={(event) => {
+            if (
+              event.metaKey ||
+              event.ctrlKey ||
+              event.shiftKey ||
+              event.altKey
+            )
+              return;
             chooseMonth(month);
             const detail = document.getElementById(id);
             if (detail instanceof HTMLDetailsElement) detail.open = true;
@@ -376,52 +450,48 @@ function BreachList({
   const rows = breaches(plan);
   return (
     <section className="lab-breaches">
-      <h3>{t("lab.result.breaches", { plan: title })}</h3>
-      {rows.length === 0 ? (
-        <p>{t("dashboard.noBreach")}</p>
-      ) : (
-        rows.map(({ month, drivers }) => (
-          <details
-            className="lab-disclosure"
-            key={`${month}-${selectedMonth === month}`}
-            id={`lab-${kind}-breach-${month}`}
-            open={selectedMonth === month || undefined}
-          >
-            <summary>
-              {label(month)} <bdi>{money(plan.months[month - 1].closing)}</bdi>
-            </summary>
-            <dl className="lab-breach-totals">
-              <div>
-                <dt>{t("dashboard.receipts")}</dt>
-                <dd>
-                  <bdi>{money(plan.months[month - 1].receipts)}</bdi>
-                </dd>
-              </div>
-              <div>
-                <dt>{t("dashboard.payments")}</dt>
-                <dd>
-                  <bdi>{money(plan.months[month - 1].payments)}</bdi>
-                </dd>
-              </div>
-            </dl>
-            {drivers.length ? (
-              <ul>
-                {drivers.map((row) => (
-                  <li key={row.transactionId}>
-                    <bdi>{row.label}</bdi>
-                    <span>
-                      {t(`data.values.${row.direction}`)}{" "}
-                      <bdi>{money(row.amount)}</bdi>
-                    </span>
-                  </li>
-                ))}
-              </ul>
-            ) : (
-              <p>{t("lab.result.noDrivers")}</p>
-            )}
-          </details>
-        ))
-      )}
+      <h3>{title}</h3>
+      {rows.map(({ month, drivers }) => (
+        <details
+          className="lab-disclosure"
+          key={`${month}-${selectedMonth === month}`}
+          id={`lab-${kind}-breach-${month}`}
+          open={selectedMonth === month || undefined}
+        >
+          <summary>
+            {label(month)} <bdi>{money(plan.months[month - 1].closing)}</bdi>
+          </summary>
+          <dl className="lab-breach-totals">
+            <div>
+              <dt>{t("dashboard.receipts")}</dt>
+              <dd>
+                <bdi>{money(plan.months[month - 1].receipts)}</bdi>
+              </dd>
+            </div>
+            <div>
+              <dt>{t("dashboard.payments")}</dt>
+              <dd>
+                <bdi>{money(plan.months[month - 1].payments)}</bdi>
+              </dd>
+            </div>
+          </dl>
+          {drivers.length ? (
+            <ul>
+              {drivers.map((row) => (
+                <li key={row.transactionId}>
+                  <bdi>{row.label}</bdi>
+                  <span>
+                    {t(`data.values.${row.direction}`)}{" "}
+                    <bdi>{money(row.amount)}</bdi>
+                  </span>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p>{t("lab.result.noDrivers")}</p>
+          )}
+        </details>
+      ))}
     </section>
   );
 }

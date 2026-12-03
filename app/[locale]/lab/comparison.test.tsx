@@ -246,7 +246,7 @@ describe("Cash Lab comparison from the stored run", () => {
       expect(toolbar).toContain(copy.lab.result.playReplay);
 
       const table = html.match(
-        /<details class="lab-disclosure"([^>]*)>\s*<summary>[^<]*<\/summary>\s*(<table\b[\s\S]*?<\/table>)\s*<\/details>/u,
+        /<details class="lab-insight"([^>]*)>\s*<summary>[\s\S]*?<\/summary>\s*(<table\b[\s\S]*?<\/table>)\s*<\/details>/u,
       );
       expect(table).not.toBeNull();
       expect(table?.[1]).not.toContain("open");
@@ -292,6 +292,69 @@ describe("Cash Lab comparison from the stored run", () => {
       expect(readOnly).not.toContain("lab-option-review");
     },
   );
+
+  it.each(["ar", "en"] as const)(
+    "summarizes each plan in a closed reserve disclosure and retains risk links in %s",
+    (locale) => {
+      const copy = locale === "ar" ? ar : en;
+      const html = render(locale, run, "minimum");
+      const disclosure = html.match(
+        /<details class="lab-insight"([^>]*data-reserve-details[^>]*)><summary>([\s\S]*?)<\/summary>/u,
+      );
+      const first = run.tested.firstBreachMonth;
+      if (first === null) throw new Error("Fixture should have a breach");
+      expect(disclosure?.[1]).toBe(' data-reserve-details=""');
+      expect(disclosure?.[2]).toContain(copy.lab.result.reserveMonths);
+      expect(disclosure?.[2]).toContain(
+        copy.lab.result.reserveFirst
+          .replace("{plan}", copy.lab.result.tested)
+          .replace("{month}", monthLabel(snapshot.asOfDate, first, locale)),
+      );
+      expect(disclosure?.[2]).toContain(
+        copy.lab.result.reserveClear.replace(
+          "{plan}",
+          copy.lab.result.alternative,
+        ),
+      );
+      for (const breach of run.tested.breaches ?? []) {
+        expect(html).toContain(`href="#lab-tested-breach-${breach.month}"`);
+        expect(html).toContain(`id="lab-tested-breach-${breach.month}"`);
+      }
+      expect(html).not.toContain('id="lab-alternative-breach-');
+    },
+  );
+
+  it("updates warnings with the selected alternative and omits the comparison for plans without one", () => {
+    const failing = run.options.find(({ feasible }) => !feasible);
+    if (!failing || failing.plan.firstBreachMonth === null)
+      throw new Error("Fixture should have a failing alternative");
+    const html = render("en", run, "minimum", 1, failing.movableMonth);
+    expect(html).toContain(
+      en.lab.result.reserveFirst
+        .replace("{plan}", en.lab.result.alternative)
+        .replace(
+          "{month}",
+          monthLabel(snapshot.asOfDate, failing.plan.firstBreachMonth, "en"),
+        ),
+    );
+    expect(html).toContain(
+      `id="lab-alternative-breach-${failing.plan.firstBreachMonth}"`,
+    );
+
+    const onlyTested = render(
+      "en",
+      {
+        ...run,
+        tested: run.baseline,
+        options: [],
+        recommended: null,
+      },
+      "minimum",
+    );
+    expect(onlyTested).toContain(en.dashboard.noBreach);
+    expect(onlyTested.match(/class="lab-reserve-status"/gu)).toHaveLength(1);
+    expect(onlyTested).not.toContain('class="lab-breach-link"');
+  });
 
   it("opens the selected risky month and renders its receipts, payments and drivers", () => {
     const risky = run.tested.months[1];
