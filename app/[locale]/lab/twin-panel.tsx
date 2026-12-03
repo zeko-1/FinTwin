@@ -1,6 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
+import Link from "next/link";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useStore } from "zustand";
 import type { AppLocale } from "@/app/locales";
@@ -410,6 +411,15 @@ export function TwinPanel({
           >
             {t("manual")}
           </a>
+          <Link
+            href={`/${locale}/legal/privacy#voice-and-ai`}
+            className="lab-button lab-privacy-link"
+            target="_blank"
+            rel="noopener noreferrer"
+            prefetch={false}
+          >
+            {t("voice.privacyLink")}
+          </Link>
           {pending && <p role="status">{t("working")}</p>}
         </div>
       </form>

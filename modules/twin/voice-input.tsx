@@ -2,7 +2,6 @@
 
 import { useTranslations } from "next-intl";
 import {
-  useId,
   useLayoutEffect,
   useRef,
   useState,
@@ -39,21 +38,15 @@ export function VoiceInput({
   children,
   ...control
 }: VoiceControlProps & { captureScope: string; children: ReactNode }) {
-  const t = useTranslations("lab.twin.voice");
-  const hint = useId();
   return (
     <div className="lab-voice">
       <div className="lab-voice-composer">
         <VoiceControl
           key={`${captureScope}:${control.locale}:${control.field}:${!!control.blocked}`}
           {...control}
-          hint={hint}
         />
         <div className="lab-voice-fields">{children}</div>
       </div>
-      <p id={hint} className="lab-voice-hint">
-        {t("notice")}
-      </p>
     </div>
   );
 }
@@ -63,8 +56,7 @@ function VoiceControl({
   field,
   onStart,
   blocked = false,
-  hint,
-}: VoiceControlProps & { hint: string }) {
+}: VoiceControlProps) {
   const t = useTranslations("lab.twin.voice");
   const [status, setStatus] = useState<Status>("idle");
   const supported = useSyncExternalStore<boolean | null>(
@@ -136,7 +128,6 @@ function VoiceControl({
           className="lab-voice-button"
           data-voice-state={visualState}
           aria-controls={field}
-          aria-describedby={hint}
           disabled={blocked || supported !== true}
           onClick={toggle}
         >

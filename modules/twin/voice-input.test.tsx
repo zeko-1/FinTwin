@@ -45,7 +45,6 @@ vi.mock("react", async (load) => ({
     hook.slots[index] = true;
     hook.pendingEffects.push(effect);
   },
-  useId: () => "voice-hint-test",
   useSyncExternalStore: (_subscribe: unknown, getSnapshot: () => unknown) =>
     getSnapshot(),
 }));

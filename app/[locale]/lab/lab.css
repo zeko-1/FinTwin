@@ -307,7 +307,13 @@
     opacity: 0.94;
   }
 }
-.lab-voice-hint,
+.lab-privacy-link {
+  border-color: transparent;
+  color: var(--lab-muted);
+  font-size: var(--ft-type-caption, 0.8125rem);
+  text-decoration: underline;
+  text-underline-offset: 0.17em;
+}
 .lab-voice-status {
   color: var(--lab-muted);
   font-size: 0.8rem;

@@ -198,6 +198,7 @@
       "dataTitle": "Data in the test environment",
       "dataBody": "The demo stores snapshots and decisions in this browser. Signed-in test workspaces store them with company-scoped access. Use fictional company data only.",
       "aiTitle": "Optional use of Gemini",
+      "speechBody": "If you use the microphone, your browser may process the audio for speech recognition. FinTwin does not store the audio recording.",
       "aiBody": "FinTwin asks signed-in users to accept an AI notice before using the Twin. When you submit a request, Gemini receives the typed text or speech transcript, any clarification in your own words, the chosen language, and the item IDs and labels needed for matching. For AI explanations, Gemini receives confirmed assumption types and suggested wording with value placeholders, without stored balances, dates, or transaction tables. Manual comparisons and the local explanation work without accepting the notice.",
       "controlsTitle": "Export and deletion",
       "controlsBody": "Members can download the company’s stored data as JSON. Owners can delete a company. A signed-in user can delete their account after resolving any sole ownership of a company with other members.",
@@ -470,7 +471,7 @@
         "unheard": "No clear speech came through. Try again or type your request.",
         "unavailable": "Speech could not be recognized. Try again or type your request.",
         "tooLong": "The transcript is too long. Try a shorter command or type your request.",
-        "notice": "Your browser may use a speech service. FinTwin does not save audio. Only when you choose Review does Gemini receive your request text, any clarification, and the item names and IDs."
+        "privacyLink": "Voice and AI privacy"
       },
       "clarifyHeading": "One detail to confirm",
       "sendAnswer": "Review with my answer",

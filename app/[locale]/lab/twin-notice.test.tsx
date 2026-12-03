@@ -107,7 +107,7 @@ describe.each(["ar", "en"] as const)("Cash Twin consent (%s)", (locale) => {
     expect(accept).not.toHaveBeenCalled();
   });
 
-  it("puts Fin before the larger request field and keeps privacy and Manual available", () => {
+  it("keeps Fin and Manual available without an inline speech notice", () => {
     const { html, copy } = render(locale);
     const microphone = html.indexOf('class="lab-voice-button"');
     const request = html.indexOf('<textarea id="lab-twin-text"');
@@ -116,14 +116,16 @@ describe.each(["ar", "en"] as const)("Cash Twin consent (%s)", (locale) => {
     expect(request).toBeGreaterThan(microphone);
     expect(examples).toBeGreaterThan(request);
     expect(html).toMatch(/<textarea\b[^>]*\brows="4"/u);
-    expect(html).toContain(copy.voice.notice);
+    expect(html).not.toContain("lab-voice-hint");
+    expect(html).toContain(`href="/${locale}/legal/privacy#voice-and-ai"`);
+    expect(html).toContain(copy.voice.privacyLink);
     expect(html).toContain('href="#lab-form-heading"');
     expect(html).toContain('aria-controls="lab-manual"');
     expect(html).toContain(copy.manual);
   });
 
   it("renders Fin's localized voice CTA as a single non-submit button beside the command", () => {
-    const { html, copy } = render(locale, {
+    const { html } = render(locale, {
       accepted: true,
       accept: vi.fn(async () => true),
     });
@@ -131,9 +133,7 @@ describe.each(["ar", "en"] as const)("Cash Twin consent (%s)", (locale) => {
     expect(button).toBeDefined();
     expect(button).toContain('type="button"');
     expect(button).toContain('aria-controls="lab-twin-text"');
-    const hint = button?.match(/aria-describedby="([^"]+)"/u)?.[1];
-    expect(hint).toBeDefined();
-    expect(html).toContain(`id="${hint}"`);
+    expect(button).not.toContain("aria-describedby");
     const composer = html.indexOf('class="lab-voice-composer"');
     const fields = html.indexOf('class="lab-voice-fields"');
     expect(composer).toBeGreaterThanOrEqual(0);
@@ -146,7 +146,7 @@ describe.each(["ar", "en"] as const)("Cash Twin consent (%s)", (locale) => {
     expect(button).toContain(`<span class="lab-voice-label">${label}</span>`);
     expect(html.match(/\bclass="[^"]*\blab-voice-button\b/gu)).toHaveLength(1);
     expect(html.match(/role="status"/gu)).toHaveLength(1);
-    expect(html).toContain(copy.voice.notice);
+    expect(html).toContain(`href="/${locale}/legal/privacy#voice-and-ai"`);
     expect(html).toMatch(/<textarea\b[^>]*><\/textarea>/u);
     expect(html).toMatch(/<button\b[^>]*type="submit"/u);
   });

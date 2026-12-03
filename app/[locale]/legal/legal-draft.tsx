@@ -34,14 +34,18 @@ export async function LegalDraft({
   setRequestLocale(locale);
   const t = await getTranslations({ locale, namespace: "legal" });
   const other = document === "privacy" ? "terms" : "privacy";
-  const sections =
+  const sections: { id?: string; title: string; paragraphs: string[] }[] =
     document === "privacy"
       ? [
           {
             title: t("privacy.dataTitle"),
             paragraphs: [t("privacy.dataBody")],
           },
-          { title: t("privacy.aiTitle"), paragraphs: [t("privacy.aiBody")] },
+          {
+            id: "voice-and-ai",
+            title: t("privacy.aiTitle"),
+            paragraphs: [t("privacy.speechBody"), t("privacy.aiBody")],
+          },
           {
             title: t("privacy.controlsTitle"),
             paragraphs: [t("privacy.controlsBody")],
@@ -77,8 +81,9 @@ export async function LegalDraft({
           </h1>
           <p className="leading-relaxed">{t("intro")}</p>
         </header>
-        {sections.map(({ title, paragraphs }) => (
+        {sections.map(({ id, title, paragraphs }) => (
           <section
+            id={id}
             key={title}
             className="ft-glass-inset space-y-2 rounded-xl border p-3 sm:p-4"
           >

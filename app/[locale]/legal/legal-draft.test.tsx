@@ -44,10 +44,12 @@ describe.each(["ar", "en"] as const)("Legal drafts (%s)", (locale) => {
     },
   );
 
-  it("shows retention and backup placeholders, data rights, and the Gemini consent flow", async () => {
+  it("shows data rights, retention, and the linked disclosures for speech and Gemini", async () => {
     const html = renderToStaticMarkup(
       await LegalDraft({ ...props, document: "privacy" }),
     );
+    expect(html).toContain('id="voice-and-ai"');
+    expect(html).toContain(copy.privacy.speechBody);
     expect(html).toContain(copy.privacy.aiBody);
     expect(html).toContain(copy.privacy.controlsBody);
     expect(html).toContain(copy.privacy.retentionBody);
