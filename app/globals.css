@@ -486,25 +486,6 @@ body {
   opacity: 1;
 }
 
-.ft-photo-credit {
-  display: flex;
-  justify-content: end;
-  padding: 0 1rem 1.4rem;
-  margin-block-start: 0.4rem;
-}
-
-.ft-photo-credit a {
-  padding: 0.35rem 0.65rem;
-  border-radius: 999px;
-  color: var(--ft-ink);
-  font-size: 0.68rem;
-  font-weight: 700;
-}
-
-.ft-photo-credit a:hover {
-  text-decoration: underline;
-}
-
 .ft-home-grid {
   display: grid;
   grid-template-columns: 1.18fr 0.82fr;
@@ -748,8 +729,7 @@ body {
 }
 
 @media print {
-  .ft-backdrop,
-  .ft-photo-credit {
+  .ft-backdrop {
     display: none;
   }
 }

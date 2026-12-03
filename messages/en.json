@@ -2,8 +2,7 @@
   "appearance": {
     "frost": "Glass frost",
     "dark": "Switch to dark appearance",
-    "light": "Switch to light appearance",
-    "photoCredit": "Photo by Debora Pilati"
+    "light": "Switch to light appearance"
   },
   "home": {
     "openDashboard": "Open Dashboard",

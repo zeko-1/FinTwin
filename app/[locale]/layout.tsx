@@ -74,16 +74,6 @@ export default async function LocaleLayout({
           </div>
         </header>
         {children}
-        <footer className="site-width ft-photo-credit">
-          <a
-            className="ft-glass"
-            href="https://unsplash.com/photos/dOG0z4-gqp0"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            {appearance("photoCredit")}
-          </a>
-        </footer>
       </body>
     </html>
   );
