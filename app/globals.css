@@ -240,6 +240,7 @@ body {
 
 .ft-shell-inner {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 0.6rem;
@@ -273,9 +274,16 @@ body {
 .ft-shell-actions,
 .ft-appearance {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  flex: none;
+  min-inline-size: 0;
+  max-inline-size: 100%;
   gap: clamp(0.35rem, 1vw, 0.85rem);
+}
+
+.ft-shell-actions {
+  justify-content: flex-end;
+  margin-inline-start: auto;
 }
 
 .ft-shell-control {
@@ -400,18 +408,16 @@ body {
 }
 
 .ft-workspace-nav {
-  position: absolute;
+  /* Its row must not depend on the width of the localized appearance controls. */
+  position: relative;
   z-index: 5;
-  inset-block-start: var(--ft-header-top);
-  inset-inline-end: max(
-    calc(15.5rem + 1rem),
-    calc((100% - var(--ft-shell-width)) / 2 + 15.5rem)
-  );
   display: flex;
   align-items: stretch;
   gap: 0.12rem;
   inline-size: max-content;
-  max-inline-size: calc(100% - 2rem);
+  max-inline-size: 100%;
+  margin-inline: auto;
+  margin-block-end: 0.95rem;
   padding: 0.25rem;
   border-radius: 999px;
   -webkit-backdrop-filter: var(--ft-dock-filter);
@@ -434,10 +440,14 @@ body {
   font-weight: 680;
   line-height: 1.28;
   text-align: center;
-  white-space: nowrap;
   transition:
     background-color 180ms ease,
     color 180ms ease;
+}
+
+.ft-workspace-nav a span {
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
 }
 
 .ft-workspace-nav a:hover {
@@ -589,29 +599,10 @@ body {
   background-color: var(--ft-accent);
 }
 
-@media (max-width: 69rem) {
-  .ft-workspace-nav {
-    position: relative;
-    inset: auto;
-    margin: 0 auto 0.85rem;
-    max-inline-size: 100%;
-  }
-}
-
 @media (max-width: 42.5rem) {
   .site-width.ft-workspace {
     margin-block-start: 0.8rem;
-    padding: 0 0.65rem 5.65rem;
-  }
-
-  .ft-workspace-nav {
-    position: fixed;
-    z-index: 40;
-    inset: auto 0 max(0.7rem, env(safe-area-inset-bottom));
-    margin: 0 auto;
-    max-inline-size: calc(100% - 1rem);
-    background-color: var(--ft-surface);
-    box-shadow: var(--ft-stage-shadow);
+    padding-inline: 0.65rem;
   }
 
   .ft-workspace-nav a {
@@ -621,7 +612,6 @@ body {
     min-block-size: 2.75rem;
     padding-inline: clamp(0.23rem, 1.55vw, 0.65rem);
     font-size: clamp(0.58rem, 2.45vw, 0.68rem);
-    white-space: normal;
   }
 
   .ft-workspace-nav svg {
@@ -657,10 +647,27 @@ body {
   .ft-home-grid {
     grid-template-columns: 1fr;
   }
+}
 
-  body:has(.ft-workspace-nav) .ft-photo-credit {
-    padding-block-end: 5rem;
-    margin-block-start: -3.9rem;
+@media screen and (max-width: 42.5rem) and (min-height: 16rem) {
+  :root:has(.ft-workspace-nav) {
+    --ft-dock-clearance: calc(5.65rem + env(safe-area-inset-bottom, 0px));
+    scroll-padding-block-end: var(--ft-dock-clearance);
+  }
+
+  body:has(.ft-workspace-nav) {
+    padding-block-end: var(--ft-dock-clearance);
+  }
+
+  .ft-workspace-nav {
+    position: fixed;
+    z-index: 40;
+    inset-block-end: max(0.7rem, env(safe-area-inset-bottom));
+    inset-inline: 0;
+    margin: 0 auto;
+    max-inline-size: calc(100% - 1rem);
+    background-color: var(--ft-surface);
+    box-shadow: var(--ft-stage-shadow);
   }
 }
 

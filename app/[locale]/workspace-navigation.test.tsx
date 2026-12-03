@@ -1,4 +1,6 @@
 import { createRequire } from "node:module";
+import { readFileSync } from "node:fs";
+import { parse } from "postcss";
 import type { ReactNode } from "react";
 import { describe, expect, it } from "vitest";
 import ar from "@/messages/ar.json";
@@ -10,6 +12,40 @@ const require = createRequire(import.meta.url);
 const { renderToStaticMarkup } = require("react-dom/server") as {
   renderToStaticMarkup: (node: ReactNode) => string;
 };
+
+it("keeps the navigation in its own row except for the bottom phone dock", () => {
+  const css = parse(
+    readFileSync(new URL("../globals.css", import.meta.url), "utf8"),
+  );
+  const positions: {
+    position: string;
+    query: string | null;
+    bottom: string | undefined;
+  }[] = [];
+  css.walkRules(".ft-workspace-nav", (rule) => {
+    const query = rule.parent?.type === "atrule" ? rule.parent.params : null;
+    const properties = new Map<string, string>();
+    rule.walkDecls((declaration) => {
+      properties.set(declaration.prop, declaration.value);
+    });
+    const position = properties.get("position");
+    if (position)
+      positions.push({
+        position,
+        query,
+        bottom: properties.get("inset-block-end"),
+      });
+  });
+
+  expect(positions).toEqual([
+    { position: "relative", query: null, bottom: undefined },
+    {
+      position: "fixed",
+      query: expect.stringMatching(/max-width: 42\.5rem.*min-height: 16rem/u),
+      bottom: expect.stringContaining("safe-area-inset-bottom"),
+    },
+  ]);
+});
 
 describe.each(["ar", "en"] as const)("Liquid Glass shell (%s)", (locale) => {
   const copy = locale === "ar" ? ar : en;
