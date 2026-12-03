@@ -1,11 +1,17 @@
 "use client";
 
-import { Line } from "@react-three/drei";
+import { Line, RoundedBox } from "@react-three/drei";
 import { Canvas, useThree } from "@react-three/fiber";
-import { useEffect, useLayoutEffect } from "react";
+import { useEffect, useLayoutEffect, useSyncExternalStore } from "react";
 import { OrthographicCamera } from "three";
 import { FlowPipe, TankGlass } from "./tank-glass";
 import { WATER_BASE, WATER_H } from "./tank-liquid";
+import {
+  initialTankAppearance,
+  observeTankAppearance,
+  readTankAppearance,
+  tankPalette,
+} from "./tank-palette";
 
 export default function TankCanvas({
   tested,
@@ -24,6 +30,12 @@ export default function TankCanvas({
   onReady: () => void;
   onUnavailable: () => void;
 }) {
+  const appearance = useSyncExternalStore(
+    observeTankAppearance,
+    readTankAppearance,
+    initialTankAppearance,
+  );
+  const palette = tankPalette[appearance];
   const first = rtl ? 1.55 : -1.55;
   const y = WATER_BASE + WATER_H * reserve;
 
@@ -35,31 +47,46 @@ export default function TankCanvas({
       gl={{ alpha: true, antialias: true }}
     >
       <TankViewport {...{ onReady, onUnavailable }} />
-      <ambientLight intensity={1.6} color="#d9ecff" />
-      <directionalLight position={[2, 5, 4]} intensity={2.45} color="#f1f9ff" />
+      <ambientLight
+        intensity={appearance === "dark" ? 1.38 : 1.12}
+        color="#d9edff"
+      />
+      <directionalLight position={[2, 5, 4]} intensity={2.1} color="#f1f9ff" />
       <directionalLight
         position={[-4, 2.5, -4]}
         intensity={1.1}
         color="#8ec3fa"
       />
-      <mesh rotation-x={-Math.PI / 2} position={[0, 0.045, 0]}>
-        <planeGeometry args={[9.86, 2.8]} />
-        <meshStandardMaterial color="#11253a" roughness={0.95} />
-      </mesh>
-      <FlowPipe inlet />
-      <FlowPipe inlet={false} />
+      <RoundedBox
+        args={[9.75, 0.14, 2.76]}
+        radius={0.068}
+        smoothness={4}
+        position-y={-0.025}
+      >
+        <meshPhysicalMaterial
+          color={palette.floor}
+          roughness={0.48}
+          clearcoat={0.62}
+          clearcoatRoughness={0.27}
+          transparent
+          opacity={0.72}
+          depthWrite={false}
+        />
+      </RoundedBox>
+      <FlowPipe inlet color={palette.inlet} />
+      <FlowPipe inlet={false} color={palette.outlet} />
       <TankGlass
         x={first}
         fill={tested}
-        color="#ae5348"
-        highlight="#ff9b86"
+        palette={palette}
+        {...palette.tested}
         reducedMotion={reducedMotion}
       />
       <TankGlass
         x={-first}
         fill={alternative}
-        color="#137a78"
-        highlight="#68dfc9"
+        palette={palette}
+        {...palette.alternative}
         reducedMotion={reducedMotion}
       />
       <Line
@@ -67,7 +94,7 @@ export default function TankCanvas({
           [-3.25, y, 0.88],
           [3.25, y, 0.88],
         ]}
-        color="#f6dfa2"
+        color={palette.reserve}
         dashed
         dashSize={0.16}
         gapSize={0.095}

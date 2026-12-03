@@ -14,12 +14,12 @@ import {
 import type { PlanResult } from "@/modules/schemas";
 
 const COLORS = {
-  grid: "#36556c",
-  axis: "#c7dfef",
-  reserve: "#f6dfa2",
-  tested: "#ff9b86",
-  alternative: "#68dfc9",
-  dotEdge: "#13283b",
+  grid: "var(--lab-stage-grid)",
+  axis: "var(--lab-stage-muted)",
+  reserve: "var(--lab-reserve)",
+  tested: "var(--lab-stage-tested-line)",
+  alternative: "var(--lab-stage-alternative-line)",
+  dotEdge: "var(--lab-stage-fill)",
 };
 
 type Props = {

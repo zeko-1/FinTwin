@@ -255,6 +255,10 @@ Purpose: record anything that deviates from, or is not covered by, `PRD.md`, `AR
 - Keep FinTwin's own feature set, immutable data, actual comparison and reports. No reference-only metrics, charts, sample product pages, purchase links, external runtime fetches, package additions or CSP changes. Use CSS/React and the existing chart and Three.js stack, with reduced motion and transparency support.
 - Local assets: the reference backdrop credited to [Debora Pilati on Unsplash](https://unsplash.com/photos/dOG0z4-gqp0), Manrope from [Google Fonts](https://github.com/google/fonts/tree/main/ofl/manrope) with its OFL in `public/fonts`, and existing Noto Sans Arabic and FinTwin brand mark.
 
+### D-043: Match the Cash Lab vessels to Liquid Glass
+
+- Apply the existing light/dark appearance to the tank stage, glass, pipework and shared reserve marker. Match the tested blue and alternative mint across the HTML legend and both renderers. Keep warnings explicit and preserve all stored results, motion controls and compact/WebGL fallback behavior.
+
 ## Pending human decisions (record the answer here)
 
 - **Production data region:** pending selection before creating the project. Sydney (`ap-southeast-2`) is approved for fictional tests only.
