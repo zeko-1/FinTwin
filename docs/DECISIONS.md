@@ -259,6 +259,10 @@ Purpose: record anything that deviates from, or is not covered by, `PRD.md`, `AR
 
 - Apply the existing light/dark appearance to the tank stage, glass, pipework and shared reserve marker. Match the tested blue and alternative mint across the HTML legend and both renderers. Keep warnings explicit and preserve all stored results, motion controls and compact/WebGL fallback behavior.
 
+### D-044: Restore the reference's 3D tank proportions and motion
+
+- Use the supplied Cash Lab before-and-after PNG for scene depth and choreography only. Keep the current Liquid Glass palette, six-month controls and stored results. The two equal tanks turn together to show raised sides and open tops. Keep the shared reserve guide level, and make the curved pipes, liquid surface and rising bubbles visibly move under normal motion.
+
 ## Pending human decisions (record the answer here)
 
 - **Production data region:** pending selection before creating the project. Sydney (`ap-southeast-2`) is approved for fictional tests only.

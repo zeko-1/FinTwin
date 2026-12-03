@@ -1,17 +1,25 @@
 "use client";
 
-import { Line, RoundedBox } from "@react-three/drei";
+import { Environment, Lightformer, Line } from "@react-three/drei";
 import { Canvas, useThree } from "@react-three/fiber";
 import { useEffect, useLayoutEffect, useSyncExternalStore } from "react";
 import { OrthographicCamera } from "three";
-import { FlowPipe, TankGlass } from "./tank-glass";
-import { WATER_BASE, WATER_H } from "./tank-liquid";
+import { FlowPipe } from "./tank-flow";
+import { TankGlass } from "./tank-glass";
+import { TankGround } from "./tank-ground";
 import {
   initialTankAppearance,
   observeTankAppearance,
   readTankAppearance,
   tankPalette,
 } from "./tank-palette";
+import {
+  CAMERA_POSITION,
+  CAMERA_TARGET_Y,
+  reserveGuide,
+  tankCenters,
+  tankSceneZoom,
+} from "./tank-scene-layout";
 
 export default function TankCanvas({
   tested,
@@ -36,74 +44,96 @@ export default function TankCanvas({
     initialTankAppearance,
   );
   const palette = tankPalette[appearance];
-  const first = rtl ? 1.55 : -1.55;
-  const y = WATER_BASE + WATER_H * reserve;
+  const centers = tankCenters(rtl);
+  const guide = reserveGuide(reserve);
 
   return (
     <Canvas
       orthographic
-      camera={{ position: [0, 3.9, 10], near: 0.1, far: 35 }}
+      camera={{ position: [...CAMERA_POSITION], near: 0.1, far: 35 }}
       dpr={[1, 1.65]}
       gl={{ alpha: true, antialias: true }}
     >
       <TankViewport {...{ onReady, onUnavailable }} />
+      <Environment resolution={128} frames={1} environmentIntensity={0.7}>
+        <Lightformer
+          intensity={2.1}
+          color="#effaff"
+          position={[-3.8, 3.2, 4.2]}
+          target={[0, 1.6, 0]}
+          scale={[0.72, 5.2, 1]}
+        />
+        <Lightformer
+          intensity={1.65}
+          color="#c2e4ff"
+          position={[4.2, 3.1, -2.2]}
+          target={[0, 1.52, 0]}
+          scale={[1.05, 4.8, 1]}
+        />
+        <Lightformer
+          intensity={1.35}
+          color="#f5fcff"
+          position={[0, 5.4, 0.6]}
+          target={[0, 1, 0]}
+          scale={[6, 1.65, 1]}
+        />
+      </Environment>
       <ambientLight
-        intensity={appearance === "dark" ? 1.38 : 1.12}
+        intensity={appearance === "dark" ? 0.9 : 1}
         color="#d9edff"
       />
-      <directionalLight position={[2, 5, 4]} intensity={2.1} color="#f1f9ff" />
+      <directionalLight position={[2, 5, 4]} intensity={1.75} color="#f1f9ff" />
       <directionalLight
         position={[-4, 2.5, -4]}
         intensity={1.1}
         color="#8ec3fa"
       />
-      <RoundedBox
-        args={[9.75, 0.14, 2.76]}
-        radius={0.068}
-        smoothness={4}
-        position-y={-0.025}
-      >
-        <meshPhysicalMaterial
-          color={palette.floor}
-          roughness={0.48}
-          clearcoat={0.62}
-          clearcoatRoughness={0.27}
-          transparent
-          opacity={0.72}
-          depthWrite={false}
-        />
-      </RoundedBox>
-      <FlowPipe inlet color={palette.inlet} />
-      <FlowPipe inlet={false} color={palette.outlet} />
+      <TankGround
+        palette={palette}
+        testedX={centers.tested}
+        dark={appearance === "dark"}
+      />
+      <FlowPipe inlet color={palette.inlet} reducedMotion={reducedMotion} />
+      <FlowPipe
+        inlet={false}
+        color={palette.outlet}
+        reducedMotion={reducedMotion}
+      />
       <TankGlass
-        x={first}
+        x={centers.tested}
         fill={tested}
         palette={palette}
         {...palette.tested}
         reducedMotion={reducedMotion}
       />
       <TankGlass
-        x={-first}
+        x={centers.alternative}
         fill={alternative}
         palette={palette}
         {...palette.alternative}
         reducedMotion={reducedMotion}
       />
       <Line
-        points={[
-          [-3.25, y, 0.88],
-          [3.25, y, 0.88],
-        ]}
+        points={guide}
         color={palette.reserve}
         dashed
         dashSize={0.16}
         gapSize={0.095}
-        lineWidth={1.8}
+        lineWidth={2}
         depthTest={false}
         transparent
         opacity={0.98}
         renderOrder={9}
       />
+      <mesh position={guide[0]} renderOrder={10}>
+        <sphereGeometry args={[0.035, 10, 8]} />
+        <meshBasicMaterial
+          color={palette.reserve}
+          toneMapped={false}
+          depthTest={false}
+          transparent
+        />
+      </mesh>
     </Canvas>
   );
 }
@@ -120,9 +150,9 @@ function TankViewport({
   const canvas = useThree((state) => state.gl.domElement);
 
   useLayoutEffect(() => {
-    if (camera instanceof OrthographicCamera) {
-      camera.zoom = Math.min(width / 10.6, height / 3.55);
-      camera.lookAt(0, 1.31, 0);
+    if (camera instanceof OrthographicCamera && width > 0 && height > 0) {
+      camera.zoom = tankSceneZoom(width, height);
+      camera.lookAt(0, CAMERA_TARGET_Y, 0);
       camera.updateProjectionMatrix();
     }
   }, [camera, width, height]);

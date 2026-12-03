@@ -1,16 +1,25 @@
 "use client";
 
 import { RoundedBox } from "@react-three/drei";
-import { useMemo } from "react";
-import { CatmullRomCurve3, Vector3 } from "three";
 import { TankLiquid } from "./tank-liquid";
 import type { TankPalette } from "./tank-palette";
 import { TankPane } from "./tank-pane";
+import {
+  TANK_BOTTOM,
+  TANK_DEPTH,
+  TANK_TOP,
+  TANK_WIDTH,
+  TANK_YAW,
+} from "./tank-scene-layout";
 
-const WIDTH = 2.18;
-const DEPTH = 1.38;
-const BOTTOM = 0.43;
-const TOP = 2.43;
+const HEIGHT = TANK_TOP - TANK_BOTTOM;
+const CENTRE_Y = (TANK_TOP + TANK_BOTTOM) / 2;
+const HALF_W = TANK_WIDTH / 2;
+const HALF_D = TANK_DEPTH / 2;
+const EDGE = 0.074;
+const CORNER = 0.083;
+const INNER = 0.038;
+const FACES = [-1, 1] as const;
 
 export function TankGlass({
   x,
@@ -28,168 +37,150 @@ export function TankGlass({
   reducedMotion: boolean;
 }) {
   return (
-    <group position-x={x}>
+    <group position-x={x} rotation-y={TANK_YAW}>
       <RoundedBox
-        args={[2.46, 0.35, 1.78]}
-        radius={0.15}
+        args={[TANK_WIDTH + 0.3, 0.35, TANK_DEPTH + 0.31]}
+        radius={0.13}
         smoothness={4}
-        position-y={0.225}
+        position-y={0.22}
       >
         <meshPhysicalMaterial
           color={palette.pedestal}
-          roughness={0.42}
-          metalness={0.13}
-          clearcoat={0.72}
-          clearcoatRoughness={0.22}
+          roughness={0.47}
+          metalness={0.14}
+          clearcoat={0.66}
+          clearcoatRoughness={0.28}
         />
       </RoundedBox>
       <RoundedBox
-        args={[2.3, 0.13, 1.53]}
-        radius={0.06}
+        args={[TANK_WIDTH + 0.1, 0.12, TANK_DEPTH + 0.11]}
+        radius={0.05}
         smoothness={3}
-        position-y={0.44}
+        position-y={TANK_BOTTOM - 0.055}
       >
         <meshPhysicalMaterial
           color={palette.cap}
-          roughness={0.31}
-          metalness={0.12}
-          clearcoat={0.85}
-          clearcoatRoughness={0.19}
+          roughness={0.34}
+          metalness={0.08}
+          clearcoat={0.82}
+          clearcoatRoughness={0.27}
         />
       </RoundedBox>
+
       <TankLiquid {...{ fill, color, highlight, reducedMotion }} />
-      {[-1, 1].map((face) => (
-        <group key={face}>
-          <mesh
-            position={[0, (TOP + BOTTOM) / 2, (face * DEPTH) / 2]}
-            renderOrder={face === 1 ? 6 : 1}
-          >
-            <planeGeometry args={[WIDTH, TOP - BOTTOM]} />
-            <TankPane
-              tint={palette.glass}
-              gleam={palette.gleam}
-              transparency={face === 1 ? 0.09 : 0.05}
-            />
-          </mesh>
-          <mesh
-            position={[(face * WIDTH) / 2, (TOP + BOTTOM) / 2, 0]}
-            rotation-y={Math.PI / 2}
-            renderOrder={5}
-          >
-            <planeGeometry args={[DEPTH, TOP - BOTTOM]} />
-            <TankPane
-              tint={palette.rim}
-              gleam={palette.gleam}
-              transparency={0.11}
-            />
-          </mesh>
-          {[BOTTOM, TOP].map((y) => (
-            <group key={y}>
-              <Rim
-                position={[0, y, (face * DEPTH) / 2]}
-                size={[WIDTH + 0.02, 0.025, 0.025]}
-                color={palette.rim}
+
+      {FACES.map((face) => {
+        // With negative yaw the camera sees the local +X side and +Z front.
+        // Draw far panes beneath the liquid and near panes over it.
+        const front = face === 1;
+        const nearSide = face === (TANK_YAW < 0 ? 1 : -1);
+        return (
+          <group key={face}>
+            <mesh
+              position={[0, CENTRE_Y, face * (HALF_D - 0.009)]}
+              renderOrder={front ? 6 : 0}
+            >
+              <planeGeometry args={[TANK_WIDTH, HEIGHT]} />
+              <TankPane
+                tint={palette.glass}
+                gleam={palette.gleam}
+                transparency={front ? 0.1 : 0.045}
               />
-              <Rim
-                position={[(face * WIDTH) / 2, y, 0]}
-                size={[0.025, 0.025, DEPTH]}
-                color={palette.rim}
+            </mesh>
+            <mesh
+              position={[face * (HALF_W - 0.009), CENTRE_Y, 0]}
+              rotation-y={Math.PI / 2}
+              renderOrder={nearSide ? 5 : 1}
+            >
+              <planeGeometry args={[TANK_DEPTH, HEIGHT]} />
+              <TankPane
+                tint={nearSide ? palette.rim : palette.glass}
+                gleam={palette.gleam}
+                transparency={nearSide ? 0.14 : 0.045}
               />
-              {y === TOP &&
-                [-1, 1].map((z) => (
-                  <Rim
-                    key={z}
-                    position={[
-                      (face * WIDTH) / 2,
-                      (BOTTOM + TOP) / 2,
-                      (z * DEPTH) / 2,
-                    ]}
-                    size={[0.026, TOP - BOTTOM, 0.026]}
-                    color={palette.rim}
-                  />
-                ))}
-            </group>
-          ))}
-        </group>
-      ))}
+            </mesh>
+
+            {[TANK_BOTTOM, TANK_TOP].map((y) => (
+              <group key={y}>
+                <Rim
+                  position={[0, y, face * HALF_D]}
+                  size={[TANK_WIDTH + EDGE, EDGE, EDGE]}
+                  color={palette.rim}
+                />
+                <Rim
+                  position={[face * HALF_W, y, 0]}
+                  size={[EDGE, EDGE, TANK_DEPTH]}
+                  color={palette.rim}
+                />
+                <Glint
+                  position={[0, y + EDGE / 2, face * (HALF_D - INNER)]}
+                  size={[TANK_WIDTH - 0.12, 0.018, 0.019]}
+                  color={palette.gleam}
+                />
+                <Glint
+                  position={[face * (HALF_W - INNER), y + EDGE / 2, 0]}
+                  size={[0.019, 0.018, TANK_DEPTH - 0.12]}
+                  color={palette.gleam}
+                />
+              </group>
+            ))}
+
+            {FACES.map((side) => (
+              <group key={side}>
+                <Rim
+                  position={[face * HALF_W, CENTRE_Y, side * HALF_D]}
+                  size={[CORNER, HEIGHT, CORNER]}
+                  color={palette.rim}
+                />
+                <Glint
+                  position={[
+                    face * (HALF_W - INNER),
+                    CENTRE_Y,
+                    side * (HALF_D + 0.035),
+                  ]}
+                  size={[0.017, HEIGHT - 0.1, 0.018]}
+                  color={palette.gleam}
+                />
+              </group>
+            ))}
+          </group>
+        );
+      })}
     </group>
   );
 }
 
-function Rim({
-  position,
-  size,
-  color,
-}: {
+type RailProps = {
   position: [number, number, number];
   size: [number, number, number];
   color: string;
-}) {
+};
+
+function Rim({ position, size, color }: RailProps) {
+  return (
+    <RoundedBox args={size} position={position} radius={0.028} smoothness={2}>
+      <meshPhysicalMaterial
+        color={color}
+        metalness={0.17}
+        roughness={0.31}
+        clearcoat={0.88}
+        clearcoatRoughness={0.17}
+      />
+    </RoundedBox>
+  );
+}
+
+function Glint({ position, size, color }: RailProps) {
   return (
     <mesh position={position}>
       <boxGeometry args={size} />
       <meshPhysicalMaterial
         color={color}
-        metalness={0.11}
-        roughness={0.3}
+        emissive={color}
+        emissiveIntensity={0.12}
+        roughness={0.23}
         clearcoat={0.92}
-        clearcoatRoughness={0.14}
       />
     </mesh>
-  );
-}
-
-export function FlowPipe({ inlet, color }: { inlet: boolean; color: string }) {
-  const path = useMemo(() => {
-    const points = inlet
-      ? [
-          [4.68, 0.36, 0.07],
-          [4.17, 0.36, 0.07],
-          [3.88, 0.54, 0.07],
-          [3.88, 2.51, 0.07],
-          [3.71, 2.74, 0.07],
-          [2.49, 2.74, 0.07],
-          [2.29, 2.58, 0.07],
-          [2.29, 2.4, 0.07],
-        ]
-      : [
-          [-2.62, 0.72, 0.07],
-          [-3.52, 0.72, 0.07],
-          [-3.76, 0.54, 0.07],
-          [-4.03, 0.34, 0.07],
-          [-4.68, 0.34, 0.07],
-        ];
-    return new CatmullRomCurve3(
-      points.map(([x, y, z]) => new Vector3(x, y, z)),
-      false,
-      "catmullrom",
-      0.17,
-    );
-  }, [inlet]);
-  return (
-    <group>
-      <mesh>
-        <tubeGeometry args={[path, 44, 0.105, 9, false]} />
-        <meshPhysicalMaterial
-          color={color}
-          metalness={0.18}
-          roughness={0.32}
-          clearcoat={0.92}
-          clearcoatRoughness={0.17}
-        />
-      </mesh>
-      <mesh
-        position={[inlet ? 4.5 : -4.5, inlet ? 0.36 : 0.34, 0.07]}
-        rotation-z={Math.PI / 2}
-      >
-        <cylinderGeometry args={[0.15, 0.15, 0.15, 16]} />
-        <meshPhysicalMaterial
-          color={color}
-          metalness={0.28}
-          roughness={0.29}
-          clearcoat={0.83}
-        />
-      </mesh>
-    </group>
   );
 }

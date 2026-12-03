@@ -633,7 +633,10 @@
 .lab-tank-stage {
   position: relative;
   inline-size: 100%;
-  block-size: clamp(15rem, 31vw, 26rem);
+  block-size: auto;
+  aspect-ratio: 5 / 2;
+  min-block-size: 16rem;
+  max-block-size: 29rem;
   background:
     radial-gradient(
       ellipse at 50% 98%,
@@ -651,6 +654,8 @@
   margin-block-start: 0.36rem;
 }
 .lab-tank-canvas {
+  position: absolute;
+  inset: 0;
   inline-size: 100%;
   block-size: 100%;
 }
@@ -669,9 +674,25 @@
   text-align: center;
 }
 @media (min-width: 768px) {
+  .lab-stage:has(.lab-tank-stage) {
+    display: grid;
+  }
+
+  .lab-stage:has(.lab-tank-stage) .lab-min-title {
+    text-align: center;
+  }
+
   .lab-stage:has(.lab-tank-stage) .lab-mins {
-    max-inline-size: 65%;
+    /* Match the two projected centers (±1.8 in a 10.9-wide view). */
+    inline-size: calc(66.06% - 0.55rem);
     margin-inline: auto;
+    margin-block-end: 0.24rem;
+    text-align: center;
+  }
+
+  .lab-stage:has(.lab-tank-stage) .lab-stage-visual {
+    grid-row: 2;
+    margin-block-end: 0.45rem;
   }
 }
 .lab-timeline-toolbar {
