@@ -1,8 +1,9 @@
 .lab-category {
   min-inline-size: 0;
   border: 1px solid var(--lab-border);
-  border-radius: 0.65rem;
-  background: var(--ft-glass-inset, #c3afa0);
+  border-radius: var(--lab-radius);
+  background: var(--lab-glass);
+  box-shadow: inset 0 1px 0 var(--lab-edge);
 }
 
 .lab-card.lab-manual {
@@ -21,14 +22,14 @@
   align-items: center;
   gap: 0.75rem;
   min-block-size: 2.75rem;
-  padding: 0.55rem 0.75rem;
+  padding: 0.65rem 0.9rem;
   border-radius: inherit;
   cursor: pointer;
   list-style: none;
 }
 
 .lab-manual > summary {
-  padding: 0.65rem clamp(0.9rem, 2vw, 1.2rem);
+  padding: 0.75rem clamp(0.95rem, 2vw, 1.45rem);
   font-size: var(--ft-type-section, 1rem);
   font-weight: 720;
 }
@@ -45,7 +46,7 @@
 
 .lab-manual > summary:hover,
 .lab-category > summary:hover {
-  background: rgb(255 255 255 / 15%);
+  background: var(--lab-blue-soft);
 }
 
 .lab-manual > summary:focus-visible,
@@ -73,6 +74,7 @@
 .lab-category-chevron {
   inline-size: 1.1rem;
   block-size: 1.1rem;
+  color: var(--lab-muted);
 }
 
 .lab-manual[open] > summary .lab-category-chevron,

@@ -1,6 +1,6 @@
 .lab-twin-composer-heading {
   display: grid;
-  gap: 0.15rem;
+  gap: 0.18rem;
   text-align: center;
 }
 
@@ -17,7 +17,7 @@
     "fields";
   grid-template-columns: minmax(0, 1fr);
   align-items: start;
-  gap: 0.4rem;
+  gap: 0.5rem;
 }
 
 .lab-twin-form .lab-voice-control {
@@ -52,6 +52,7 @@
 .lab-twin-form .lab-voice-mascot {
   inline-size: clamp(6.8rem, 14vw, 8.2rem);
   block-size: auto;
+  filter: drop-shadow(0 5px 9px rgb(28 96 151 / 14%));
 }
 
 .lab-twin-form .lab-voice-label {
@@ -60,7 +61,7 @@
 
 .lab-twin-form .lab-twin-request textarea {
   min-block-size: 6.3rem;
-  border-radius: 0.65rem;
+  border-radius: calc(var(--lab-radius) - 0.18rem);
   padding-block: 0.63rem;
   padding-inline: 0.75rem;
   font-size: max(1rem, var(--ft-type-body, 0.9rem));

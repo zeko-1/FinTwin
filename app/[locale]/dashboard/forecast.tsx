@@ -1,12 +1,12 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { useState } from "react";
+import { useId, useState } from "react";
 import {
+  Area,
+  AreaChart,
   CartesianGrid,
   getRelativeCoordinate,
-  Line,
-  LineChart,
   ReferenceDot,
   ReferenceLine,
   ResponsiveContainer,
@@ -68,6 +68,7 @@ export function Forecast({
   chooseMonth: (month: number) => void;
 }) {
   const t = useTranslations("dashboard");
+  const areaGradient = `dash-area-${useId()}`;
   const [focused, setFocused] = useState<number | null>(null);
   const preview = months.find(({ month }) => month === focused) ?? selected;
   const money = (halalas: number) => formatSar(halalas, locale);
@@ -108,9 +109,9 @@ export function Forecast({
         <ResponsiveContainer
           width="100%"
           height="100%"
-          initialDimension={{ width: 300, height: 228 }}
+          initialDimension={{ width: 300, height: 260 }}
         >
-          <LineChart
+          <AreaChart
             accessibilityLayer={false}
             data={months}
             margin={{
@@ -120,11 +121,27 @@ export function Forecast({
               left: locale === "ar" ? 15 : 0,
             }}
           >
-            <CartesianGrid
-              stroke="#70584d"
-              strokeOpacity={0.38}
-              vertical={false}
-            />
+            <defs>
+              <linearGradient
+                id={areaGradient}
+                x1="0%"
+                y1="0%"
+                x2="0%"
+                y2="100%"
+              >
+                <stop
+                  offset="0%"
+                  stopColor="var(--dash-blue)"
+                  stopOpacity={0.32}
+                />
+                <stop
+                  offset="100%"
+                  stopColor="var(--dash-blue)"
+                  stopOpacity={0.03}
+                />
+              </linearGradient>
+            </defs>
+            <CartesianGrid stroke="var(--dash-plot-grid)" vertical={false} />
             <XAxis
               dataKey="month"
               reversed={locale === "ar"}
@@ -132,7 +149,7 @@ export function Forecast({
               tickLine={false}
               tickMargin={6}
               axisLine={false}
-              tick={{ fill: "#231815", fontSize: 12 }}
+              tick={{ fill: "var(--dash-muted)", fontSize: 12 }}
             />
             <YAxis
               orientation={locale === "ar" ? "right" : "left"}
@@ -141,7 +158,7 @@ export function Forecast({
               domain={["auto", "auto"]}
               allowDecimals={false}
               width={46}
-              tick={{ fill: "#231815", fontSize: 11 }}
+              tick={{ fill: "var(--dash-muted)", fontSize: 11 }}
               tickFormatter={(value: number) =>
                 Number.isSafeInteger(value)
                   ? compact.format(halalasToSar(value))
@@ -150,7 +167,7 @@ export function Forecast({
             />
             <Tooltip
               isAnimationActive={false}
-              cursor={{ stroke: "#4A2E27", strokeOpacity: 0.45 }}
+              cursor={{ stroke: "var(--dash-blue)", strokeOpacity: 0.36 }}
               content={({ active, label }) => {
                 const row =
                   active && months.find(({ month }) => month === Number(label));
@@ -173,50 +190,45 @@ export function Forecast({
             <ReferenceLine
               y={reserve}
               ifOverflow="extendDomain"
-              stroke="#4A2E27"
-              strokeWidth={4}
-              strokeDasharray="6 4"
-            />
-            <ReferenceLine
-              y={reserve}
-              ifOverflow="extendDomain"
-              stroke="var(--dash-yellow)"
+              stroke="var(--dash-reserve-line)"
               strokeWidth={2}
-              strokeDasharray="6 4"
+              strokeDasharray="5 5"
             />
-            <Line
+            <Area
               dataKey="closing"
-              type="linear"
-              stroke="#41566e"
-              strokeWidth={5}
-              dot={false}
-              activeDot={false}
-              isAnimationActive={false}
-            />
-            <Line
-              dataKey="closing"
-              type="linear"
+              type="monotoneX"
+              fill={`url(#${areaGradient})`}
               stroke="var(--dash-blue)"
-              strokeWidth={2.5}
+              strokeWidth={3}
+              strokeLinecap="round"
               dot={{
-                fill: "var(--dash-blue)",
-                stroke: "#41566e",
-                strokeWidth: 1.5,
+                fill: "var(--dash-point)",
+                stroke: "var(--dash-blue)",
+                strokeWidth: 2,
                 r: 4,
               }}
-              activeDot={{ r: 6, stroke: "#231815", fill: "var(--dash-blue)" }}
-              isAnimationActive={false}
+              activeDot={{
+                r: 6,
+                stroke: "var(--dash-point)",
+                strokeWidth: 2,
+                fill: "var(--dash-blue)",
+              }}
+              isAnimationActive="auto"
+              animationDuration={500}
+              animationEasing="ease-out"
             />
             <ReferenceDot
+              key={selected.month}
+              className="dash-selected-point"
               x={selected.month}
               y={selected.closing}
-              r={7}
-              stroke="#231815"
-              strokeWidth={2}
+              r={6}
+              stroke="var(--dash-point)"
+              strokeWidth={3}
               fill="var(--dash-blue)"
             />
             <ForecastHitArea months={months} chooseMonth={chooseMonth} />
-          </LineChart>
+          </AreaChart>
         </ResponsiveContainer>
       </div>
       <p className="dash-exact">

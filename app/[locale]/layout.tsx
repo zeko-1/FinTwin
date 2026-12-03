@@ -5,6 +5,7 @@ import { hasLocale } from "next-intl";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import type { ReactNode } from "react";
 import { directionFor, routing } from "../locales";
+import { AppearanceControls } from "./appearance-controls";
 import { LanguageSwitcher } from "./language-switcher";
 import "../globals.css";
 
@@ -42,30 +43,47 @@ export default async function LocaleLayout({
 
   setRequestLocale(locale);
   const t = await getTranslations("home");
+  const appearance = await getTranslations("appearance");
 
   return (
     <html lang={locale} dir={directionFor(locale)}>
       <body className="min-h-screen bg-shell text-ink">
-        <header className="ft-glass ft-shell-header">
-          <div className="site-width flex items-center justify-between gap-4 py-2 ps-5 pe-5 sm:ps-8 sm:pe-8">
-            <span
-              className="inline-flex items-center gap-2 text-[length:var(--ft-type-section)] font-semibold tracking-wide"
-              dir="ltr"
-            >
-              <Image
-                src="/fintwin-mark.png"
-                alt=""
-                width={32}
-                height={32}
-                unoptimized
-                className="size-8 shrink-0 object-contain"
-              />
+        <div className="ft-backdrop" aria-hidden="true" />
+        <header className="ft-shell-header">
+          <div className="site-width ft-shell-inner">
+            <span className="ft-brand" dir="ltr">
+              <span className="ft-brand-mark">
+                <Image
+                  src="/fintwin-mark.png"
+                  alt=""
+                  width={21}
+                  height={21}
+                  unoptimized
+                />
+              </span>
               {t("brand")}
             </span>
-            <LanguageSwitcher locale={locale} label={t("switchLabel")} />
+            <div className="ft-shell-actions">
+              <AppearanceControls
+                frostLabel={appearance("frost")}
+                darkLabel={appearance("dark")}
+                lightLabel={appearance("light")}
+              />
+              <LanguageSwitcher locale={locale} label={t("switchLabel")} />
+            </div>
           </div>
         </header>
         {children}
+        <footer className="site-width ft-photo-credit">
+          <a
+            className="ft-glass"
+            href="https://unsplash.com/photos/dOG0z4-gqp0"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            {appearance("photoCredit")}
+          </a>
+        </footer>
       </body>
     </html>
   );

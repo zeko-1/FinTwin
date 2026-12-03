@@ -35,31 +35,31 @@ export default function TankCanvas({
       gl={{ alpha: true, antialias: true }}
     >
       <TankViewport {...{ onReady, onUnavailable }} />
-      <ambientLight intensity={1.6} color="#fff3e3" />
-      <directionalLight position={[2, 5, 4]} intensity={2.45} color="#fff3da" />
+      <ambientLight intensity={1.6} color="#d9ecff" />
+      <directionalLight position={[2, 5, 4]} intensity={2.45} color="#f1f9ff" />
       <directionalLight
         position={[-4, 2.5, -4]}
         intensity={1.1}
-        color="#a4bed8"
+        color="#8ec3fa"
       />
       <mesh rotation-x={-Math.PI / 2} position={[0, 0.045, 0]}>
         <planeGeometry args={[9.86, 2.8]} />
-        <meshStandardMaterial color="#392720" roughness={0.95} />
+        <meshStandardMaterial color="#11253a" roughness={0.95} />
       </mesh>
       <FlowPipe inlet />
       <FlowPipe inlet={false} />
       <TankGlass
         x={first}
         fill={tested}
-        color="#9a4b53"
-        highlight="#d68d91"
+        color="#ae5348"
+        highlight="#ff9b86"
         reducedMotion={reducedMotion}
       />
       <TankGlass
         x={-first}
         fill={alternative}
-        color="#6087a7"
-        highlight="#a9cfe8"
+        color="#137a78"
+        highlight="#68dfc9"
         reducedMotion={reducedMotion}
       />
       <Line
@@ -67,7 +67,7 @@ export default function TankCanvas({
           [-3.25, y, 0.88],
           [3.25, y, 0.88],
         ]}
-        color="#f5efc6"
+        color="#f6dfa2"
         dashed
         dashSize={0.16}
         gapSize={0.095}

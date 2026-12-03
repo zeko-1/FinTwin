@@ -27,7 +27,7 @@
   gap: 0.15rem 0.65rem;
   min-block-size: 4.45rem;
   padding-block: 0.6rem;
-  padding-inline: clamp(0.8rem, 2vw, 1rem);
+  padding-inline: clamp(0.95rem, 2vw, 1.45rem);
   border-radius: inherit;
   cursor: pointer;
   list-style: none;
@@ -66,8 +66,20 @@
   font-weight: 730;
 }
 
+.lab-summary-card:has(.lab-summary-preview[data-hold]) {
+  border-color: color-mix(
+    in srgb,
+    var(--lab-red) 26%,
+    var(--ft-glass-outline, var(--lab-edge))
+  );
+}
+
 .lab-summary-preview[data-hold] {
   color: var(--lab-red);
+}
+
+.lab-summary-toggle:hover {
+  background: var(--lab-blue-soft);
 }
 
 .lab-summary-toggle:hover .lab-summary-preview {
@@ -85,7 +97,7 @@
   min-inline-size: 0;
   border-block-start: 1px solid var(--lab-border);
   padding-block: 0.65rem 0.85rem;
-  padding-inline: clamp(0.8rem, 2vw, 1rem);
+  padding-inline: clamp(0.95rem, 2vw, 1.45rem);
 }
 
 .lab-summary-grid .lab-next-detail {

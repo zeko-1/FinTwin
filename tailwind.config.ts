@@ -5,11 +5,11 @@ export default {
   theme: {
     extend: {
       colors: {
-        shell: "#B6A596",
-        surface: "#CBBBAB",
-        ink: "#231815",
-        accent: "#A5BCD6",
-        soil: "#4A2E27",
+        shell: "rgb(var(--ft-shell-rgb) / <alpha-value>)",
+        surface: "rgb(var(--ft-surface-rgb) / <alpha-value>)",
+        ink: "rgb(var(--ft-ink-rgb) / <alpha-value>)",
+        accent: "rgb(var(--ft-accent-rgb) / <alpha-value>)",
+        soil: "rgb(var(--ft-soil-rgb) / <alpha-value>)",
       },
     },
   },

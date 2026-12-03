@@ -37,14 +37,10 @@ export type MemberManagement = {
 };
 
 const roles = ["owner", "editor", "viewer"] as const;
-const focus =
-  "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-soil";
-const control = `min-h-11 max-w-full rounded-lg border border-soil/75 ps-3 pe-3 py-2 disabled:cursor-not-allowed disabled:opacity-60 ${focus}`;
-const button = `${control} inline-flex items-center text-[length:var(--ft-type-body)] font-medium`;
-const primary = `${button} bg-accent hover:bg-[#b7c9dc]`;
-const muted = `${button} bg-[#ddcbba] hover:bg-[#e9dac8]`;
-const danger = `${button} bg-[#e7c8b8] text-[#4d0e12] hover:bg-[#e8bcb0]`;
-const input = `${control} min-w-0 bg-[#e1d2c3] text-base`;
+const primary = "ft-account-button ft-account-primary";
+const muted = "ft-account-button";
+const danger = "ft-account-button ft-account-danger";
+const input = "ft-account-input";
 
 function MemberRow({
   member,
@@ -73,25 +69,23 @@ function MemberRow({
   }
 
   return (
-    <li className="ft-glass-inset space-y-2 rounded-xl border p-3">
+    <li className="ft-glass-inset ft-account-inset space-y-2">
       <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
         <div className="min-w-0">
           <p className="font-medium">
             {t(self ? "members.you" : "members.memberId")}
           </p>
           <bdi
-            className="block break-all text-[length:var(--ft-type-caption)] text-soil"
+            className="ft-account-muted block break-all text-[length:var(--ft-type-caption)]"
             dir="ltr"
           >
             {member.userId}
           </bdi>
         </div>
-        <span className="rounded-lg border border-soil/40 bg-[#e1d2c3] ps-2 pe-2 py-1 text-[length:var(--ft-type-caption)] font-semibold">
-          {t(`roles.${member.role}`)}
-        </span>
+        <span className="ft-account-tag">{t(`roles.${member.role}`)}</span>
       </div>
       {lastOwner && (
-        <p className="font-medium text-[#4d0e12]">{t("members.lastOwner")}</p>
+        <p className="font-medium ft-account-error">{t("members.lastOwner")}</p>
       )}
       {changeRole && (
         <form
@@ -137,10 +131,8 @@ function MemberRow({
             {t("members.remove")}
           </button>
         ) : (
-          <details>
-            <summary
-              className={`min-h-11 cursor-pointer content-center font-semibold text-[#4d0e12] ${focus}`}
-            >
+          <details className="ft-account-disclosure">
+            <summary className="ft-account-error">
               {t("members.remove")}
             </summary>
             <p className="mb-2">
@@ -257,7 +249,7 @@ export function MembersPanel({
 
   return (
     <section
-      className="ft-glass space-y-3 rounded-2xl border p-4 text-[length:var(--ft-type-body)] leading-relaxed sm:p-5"
+      className="ft-glass-inset ft-account-card space-y-3"
       aria-labelledby="settings-members"
     >
       <h2
@@ -267,7 +259,7 @@ export function MembersPanel({
         {t("members.title")}
       </h2>
       {error && (
-        <p role="alert" className="font-semibold text-[#4d0e12]">
+        <p role="alert" className="font-semibold ft-account-error">
           {t(`members.errors.${error}`)}
         </p>
       )}
@@ -315,7 +307,7 @@ export function MembersPanel({
             })}
           </ul>
           {canManage && createInvitationAction && !!invitationRoles?.length && (
-            <div className="ft-glass-inset space-y-2 rounded-xl border p-3">
+            <div className="ft-glass-inset ft-account-inset space-y-2">
               <h3 className="text-[length:var(--ft-type-section)] font-semibold leading-snug">
                 {t("members.inviteTitle")}
               </h3>

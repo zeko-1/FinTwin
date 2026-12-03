@@ -1,4 +1,10 @@
 {
+  "appearance": {
+    "frost": "ضبابية الزجاج",
+    "dark": "فعّل المظهر الداكن",
+    "light": "فعّل المظهر الفاتح",
+    "photoCredit": "الخلفية من تصوير ديبورا بيلاتي"
+  },
   "home": {
     "openDashboard": "نظرة عامة",
     "brand": "FinTwin",

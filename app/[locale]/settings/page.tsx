@@ -84,16 +84,15 @@ export default async function SettingsPage({ params, searchParams }: Props) {
       messages={{ settings: messages.settings }}
     >
       {companyUnavailable && (
-        <aside className="ft-glass site-width mt-6 space-y-1 rounded-2xl border pt-3 ps-5 pe-5 text-[length:var(--ft-type-body)] leading-relaxed">
-          <p role="alert" className="text-[#4d0e12]">
-            {t("loadError")}
-          </p>
-          <Link
-            className="inline-flex min-h-11 items-center font-medium underline underline-offset-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-soil"
-            href={login}
-          >
-            {t("openAccount")}
-          </Link>
+        <aside className="site-width ft-account-page ft-account-page--wide ft-account-warning">
+          <div className="ft-stage ft-account-panel">
+            <p role="alert" className="ft-account-note ft-account-error">
+              {t("loadError")}
+            </p>
+            <Link className="ft-account-link justify-self-start" href={login}>
+              {t("openAccount")}
+            </Link>
+          </div>
         </aside>
       )}
       <SettingsScreen

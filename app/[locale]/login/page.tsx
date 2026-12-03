@@ -99,8 +99,13 @@ export default async function LoginPage({ params, searchParams }: Props) {
 
   return (
     <main className="site-width ft-auth-page">
-      <div className={`ft-auth-grid${signedIn ? " ft-auth-grid--single" : ""}`}>
-        <section className="ft-glass ft-auth-card" aria-labelledby="auth-title">
+      <div
+        className={`ft-stage ft-auth-grid${signedIn ? " ft-auth-grid--single" : ""}`}
+      >
+        <section
+          className="ft-glass-inset ft-auth-card"
+          aria-labelledby="auth-title"
+        >
           <header className="ft-auth-header">
             <span className="ft-auth-emblem">
               <DataIcon name="home" />
@@ -337,7 +342,7 @@ export default async function LoginPage({ params, searchParams }: Props) {
         </section>
         {!signedIn && (
           <section
-            className="ft-glass ft-auth-card ft-auth-card--demo"
+            className="ft-glass-inset ft-auth-card ft-auth-card--demo"
             aria-labelledby="auth-demo-title"
           >
             <header className="ft-auth-header">

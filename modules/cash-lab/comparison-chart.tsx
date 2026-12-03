@@ -13,6 +13,15 @@ import {
 } from "recharts";
 import type { PlanResult } from "@/modules/schemas";
 
+const COLORS = {
+  grid: "#36556c",
+  axis: "#c7dfef",
+  reserve: "#f6dfa2",
+  tested: "#ff9b86",
+  alternative: "#68dfc9",
+  dotEdge: "#13283b",
+};
+
 type Props = {
   tested: PlanResult;
   alternative?: PlanResult;
@@ -64,7 +73,7 @@ export function ComparisonChart({
           <Tooltip trigger="click" content={() => null} cursor={false} />
           <CartesianGrid
             vertical={false}
-            stroke="#70584d"
+            stroke={COLORS.grid}
             strokeOpacity={0.55}
           />
           <XAxis
@@ -74,7 +83,7 @@ export function ComparisonChart({
             axisLine={false}
             tickLine={false}
             tickMargin={6}
-            tick={{ fill: "#f4e9dc", fontSize: 12 }}
+            tick={{ fill: COLORS.axis, fontSize: 12 }}
           />
           <YAxis
             orientation={rtl ? "right" : "left"}
@@ -83,12 +92,12 @@ export function ComparisonChart({
             domain={["auto", "auto"]}
             axisLine={false}
             tickLine={false}
-            tick={{ fill: "#f4e9dc", fontSize: 11 }}
+            tick={{ fill: COLORS.axis, fontSize: 11 }}
             tickFormatter={formatAxis}
           />
           <ReferenceLine
             y={reserve}
-            stroke="#f5efc6"
+            stroke={COLORS.reserve}
             strokeWidth={2}
             strokeDasharray="6 5"
             ifOverflow="extendDomain"
@@ -96,29 +105,34 @@ export function ComparisonChart({
           {selected && (
             <ReferenceLine
               x={selected.month}
-              stroke="#f4e9dc"
+              stroke={COLORS.axis}
               strokeOpacity={0.38}
             />
           )}
           <Line
             dataKey="tested"
             type="linear"
-            stroke="#e4a9a9"
+            stroke={COLORS.tested}
             strokeWidth={2.5}
             strokeDasharray="7 3"
-            dot={{ r: 3, fill: "#42232a", stroke: "#e4a9a9", strokeWidth: 2 }}
+            dot={{
+              r: 3,
+              fill: COLORS.dotEdge,
+              stroke: COLORS.tested,
+              strokeWidth: 2,
+            }}
             isAnimationActive={false}
           />
           {alternative && (
             <Line
               dataKey="alternative"
               type="linear"
-              stroke="#a5bcd6"
+              stroke={COLORS.alternative}
               strokeWidth={3}
               dot={{
                 r: 4,
-                fill: "#a5bcd6",
-                stroke: "#243953",
+                fill: COLORS.alternative,
+                stroke: COLORS.dotEdge,
                 strokeWidth: 1.5,
               }}
               isAnimationActive={false}
@@ -129,9 +143,9 @@ export function ComparisonChart({
               x={selected.month}
               y={selected.alternative}
               r={7}
-              stroke="#243953"
+              stroke={COLORS.dotEdge}
               strokeWidth={2}
-              fill="#a5bcd6"
+              fill={COLORS.alternative}
             />
           )}
           {selected && (
@@ -139,9 +153,9 @@ export function ComparisonChart({
               x={selected.month}
               y={selected.tested}
               r={6}
-              stroke="#e4a9a9"
+              stroke={COLORS.tested}
               strokeWidth={2}
-              fill="#42232a"
+              fill={COLORS.dotEdge}
             />
           )}
         </LineChart>

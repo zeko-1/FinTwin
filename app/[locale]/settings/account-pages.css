@@ -1,0 +1,240 @@
+.ft-account-page {
+  --ft-account-measure: 48rem;
+  --ft-account-field: rgb(var(--ft-field-rgb, 247 252 255));
+  padding-block: clamp(1.1rem, 4vw, 2.7rem) 2.6rem;
+  padding-inline: clamp(0.8rem, 3vw, 1.75rem);
+  color: var(--ft-ink, #0e1f2a);
+  line-height: 1.7;
+}
+
+.ft-account-page--wide {
+  --ft-account-measure: 58rem;
+}
+
+.ft-account-page .ft-account-panel {
+  display: grid;
+  gap: clamp(0.75rem, 1.6vw, 1rem);
+  max-inline-size: var(--ft-account-measure, 48rem);
+  min-inline-size: 0;
+  margin-inline: auto;
+  padding: clamp(0.8rem, 2.5vw, 1.35rem);
+}
+
+.ft-account-heading,
+.ft-account-card {
+  min-inline-size: 0;
+  border-radius: var(--ft-radius-card, 1.5rem);
+  padding: clamp(0.85rem, 2vw, 1.15rem);
+}
+
+.ft-account-heading {
+  overflow-wrap: anywhere;
+}
+
+.ft-account-inset {
+  min-inline-size: 0;
+  border-radius: min(var(--ft-radius-card, 1.5rem), 1.15rem);
+  padding: clamp(0.65rem, 1.6vw, 0.9rem);
+}
+
+.ft-account-disclosure {
+  padding-block: 0.25rem;
+}
+
+.ft-account-disclosure > summary {
+  min-block-size: 2.75rem;
+  align-content: center;
+  cursor: pointer;
+  font-weight: 680;
+}
+
+.ft-account-page :is(a, button, input, select, summary, h3):focus-visible {
+  outline: 2px solid var(--ft-brand-ink, #12539a);
+  outline-offset: 3px;
+}
+
+.ft-account-button,
+.ft-account-input {
+  min-inline-size: 0;
+  min-block-size: 2.75rem;
+  max-inline-size: 100%;
+  border: 1px solid
+    color-mix(in srgb, var(--ft-muted, #354f65) 78%, var(--ft-account-field));
+  color: var(--ft-ink, #0e1f2a);
+  background-color: var(--ft-account-field);
+}
+
+.ft-account-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.38rem 0.9rem;
+  border-radius: 99rem;
+  text-align: center;
+  font-weight: 680;
+  overflow-wrap: anywhere;
+  box-shadow: inset 0 1px 0 rgb(var(--ft-highlight-rgb, 255 255 255) / 45%);
+}
+
+.ft-account-button:not(:disabled):hover {
+  background-color: color-mix(
+    in srgb,
+    var(--ft-brand, #257de0) 9%,
+    var(--ft-account-field)
+  );
+  border-color: var(--ft-brand-ink, #12539a);
+}
+
+.ft-account-primary,
+.ft-account-primary:not(:disabled):hover {
+  color: var(--ft-action-ink, #fff);
+  border-color: var(--ft-action, #195fae);
+  background-color: var(--ft-action, #195fae);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 25%),
+    0 5px 12px rgb(30 102 168 / 15%);
+}
+
+.ft-account-primary:not(:disabled):hover {
+  background-color: color-mix(in srgb, var(--ft-action, #195fae), #000 13%);
+}
+
+.ft-account-input {
+  border-radius: 0.8rem;
+  padding: 0.38rem 0.65rem;
+  font-size: max(1rem, var(--ft-type-body, 0.875rem));
+}
+
+.ft-account-input[aria-invalid="true"] {
+  border-color: #973f45;
+  box-shadow: inset 0 0 0 1px #973f45;
+}
+
+.ft-account-page :is(button, input, select):disabled {
+  cursor: not-allowed;
+  opacity: 0.65;
+}
+
+.ft-account-check {
+  accent-color: var(--ft-brand, #257de0);
+}
+
+.ft-account-muted {
+  color: var(--ft-muted, #354f65);
+}
+
+.ft-account-tag,
+.ft-account-note {
+  border: 1px solid
+    color-mix(in srgb, var(--ft-brand, #257de0) 36%, var(--ft-account-field));
+  background-color: color-mix(
+    in srgb,
+    var(--ft-brand, #257de0) 10%,
+    var(--ft-surface, #f8fcff)
+  );
+  color: var(--ft-brand-ink, #12539a);
+}
+
+.ft-account-tag {
+  display: inline-block;
+  border-radius: 99rem;
+  padding: 0.14rem 0.55rem;
+  font-size: var(--ft-type-caption, 0.8125rem);
+  font-weight: 680;
+}
+
+.ft-account-note {
+  border-radius: 0.8rem;
+  padding: 0.55rem 0.7rem;
+  overflow-wrap: anywhere;
+}
+
+.ft-account-error {
+  color: color-mix(
+    in srgb,
+    var(--ft-danger, #bd3746) 44%,
+    var(--ft-ink, #0e1f2a)
+  );
+}
+
+.ft-account-note.ft-account-error,
+.ft-account-danger {
+  border-color: color-mix(
+    in srgb,
+    var(--ft-danger, #bd3746) 36%,
+    var(--ft-muted, #354f65)
+  );
+  background-color: color-mix(
+    in srgb,
+    var(--ft-danger, #bd3746) 9%,
+    var(--ft-account-field)
+  );
+  color: color-mix(
+    in srgb,
+    var(--ft-danger, #bd3746) 44%,
+    var(--ft-ink, #0e1f2a)
+  );
+}
+
+.ft-account-danger:not(:disabled):hover {
+  border-color: var(--ft-danger, #bd3746);
+  background-color: color-mix(
+    in srgb,
+    var(--ft-danger, #bd3746) 15%,
+    var(--ft-account-field)
+  );
+}
+
+.ft-account-link {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 2.75rem;
+  border-radius: 0.25rem;
+  color: var(--ft-brand-ink, #12539a);
+  font-weight: 680;
+  text-decoration: underline;
+  text-underline-offset: 0.22em;
+}
+
+.ft-account-warning {
+  padding-block-end: 0;
+}
+
+@media (min-width: 54rem) {
+  .ft-settings-layout {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+  }
+
+  .ft-settings-layout > :not(.ft-settings-side) {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .ft-account-button {
+    transition:
+      background-color 150ms ease,
+      border-color 150ms ease,
+      box-shadow 150ms ease,
+      transform 150ms ease;
+  }
+
+  .ft-account-button:not(:disabled):hover {
+    transform: translateY(-1px);
+  }
+
+  .ft-account-button:not(:disabled):active {
+    transform: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .ft-account-page {
+    --ft-account-field: Field;
+  }
+
+  .ft-account-page :is(a, button, input, select, summary, h3):focus-visible {
+    outline-color: Highlight;
+  }
+}

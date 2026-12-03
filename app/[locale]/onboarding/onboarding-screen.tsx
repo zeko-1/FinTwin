@@ -7,15 +7,12 @@ import type { AppLocale } from "@/app/locales";
 import { DEMO_DISTRIBUTOR_SNAPSHOT } from "@/fixtures/saudi-distributor";
 import { storageForSession } from "@/modules/storage";
 import { prepareDemoImport, type DemoImportPreview } from "./import-plan";
+import "../settings/account-pages.css";
 
 const companyNameLimit = 120;
-const focus =
-  "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-soil";
-const button = `inline-flex min-h-11 items-center justify-center rounded-lg border border-soil/75 py-2 ps-4 pe-4 text-center text-[length:var(--ft-type-body)] font-medium disabled:cursor-not-allowed disabled:opacity-60 ${focus}`;
-const primary = `${button} bg-accent hover:bg-[#b7c9dc]`;
-const secondary = `${button} bg-[#ddcbba] hover:bg-[#e9dac8]`;
-const alert =
-  "rounded-lg border border-[#7c4338] bg-[#e7c8b8] p-3 text-[length:var(--ft-type-body)] text-[#4d0e12]";
+const primary = "ft-account-button ft-account-primary";
+const secondary = "ft-account-button";
+const alert = "ft-account-note ft-account-error";
 
 type ImportState =
   | {
@@ -109,12 +106,12 @@ export function OnboardingScreen({
   }
 
   return (
-    <main className="site-width grid gap-4 py-8 ps-5 pe-5 sm:py-12 sm:ps-8 sm:pe-8 md:grid-cols-6">
+    <main className="site-width ft-account-page">
       <section
-        className="ft-glass grid min-w-0 gap-4 rounded-2xl border p-5 text-[length:var(--ft-type-body)] leading-relaxed sm:p-7 md:col-span-4"
+        className="ft-stage ft-account-panel"
         aria-labelledby="onboarding-title"
       >
-        <div className="flex flex-wrap items-start justify-between gap-3">
+        <div className="ft-glass-inset ft-account-heading flex flex-wrap items-start justify-between gap-3">
           <div className="min-w-0 break-words">
             <h1
               id="onboarding-title"
@@ -122,7 +119,7 @@ export function OnboardingScreen({
             >
               {t(company ? "companyReady" : "createTitle")}
             </h1>
-            <p className="mt-1 text-soil">
+            <p className="mt-1 ft-account-muted">
               {company ? <bdi>{company.name}</bdi> : t("createIntro")}
             </p>
           </div>
@@ -143,7 +140,10 @@ export function OnboardingScreen({
                   : t("companyError")}
               </p>
             )}
-            <form action={createCompanyAction} className="grid gap-2">
+            <form
+              action={createCompanyAction}
+              className="ft-glass-inset ft-account-card grid gap-2"
+            >
               <label htmlFor="onboarding-company-name" className="font-medium">
                 {t("companyName")}
               </label>
@@ -158,7 +158,7 @@ export function OnboardingScreen({
                 aria-describedby={
                   invalidName ? "onboarding-create-error" : undefined
                 }
-                className={`min-h-11 w-full min-w-0 rounded-lg border border-[#6f5749] bg-[#e1d2c3] py-2 ps-3 pe-3 text-base ${focus}`}
+                className="ft-account-input w-full"
               />
               <button
                 type="submit"
@@ -171,18 +171,15 @@ export function OnboardingScreen({
         ) : (
           <>
             {status === "created" && (
-              <p
-                role="status"
-                className="rounded-lg border border-soil/60 bg-[#c8ced3] p-3"
-              >
+              <p role="status" className="ft-account-note">
                 {t("companyCreated")}
               </p>
             )}
             {!done && !importError && (
-              <p className="text-soil">{t("firstSnapshotBody")}</p>
+              <p className="ft-account-muted">{t("firstSnapshotBody")}</p>
             )}
             <section
-              className="ft-glass-inset grid gap-2 rounded-xl border p-4"
+              className="ft-glass-inset ft-account-card grid gap-2"
               aria-labelledby="onboarding-import-title"
             >
               <h2
@@ -191,15 +188,11 @@ export function OnboardingScreen({
               >
                 {t("importTitle")}
               </h2>
-              <p className="text-soil">{t("importDescription")}</p>
-              <p className="text-soil">{t("importScope")}</p>
+              <p className="ft-account-muted">{t("importDescription")}</p>
+              <p className="ft-account-muted">{t("importScope")}</p>
               <p
                 role="status"
-                className={
-                  progress
-                    ? "rounded-lg border border-soil/60 bg-[#c8ced3] p-3"
-                    : "sr-only"
-                }
+                className={progress ? "ft-account-note" : "sr-only"}
               >
                 {progress}
               </p>
@@ -219,7 +212,7 @@ export function OnboardingScreen({
                     ref={previewHeading}
                     id="onboarding-preview-title"
                     tabIndex={-1}
-                    className={`text-[length:var(--ft-type-section)] font-semibold leading-snug ${focus}`}
+                    className="text-[length:var(--ft-type-section)] font-semibold leading-snug"
                   >
                     {t("reviewTitle")}
                   </h3>
@@ -301,7 +294,7 @@ export function OnboardingScreen({
             )}
           </>
         )}
-        <p className="text-[length:var(--ft-type-caption)] text-soil">
+        <p className="text-[length:var(--ft-type-caption)] ft-account-muted">
           {t("fictionalOnly")}
         </p>
       </section>

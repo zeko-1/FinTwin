@@ -1,4 +1,10 @@
 {
+  "appearance": {
+    "frost": "Glass frost",
+    "dark": "Switch to dark appearance",
+    "light": "Switch to light appearance",
+    "photoCredit": "Photo by Debora Pilati"
+  },
   "home": {
     "openDashboard": "Open Dashboard",
     "brand": "FinTwin",

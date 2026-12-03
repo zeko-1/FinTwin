@@ -59,8 +59,7 @@ export function LanguageSwitcher({
   const params = useSearchParams();
   const query = params.toString();
   const href = `/${target}${path}${query ? `?${query}` : ""}`;
-  const controlStyle =
-    "inline-flex min-h-11 items-center rounded-lg border border-soil/40 bg-accent/75 ps-4 pe-4 text-[length:var(--ft-type-caption)] font-semibold transition-colors hover:bg-accent focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-soil motion-reduce:transition-none";
+  const controlStyle = "ft-shell-control ft-glass";
 
   if (path === "/settings/invite" || path === "/settings/invite/")
     return (

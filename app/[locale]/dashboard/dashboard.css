@@ -1,10 +1,21 @@
 .dash-workspace {
-  --dash-ink: #231815;
-  --dash-soil: #4a2e27;
-  --dash-blue: #a5bcd6;
-  --dash-yellow: #f5efc6;
-  --dash-red: #4d0e12;
-  --dash-border: #4a2e2754;
+  --dash-ink: var(--ft-ink, #0e1f2a);
+  --dash-muted: var(--ft-muted, #425b6c);
+  --dash-blue: var(--ft-chart-blue, #257de0);
+  --dash-mint: var(--ft-chart-mint, #00b894);
+  --dash-coral: var(--ft-chart-coral, #e2603f);
+  --dash-brand: var(--ft-brand, #1769bf);
+  --dash-brand-ink: var(--ft-brand-ink, #174f96);
+  --dash-positive: var(--ft-positive, #006c58);
+  --dash-red: var(--ft-danger, #973820);
+  --dash-border: var(--ft-edge, rgb(55 108 144 / 25%));
+  --dash-point: var(--ft-surface, #eff9ff);
+  --dash-plot-grid: color-mix(in srgb, var(--dash-muted) 23%, transparent);
+  --dash-reserve-line: color-mix(
+    in srgb,
+    var(--dash-coral) 70%,
+    var(--dash-ink)
+  );
   display: grid;
   grid-template-columns: 3rem minmax(0, 1fr);
   gap: clamp(0.75rem, 2.5vw, 1.75rem);
@@ -25,8 +36,8 @@
   gap: 0.45rem;
   padding: 0.5rem 0.25rem;
   border-radius: 0.9rem;
-  background: var(--dash-ink);
-  color: var(--dash-yellow);
+  background: var(--ft-glass-surface, #edf8ff);
+  color: var(--dash-ink);
 }
 
 .dash-rail a,
@@ -37,27 +48,28 @@
   justify-content: center;
   min-block-size: 2.75rem;
   min-inline-size: 2.75rem;
-  border-radius: 0.65rem;
+  border-radius: 0.85rem;
   transition:
-    background-color 150ms,
-    color 150ms;
+    background-color 160ms ease,
+    border-color 160ms ease,
+    box-shadow 160ms ease;
 }
 
 .dash-rail a:hover,
 .dash-rail a[aria-current="page"],
-.dash-months button[aria-pressed="true"],
-.dash-button {
-  background: var(--dash-blue);
+.dash-months button[aria-pressed="true"] {
+  background: color-mix(in srgb, var(--dash-blue) 15%, var(--dash-point));
+  border-color: color-mix(in srgb, var(--dash-blue) 55%, var(--dash-border));
   color: var(--dash-ink);
 }
 
 .dash-workspace :is(a, button, summary):focus-visible {
-  outline: 2px solid var(--dash-ink);
+  outline: 2px solid var(--dash-brand-ink);
   outline-offset: 3px;
 }
 
 .dash-rail a:focus-visible {
-  outline-color: var(--dash-yellow);
+  outline-color: var(--dash-brand-ink);
   outline-offset: 0;
 }
 
@@ -77,7 +89,7 @@
 }
 
 .dash-intro {
-  margin-block-end: 1rem;
+  margin-block-end: clamp(1rem, 2.7vw, 1.65rem);
 }
 .dash-intro h1 {
   font-size: var(--ft-type-title, clamp(1.4rem, 2.6vw, 1.9rem));
@@ -86,7 +98,7 @@
 .dash-intro p,
 .dash-muted {
   font-size: min(var(--ft-type-body, 0.875rem), 0.875rem);
-  color: var(--dash-soil);
+  color: var(--dash-muted);
 }
 .dash-intro .dash-eyebrow,
 .dash-stat h2,
@@ -107,18 +119,18 @@
   padding: 0.14rem 0.55rem;
   font-size: 0.73rem;
   font-weight: 650;
-  background: #d7c9b9;
+  background: var(--ft-glass-inset, #eff8ff);
   color: var(--dash-ink);
 }
 
 .dash-summary,
 .dash-main-grid {
   display: grid;
-  gap: 0.85rem;
+  gap: clamp(0.75rem, 1.5vw, 1.15rem);
 }
 .dash-summary {
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  margin-block-end: 0.85rem;
+  margin-block-end: 1rem;
 }
 .dash-main-grid {
   grid-template-columns: repeat(6, minmax(0, 1fr));
@@ -128,35 +140,61 @@
 .dash-card {
   min-inline-size: 0;
   border: 1px solid var(--ft-glass-outline, var(--dash-border));
-  border-radius: 0.95rem;
-  background: var(--ft-glass-surface, #cbbbab);
-  padding: clamp(0.85rem, 2vw, 1.15rem);
-  box-shadow: var(--ft-glass-shadow, 0 3px 12px #2318150b);
-  -webkit-backdrop-filter: var(--ft-glass-filter, none);
-  backdrop-filter: var(--ft-glass-filter, none);
+  border-radius: var(--ft-radius-card, 1.55rem);
+  background: var(--ft-glass-sheen, none), var(--ft-glass-surface, #edf8ff);
+  padding: clamp(0.95rem, 2vw, 1.4rem);
+  box-shadow: var(--ft-glass-shadow, 0 10px 22px rgb(31 70 100 / 11%));
 }
 
 .dash-card h2 {
   font-size: var(--ft-type-section, 1rem);
   font-weight: 700;
 }
+.dash-stat {
+  --dash-stat-accent: var(--dash-blue);
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.35rem;
+  min-block-size: clamp(7.65rem, 12vw, 9.5rem);
+}
 .dash-stat h2 {
-  font-size: var(--ft-type-caption, 0.8125rem);
-  color: var(--dash-soil);
+  flex-direction: row-reverse;
+  justify-content: space-between;
+  font-size: var(--ft-type-caption, 0.875rem);
+}
+.dash-stat h2 .data-icon {
+  inline-size: 2rem;
+  block-size: 2rem;
+  padding: 0.42rem;
+  border: 1px solid var(--ft-glass-outline, var(--dash-border));
+  border-radius: 0.7rem;
+  background: color-mix(
+    in srgb,
+    var(--dash-stat-accent) 13%,
+    var(--dash-point)
+  );
+  color: color-mix(in srgb, var(--dash-stat-accent) 66%, var(--dash-ink));
 }
 .dash-stat > strong {
   display: block;
   margin-block: 0.2rem;
-  font-size: var(--ft-type-figure, clamp(1.02rem, 2vw, 1.36rem));
+  font-size: clamp(1.22rem, 1rem + 1.05vw, 1.9rem);
+  font-variant-numeric: tabular-nums;
+  font-weight: 760;
+  line-height: 1.25;
   overflow-wrap: anywhere;
 }
 .dash-stat p,
 .dash-updated {
-  color: var(--dash-soil);
+  color: var(--dash-muted);
   font-size: var(--ft-type-caption, 0.8rem);
 }
 .dash-stat-reserve {
-  border-block-start: 3px solid var(--dash-yellow);
+  --dash-stat-accent: var(--dash-coral);
+}
+.dash-stat-minimum {
+  --dash-stat-accent: var(--dash-mint);
 }
 .dash-forecast,
 .dash-risk {
@@ -167,7 +205,7 @@
   grid-row: span 2;
 }
 .dash-risk {
-  border-inline-start: 3px solid #526780;
+  border-inline-start: 3px solid var(--dash-positive);
 }
 .dash-risk-breach {
   border-inline-start-color: var(--dash-red);
@@ -181,14 +219,23 @@
   margin-block-start: 0.6rem;
 }
 .dash-button {
-  border: 1px solid var(--dash-border);
-  padding-inline: 0.8rem;
+  border: 1px solid var(--ft-action, #195fae);
+  padding-inline: 1rem;
+  background: var(--ft-action, #195fae);
+  color: var(--ft-action-ink, #fff);
+  box-shadow: var(--ft-glass-shadow, 0 4px 8px rgb(31 70 100 / 11%));
   font-size: 0.85rem;
   font-weight: 650;
 }
-.dash-button:hover,
+.dash-button:hover {
+  background: color-mix(
+    in srgb,
+    var(--ft-action, #195fae) 90%,
+    var(--ft-action-ink, #fff)
+  );
+}
 .dash-months button:hover {
-  background: #becde0;
+  border-color: var(--dash-brand);
 }
 
 .dash-lab-cta {
@@ -201,15 +248,17 @@
   min-block-size: 2.75rem;
   font-size: 0.8rem;
   font-weight: 650;
+  color: var(--dash-brand-ink);
   text-decoration: underline;
 }
 
 .dash-saved {
-  border-inline-start: 3px solid #526780;
-  border-radius: 0.65rem;
+  border-inline-start: 3px solid var(--dash-positive);
+  border-radius: 0.85rem;
   padding: 0.6rem 0.8rem;
   margin-block-end: 0.8rem;
-  background: #c8ced3;
+  background: color-mix(in srgb, var(--dash-mint) 12%, var(--dash-point));
+  color: var(--dash-positive);
   font-size: 0.85rem;
 }
 
@@ -230,19 +279,23 @@
   inline-size: 1rem;
   block-size: 0.35rem;
   border-radius: 0.2rem;
-  border: 1px solid #41566e;
   background: var(--dash-blue);
 }
 .dash-reserve-key {
-  border-color: var(--dash-soil);
-  background: var(--dash-yellow);
+  block-size: 0;
+  border-block-start: 2px dashed var(--dash-reserve-line);
+  border-radius: 0;
+  background: none;
 }
 .dash-plot {
   inline-size: 100%;
-  block-size: 14.25rem;
-  background: var(--ft-glass-inset, #bba898);
-  border: 1px solid var(--dash-border);
-  border-radius: 0.65rem;
+  block-size: clamp(15.5rem, 28vw, 20.25rem);
+  background: linear-gradient(
+    165deg,
+    var(--ft-glass-inset, #edf8ff),
+    color-mix(in srgb, var(--dash-blue) 7%, transparent)
+  );
+  border-radius: 1rem;
 }
 /* Recharts computes SVG anchors in physical chart coordinates. RTL is set
    explicitly on the axes and must not flip the numeric label anchors again. */
@@ -253,19 +306,24 @@
 .dash-tooltip {
   display: grid;
   gap: 0.14rem;
-  border-radius: 0.45rem;
-  padding: 0.45rem 0.65rem;
-  background: var(--dash-ink);
-  color: var(--dash-yellow);
+  border: 1px solid var(--ft-glass-outline, var(--dash-border));
+  border-radius: 0.8rem;
+  padding: 0.5rem 0.75rem;
+  background: var(--dash-point);
+  color: var(--dash-ink);
   font-size: 0.76rem;
-  box-shadow: 0 4px 14px #23181545;
+  box-shadow: var(--ft-glass-shadow, 0 6px 18px rgb(31 70 100 / 18%));
 }
 .dash-exact {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 0.2rem 0.75rem;
-  padding-block: 0.55rem;
+  padding: 0.5rem 0.7rem;
+  margin-block: 0.6rem;
+  border: 1px solid var(--ft-glass-outline, var(--dash-border));
+  border-radius: 0.85rem;
+  background: var(--ft-glass-inset, #edf8ff);
   font-size: 0.78rem;
 }
 .dash-exact bdi {
@@ -279,7 +337,7 @@
 .dash-months button {
   min-inline-size: 0;
   border: 1px solid var(--dash-border);
-  background: #c4b2a1;
+  background: var(--ft-field, #f4faff);
   font-size: 0.85rem;
   font-weight: 650;
 }
@@ -331,17 +389,22 @@
   margin-block-start: 0.4rem;
 }
 .dash-totals > div {
-  border-radius: 0.5rem;
-  padding: 0.35rem 0.45rem;
-  background: var(--ft-glass-inset, #bda99a);
+  border: 1px solid var(--ft-glass-outline, var(--dash-border));
+  border-radius: 0.85rem;
+  padding: 0.45rem 0.55rem;
+  background: color-mix(in srgb, var(--dash-mint) 10%, var(--dash-point));
   overflow-wrap: anywhere;
+}
+.dash-totals > div:nth-child(2) {
+  background: color-mix(in srgb, var(--dash-coral) 10%, var(--dash-point));
 }
 .dash-totals dt,
 .dash-updated {
   font-size: 0.75rem;
 }
 .dash-totals dd {
-  font-weight: 700;
+  font-weight: 720;
+  font-variant-numeric: tabular-nums;
 }
 .dash-movements > li {
   border-block-start: 1px solid var(--dash-border);
@@ -356,7 +419,7 @@
   font-size: 0.8rem;
 }
 .dash-movements summary:hover {
-  background: #d7c9b9;
+  background: var(--ft-glass-inset, #eff8ff);
 }
 .dash-movements summary > span {
   display: flex;
@@ -375,17 +438,18 @@
   content: "−";
 }
 .dash-status-assumed {
-  background: var(--dash-yellow);
+  background: color-mix(in srgb, var(--dash-coral) 12%, var(--dash-point));
   color: var(--dash-red);
 }
 .dash-status-confirmed {
-  background: var(--dash-blue);
+  background: color-mix(in srgb, var(--dash-mint) 12%, var(--dash-point));
+  color: var(--dash-positive);
 }
 .dash-movement-detail {
   margin-block-end: 0.4rem;
   padding: 0.45rem;
-  border-radius: 0.5rem;
-  background: var(--ft-glass-inset, #dacabc);
+  border-radius: 0.75rem;
+  background: var(--ft-glass-inset, #edf8ff);
   font-size: 0.76rem;
 }
 .dash-movement-detail > div {
@@ -433,13 +497,39 @@
     gap: 0.5rem;
   }
   .dash-stat {
-    display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
-    align-items: center;
+    grid-template-rows: none;
     gap: 0 0.5rem;
+    min-block-size: 0;
+  }
+  .dash-stat h2 {
+    flex-direction: row;
+    justify-content: start;
   }
   .dash-stat p {
     grid-column: 1 / -1;
+  }
+  .dash-months {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .dash-selected-point {
+    animation: dash-point-arrive 250ms ease-out both;
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+}
+
+@keyframes dash-point-arrive {
+  from {
+    opacity: 0.5;
+    transform: scale(0.72);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
   }
 }
 

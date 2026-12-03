@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { WorkspaceNavigation } from "../workspace-navigation";
 import { notFound } from "next/navigation";
 import { hasLocale, NextIntlClientProvider } from "next-intl";
 import {
@@ -67,37 +68,22 @@ export default async function LabPage({ params, searchParams }: Props) {
   const company = workspace.mode === "signed-in" ? workspace.company : null;
   const receipt = idSchema.safeParse(query.receipt);
   const rerun = idSchema.safeParse(query.rerun);
-  const nav = [
-    {
-      path: company ? "/login" : "",
-      name: "home",
-      title: company ? onboarding("openAccount") : data("navigation.home"),
-    },
-    { path: "/dashboard", name: "chart", title: data("navigation.dashboard") },
-    { path: "/lab", name: "lab", title: t("title") },
-    {
-      path: "/decisions",
-      name: "bookmark",
-      title: data("navigation.decisions"),
-    },
-    { path: "/data", name: "layers", title: data("title") },
-  ] as const;
   return (
-    <main className="site-width dash-workspace lab-workspace">
-      <nav className="dash-rail" aria-label={data("navigation.title")}>
-        {nav.map(({ path, name, title }) => (
-          <Link
-            key={path}
-            href={`/${locale}${path}`}
-            title={title}
-            aria-label={title}
-            aria-current={path === "/lab" ? "page" : undefined}
-          >
-            <DataIcon name={name} />
-          </Link>
-        ))}
-      </nav>
-      <div className="dash-content">
+    <main className="site-width ft-workspace dash-workspace lab-workspace">
+      <WorkspaceNavigation
+        locale={locale}
+        current="lab"
+        signedIn={!!company}
+        label={data("navigation.title")}
+        labels={{
+          home: company ? onboarding("openAccount") : data("navigation.home"),
+          dashboard: data("navigation.dashboard"),
+          lab: t("title"),
+          decisions: data("navigation.decisions"),
+          data: data("title"),
+        }}
+      />
+      <div className="dash-content ft-stage">
         <div className="dash-intro">
           <div>
             <p className="dash-eyebrow">

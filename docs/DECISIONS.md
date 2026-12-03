@@ -249,6 +249,12 @@ Purpose: record anything that deviates from, or is not covered by, `PRD.md`, `AR
 
 - Requested on 2026-12-03. Keep the alternative preview and review shortcut compact and show the balances table and reserve details on demand. Show the first risky month or no breach for each available plan in the closed summary. Preserve links to the source details for each risky month and the six-month replay.
 
+### D-042: Replace the product skin with Liquid Glass
+
+- Requested on 2026-12-03. The supplied recording and [Liquid Glass Dashboard v2](https://preview.21st.dev/%40automateflows/components/liquid-glass-dashboard-v2) replace the taupe visual direction. Reuse the blue photographic backdrop, frosted stage, bright inset cards, compact typography, animated navigation and the as-shown appearance controls. The tabs link to existing FinTwin screens, with a bottom dock on narrow screens.
+- Keep FinTwin's own feature set, immutable data, actual comparison and reports. No reference-only metrics, charts, sample product pages, purchase links, external runtime fetches, package additions or CSP changes. Use CSS/React and the existing chart and Three.js stack, with reduced motion and transparency support.
+- Local assets: the reference backdrop credited to [Debora Pilati on Unsplash](https://unsplash.com/photos/dOG0z4-gqp0), Manrope from [Google Fonts](https://github.com/google/fonts/tree/main/ofl/manrope) with its OFL in `public/fonts`, and existing Noto Sans Arabic and FinTwin brand mark.
+
 ## Pending human decisions (record the answer here)
 
 - **Production data region:** pending selection before creating the project. Sydney (`ap-southeast-2`) is approved for fictional tests only.

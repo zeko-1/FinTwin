@@ -14,6 +14,7 @@ import type { AppLocale } from "@/app/locales";
 import { downloadCompanyJson } from "./company-download";
 import { MembersPanel, type MemberManagement } from "./members-panel";
 import { WorkspacePicker, type WorkspaceSelection } from "./workspace-picker";
+import "./account-pages.css";
 
 const accountStatuses = {
   "account-invalid": "accountStatus.invalid",
@@ -34,17 +35,13 @@ type Props = {
   workspaceSelection?: WorkspaceSelection;
 };
 
-const focus =
-  "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-soil";
-const outline = "ft-glass rounded-2xl border p-4 sm:p-5";
+const outline = "ft-glass-inset ft-account-card";
 const detail = "space-y-2 text-[length:var(--ft-type-body)] leading-relaxed";
 const heading =
   "text-[length:var(--ft-type-section)] font-semibold leading-snug";
-const button = `inline-flex min-h-11 items-center rounded-lg border border-soil/75 ps-4 pe-4 py-2 text-center text-[length:var(--ft-type-body)] font-medium disabled:cursor-not-allowed disabled:opacity-60 ${focus}`;
-const danger = `${button} bg-[#e7c8b8] text-[#4d0e12] hover:bg-[#e8bcb0]`;
-const errorText =
-  "text-[length:var(--ft-type-body)] font-medium text-[#4d0e12]";
-const link = `inline-flex min-h-11 items-center text-[length:var(--ft-type-body)] font-medium underline underline-offset-4 ${focus}`;
+const danger = "ft-account-button ft-account-danger";
+const errorText = "ft-account-error font-medium";
+const link = "ft-account-link";
 
 export function SettingsScreen({
   locale,
@@ -133,13 +130,13 @@ export function SettingsScreen({
   }
 
   return (
-    <main className="site-width ps-5 pe-5 py-8 sm:ps-8 sm:pe-8 sm:py-12">
-      <div className="max-w-3xl space-y-4">
-        <header className={`${outline} ${detail}`}>
+    <main className="site-width ft-account-page ft-account-page--wide">
+      <div className="ft-stage ft-account-panel ft-settings-layout">
+        <header className={`ft-glass-inset ft-account-heading ${detail}`}>
           <h1 className="text-[length:var(--ft-type-title)] font-semibold leading-snug">
             {t("title")}
           </h1>
-          <p>{t("description")}</p>
+          <p className="ft-account-muted">{t("description")}</p>
           <div className="flex flex-wrap gap-x-4">
             <Link className={link} href={`/${locale}/login`}>
               {t("openAccount")}
@@ -187,11 +184,11 @@ export function SettingsScreen({
                 <dd className="font-semibold">{t(`roles.${company.role}`)}</dd>
               </dl>
               {exportCompanyAction && (
-                <div className="ft-glass-inset space-y-2 rounded-xl border p-3">
+                <div className="ft-glass-inset ft-account-inset space-y-2">
                   <p>{t("exportHint")}</p>
                   <button
                     type="button"
-                    className={`${button} bg-accent hover:bg-[#b7c9dc]`}
+                    className="ft-account-button ft-account-primary"
                     disabled={busy}
                     onClick={() => void exportData()}
                   >
@@ -211,10 +208,8 @@ export function SettingsScreen({
                 </div>
               )}
               {company.role === "owner" && deleteCompanyAction && (
-                <details className="ft-glass-inset rounded-xl border ps-3 pe-3">
-                  <summary
-                    className={`min-h-11 cursor-pointer content-center font-semibold text-[#4d0e12] ${focus}`}
-                  >
+                <details className="ft-glass-inset ft-account-inset ft-account-disclosure">
+                  <summary className="ft-account-error">
                     {t("companyDelete")}
                   </summary>
                   <form
@@ -250,7 +245,7 @@ export function SettingsScreen({
                             : "company-delete-name"
                         }
                         aria-invalid={mismatch || undefined}
-                        className={`min-h-11 min-w-0 rounded-lg border border-[#6f5749] bg-[#e1d2c3] ps-3 pe-3 py-2 text-base ${focus}`}
+                        className="ft-account-input"
                       />
                     </div>
                     {deleteError && (
@@ -286,7 +281,7 @@ export function SettingsScreen({
         )}
 
         <section
-          className={`${outline} ${detail}`}
+          className={`${outline} ${detail} ft-settings-side`}
           aria-labelledby="settings-account"
         >
           <h2 id="settings-account" className={heading}>
@@ -298,14 +293,10 @@ export function SettingsScreen({
             </p>
           )}
           <details
-            className="ft-glass-inset rounded-xl border ps-3 pe-3"
+            className="ft-glass-inset ft-account-inset ft-account-disclosure"
             open={status ? true : undefined}
           >
-            <summary
-              className={`min-h-11 cursor-pointer content-center font-semibold text-[#4d0e12] ${focus}`}
-            >
-              {t("accountDelete")}
-            </summary>
+            <summary className="ft-account-error">{t("accountDelete")}</summary>
             <form
               method="post"
               action="/api/account/delete"
@@ -320,7 +311,7 @@ export function SettingsScreen({
                   name="confirmed"
                   value="yes"
                   required
-                  className={`size-5 shrink-0 accent-soil ${focus}`}
+                  className="ft-account-check size-5 shrink-0"
                 />
                 {t("accountConfirmation")}
               </label>
@@ -332,7 +323,7 @@ export function SettingsScreen({
         </section>
 
         <section
-          className={`${outline} ${detail}`}
+          className={`${outline} ${detail} ft-settings-side`}
           aria-labelledby="settings-legal"
         >
           <h2 id="settings-legal" className={heading}>

@@ -168,7 +168,7 @@ function Dashboard({
           </strong>
           <p>{t("reserveHint")}</p>
         </section>
-        <section className="dash-card dash-stat">
+        <section className="dash-card dash-stat dash-stat-minimum">
           <h2>
             <DataIcon name="chart" />
             {t("minimum")}

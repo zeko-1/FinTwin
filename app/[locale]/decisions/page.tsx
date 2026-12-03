@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { WorkspaceNavigation } from "../workspace-navigation";
 import { notFound } from "next/navigation";
 import { hasLocale, NextIntlClientProvider } from "next-intl";
 import {
@@ -54,33 +55,22 @@ export default async function DecisionsPage({ params }: Props) {
       </main>
     );
   const signed = workspace.mode === "signed-in" ? workspace : null;
-  const nav = [
-    {
-      path: signed ? "/login" : "",
-      icon: "home",
-      label: signed ? onboarding("openAccount") : data("navigation.home"),
-    },
-    { path: "/dashboard", icon: "chart", label: data("navigation.dashboard") },
-    { path: "/lab", icon: "lab", label: data("navigation.lab") },
-    { path: "/decisions", icon: "bookmark", label: t("title") },
-    { path: "/data", icon: "layers", label: data("title") },
-  ] as const;
   return (
-    <main className="site-width dash-workspace lab-workspace">
-      <nav className="dash-rail" aria-label={data("navigation.title")}>
-        {nav.map(({ path, icon, label }) => (
-          <Link
-            key={path}
-            href={`/${locale}${path}`}
-            title={label}
-            aria-label={label}
-            aria-current={path === "/decisions" ? "page" : undefined}
-          >
-            <DataIcon name={icon} />
-          </Link>
-        ))}
-      </nav>
-      <div className="dash-content">
+    <main className="site-width ft-workspace dash-workspace lab-workspace">
+      <WorkspaceNavigation
+        locale={locale}
+        current="decisions"
+        signedIn={!!signed}
+        label={data("navigation.title")}
+        labels={{
+          home: signed ? onboarding("openAccount") : data("navigation.home"),
+          dashboard: data("navigation.dashboard"),
+          lab: data("navigation.lab"),
+          decisions: t("title"),
+          data: data("title"),
+        }}
+      />
+      <div className="dash-content ft-stage">
         <div className="dash-intro">
           <div>
             <p className="dash-eyebrow">

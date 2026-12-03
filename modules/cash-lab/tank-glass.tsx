@@ -9,7 +9,7 @@ const WIDTH = 2.18;
 const DEPTH = 1.38;
 const BOTTOM = 0.43;
 const TOP = 2.43;
-const GLASS = "#e6d7c4";
+const GLASS = "#deefff";
 
 export function TankGlass({
   x,
@@ -32,7 +32,7 @@ export function TankGlass({
         smoothness={3}
         position-y={0.225}
       >
-        <meshStandardMaterial color="#4d352a" roughness={0.72} />
+        <meshStandardMaterial color="#19354c" roughness={0.72} />
       </RoundedBox>
       <RoundedBox
         args={[2.3, 0.13, 1.53]}
@@ -41,7 +41,7 @@ export function TankGlass({
         position-y={0.44}
       >
         <meshStandardMaterial
-          color="#9c7f6c"
+          color="#6284a2"
           roughness={0.48}
           metalness={0.23}
         />
@@ -69,7 +69,7 @@ export function TankGlass({
           >
             <planeGeometry args={[DEPTH, TOP - BOTTOM]} />
             <meshBasicMaterial
-              color="#e7dac9"
+              color="#abd2ee"
               transparent
               opacity={0.155}
               depthWrite={false}
@@ -116,7 +116,7 @@ function Rim({
   return (
     <mesh position={position}>
       <boxGeometry args={size} />
-      <meshStandardMaterial color="#e7cdb4" metalness={0.18} roughness={0.37} />
+      <meshStandardMaterial color="#c0dff5" metalness={0.18} roughness={0.37} />
     </mesh>
   );
 }
@@ -148,7 +148,7 @@ export function FlowPipe({ inlet }: { inlet: boolean }) {
       0.17,
     );
   }, [inlet]);
-  const color = inlet ? "#82a8c8" : "#c98f5d";
+  const color = inlet ? "#59b7cd" : "#ed916e";
 
   return (
     <group>

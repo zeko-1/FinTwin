@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { WorkspaceNavigation } from "../workspace-navigation";
 import { notFound } from "next/navigation";
 import { hasLocale, NextIntlClientProvider } from "next-intl";
 import {
@@ -57,46 +58,21 @@ export default async function DataPage({
   const label = company ? onboarding("openAccount") : t("navigation.home");
 
   return (
-    <main className="site-width data-workspace">
-      <nav className="data-rail" aria-label={t("navigation.title")}>
-        <Link
-          href={company ? paths.login : paths.home}
-          title={label}
-          aria-label={label}
-        >
-          <DataIcon name="home" />
-        </Link>
-        <Link
-          href={`/${locale}/dashboard`}
-          title={t("navigation.dashboard")}
-          aria-label={t("navigation.dashboard")}
-        >
-          <DataIcon name="chart" />
-        </Link>
-        <Link
-          href={`/${locale}/lab`}
-          title={t("navigation.lab")}
-          aria-label={t("navigation.lab")}
-        >
-          <DataIcon name="lab" />
-        </Link>
-        <Link
-          href={`/${locale}/decisions`}
-          title={t("navigation.decisions")}
-          aria-label={t("navigation.decisions")}
-        >
-          <DataIcon name="bookmark" />
-        </Link>
-        <Link
-          href={`/${locale}/data`}
-          title={t("title")}
-          aria-label={t("title")}
-          aria-current="page"
-        >
-          <DataIcon name="layers" />
-        </Link>
-      </nav>
-      <div className="data-content">
+    <main className="site-width ft-workspace data-workspace">
+      <WorkspaceNavigation
+        locale={locale}
+        current="data"
+        signedIn={!!company}
+        label={t("navigation.title")}
+        labels={{
+          home: label,
+          dashboard: t("navigation.dashboard"),
+          lab: t("navigation.lab"),
+          decisions: t("navigation.decisions"),
+          data: t("title"),
+        }}
+      />
+      <div className="data-content ft-stage">
         <div className="data-intro">
           <div>
             <p className="data-eyebrow">

@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, useTransition } from "react";
 import type { acceptCompanyInvitation } from "./actions";
 import { invitationTokenFromFragment } from "./contract";
+import "../account-pages.css";
 
 type Props = {
   ready: boolean;
@@ -16,8 +17,7 @@ type Props = {
   ) => ReturnType<typeof acceptCompanyInvitation>;
 };
 
-const button =
-  "inline-flex min-h-11 items-center justify-center rounded-lg border border-soil/75 ps-4 pe-4 py-2 text-[length:var(--ft-type-body)] font-medium disabled:cursor-not-allowed disabled:opacity-60 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-soil";
+const button = "ft-account-button";
 
 function clearFragment() {
   if (!window.location.hash) return;
@@ -78,36 +78,38 @@ export function InviteScreen({ ready, loginHref, dataHref, accept }: Props) {
   }
 
   return (
-    <main className="site-width py-8 ps-5 pe-5 sm:py-12 sm:ps-8 sm:pe-8">
+    <main className="site-width ft-account-page">
       <section
         aria-labelledby="invite-title"
-        className="ft-glass grid max-w-2xl gap-3 rounded-2xl border p-5 text-[length:var(--ft-type-body)] leading-relaxed sm:p-7"
+        className="ft-stage ft-account-panel"
       >
         <h1
           id="invite-title"
-          className="text-[length:var(--ft-type-title)] font-semibold leading-snug"
+          className="ft-glass-inset ft-account-heading text-[length:var(--ft-type-title)] font-semibold leading-snug"
         >
           {t("title")}
         </h1>
         {outcome === "accepted" ? (
-          <p role="status" className="ft-glass-inset rounded-xl border p-3">
+          <p role="status" className="ft-account-note">
             {t("accepted")}
           </p>
         ) : token === undefined ? (
           <p role="status">{t("reading")}</p>
         ) : !token ? (
-          <p role="alert" className="font-medium text-[#4d0e12]">
+          <p role="alert" className="ft-account-note ft-account-error">
             {t("invalid")}
           </p>
         ) : !ready || outcome === "auth_required" ? (
           <>
-            <p className="leading-relaxed text-soil">{t("signInHint")}</p>
+            <p className="ft-account-muted leading-relaxed">
+              {t("signInHint")}
+            </p>
             <div className="flex flex-wrap gap-2">
               <a
                 href={loginHref}
                 target="_blank"
                 rel="noopener noreferrer"
-                className={`${button} bg-accent hover:bg-[#b7c9dc]`}
+                className={`${button} ft-account-primary`}
               >
                 {t("openSignIn")}
               </a>
@@ -120,7 +122,7 @@ export function InviteScreen({ ready, loginHref, dataHref, accept }: Props) {
                     router.refresh();
                   })
                 }
-                className={`${button} bg-[#ddcbba] hover:bg-[#e9dac8]`}
+                className={button}
               >
                 {t(checking ? "checking" : "recheck")}
               </button>
@@ -128,9 +130,11 @@ export function InviteScreen({ ready, loginHref, dataHref, accept }: Props) {
           </>
         ) : (
           <>
-            <p className="leading-relaxed text-soil">{t("confirmHint")}</p>
+            <p className="ft-account-muted leading-relaxed">
+              {t("confirmHint")}
+            </p>
             {outcome === "unavailable" && (
-              <p role="alert" className="font-medium text-[#4d0e12]">
+              <p role="alert" className="ft-account-note ft-account-error">
                 {t("unavailable")}
               </p>
             )}
@@ -138,7 +142,7 @@ export function InviteScreen({ ready, loginHref, dataHref, accept }: Props) {
               type="button"
               disabled={outcome === "accepting" || checking}
               onClick={() => void acceptInvite()}
-              className={`${button} w-fit bg-accent hover:bg-[#b7c9dc]`}
+              className={`${button} ft-account-primary justify-self-start`}
             >
               {t(outcome === "accepting" ? "accepting" : "accept")}
             </button>

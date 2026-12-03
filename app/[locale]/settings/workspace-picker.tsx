@@ -11,10 +11,6 @@ export type WorkspaceSelection = {
   selectAction: (id: string) => Promise<{ ok: true } | MemberFailure>;
 };
 
-const focus =
-  "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-soil";
-const control = `min-h-11 max-w-full rounded-lg border border-soil/75 ps-3 pe-3 py-2 disabled:cursor-not-allowed disabled:opacity-60 ${focus}`;
-
 export function WorkspacePicker({
   selection,
   disabled,
@@ -53,7 +49,7 @@ export function WorkspacePicker({
 
   return (
     <section
-      className="ft-glass space-y-2 rounded-2xl border p-4 text-[length:var(--ft-type-body)] leading-relaxed sm:p-5"
+      className="ft-glass-inset ft-account-card space-y-2"
       aria-labelledby="settings-workspace"
     >
       <h2
@@ -75,7 +71,7 @@ export function WorkspacePicker({
             id="settings-workspace-choice"
             name="workspace"
             dir="auto"
-            className={`${control} min-w-0 bg-[#e1d2c3] text-base`}
+            className="ft-account-input"
             value={selected}
             onChange={(event) => setSelected(event.target.value)}
             disabled={busy}
@@ -89,7 +85,7 @@ export function WorkspacePicker({
         </div>
         <button
           type="submit"
-          className={`${control} bg-accent font-medium hover:bg-[#b7c9dc]`}
+          className="ft-account-button ft-account-primary"
           disabled={busy || selected === selection.currentId}
         >
           {t("open")}
@@ -99,7 +95,7 @@ export function WorkspacePicker({
         {(switching || refreshing) && t("switching")}
       </p>
       {failed && (
-        <p role="alert" className="font-semibold text-[#4d0e12]">
+        <p role="alert" className="ft-account-error font-semibold">
           {t("failed")}
         </p>
       )}
