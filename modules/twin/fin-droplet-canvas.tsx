@@ -46,10 +46,10 @@ function makeBody() {
   if (position instanceof BufferAttribute) position.setUsage(DynamicDrawUsage);
   const rest = new Float32Array(position.array);
   const colors = new Float32Array(rest.length);
-  const pearl = new Color("#fbf6fe");
-  const lavender = new Color("#c8ceff");
-  const aqua = new Color("#73d9e8");
-  const blush = new Color("#fac3d7");
+  const glass = new Color("#bcdefa");
+  const ice = new Color("#e5f4ff");
+  const blue = new Color("#438edb");
+  const water = new Color("#78c4ef");
   const tint = new Color();
   const point = new Vector3();
 
@@ -58,10 +58,10 @@ function makeBody() {
     const y = rest[i * 3 + 1];
     const z = rest[i * 3 + 2];
     tint
-      .copy(pearl)
-      .lerp(lavender, Math.max(0, y) * 0.75)
-      .lerp(aqua, 0.79 * Math.exp(-2.8 * ((x - 0.55) ** 2 + (y + 0.39) ** 2)))
-      .lerp(blush, 0.72 * Math.exp(-4.2 * ((x + 0.54) ** 2 + (y + 0.16) ** 2)));
+      .copy(glass)
+      .lerp(ice, Math.max(0, y) * 0.72)
+      .lerp(water, 0.56 * Math.exp(-3.2 * ((x + 0.52) ** 2 + (y + 0.14) ** 2)))
+      .lerp(blue, 0.75 * Math.exp(-2.5 * ((x - 0.5) ** 2 + (y + 0.6) ** 2)));
     tint.toArray(colors, i * 3);
     sampleFinDroplet(x, y, z, 0, 0, null, point);
     position.setXYZ(i, point.x, point.y, point.z);
@@ -256,21 +256,18 @@ function FinDroplet({
       <mesh ref={body} geometry={surface.geometry}>
         <meshPhysicalMaterial
           vertexColors
-          roughness={0.21}
-          metalness={0.07}
+          roughness={0.24}
           ior={1.333}
-          clearcoat={1}
-          clearcoatRoughness={0.16}
-          iridescence={0.19}
-          iridescenceIOR={1.33}
-          envMapIntensity={0.65}
+          clearcoat={0.88}
+          clearcoatRoughness={0.23}
+          envMapIntensity={0.6}
         />
       </mesh>
       {[leftEye, rightEye].map((eye, index) => (
         <mesh key={index} ref={eye}>
           <sphereGeometry args={[1, 20, 12]} />
           <meshPhysicalMaterial
-            color="#11232c"
+            color="#10283f"
             roughness={0.28}
             metalness={0}
             clearcoat={0.38}
@@ -290,28 +287,28 @@ export default function FinDropletCanvas(props: FinDropletSceneProps) {
       frameloop={props.visible && !props.reducedMotion ? "always" : "demand"}
       gl={{ alpha: true, antialias: true, powerPreference: "low-power" }}
     >
-      <ambientLight color="#f2f5ff" intensity={0.95} />
+      <ambientLight color="#ecf6ff" intensity={0.85} />
       <directionalLight
-        color="#fff6f8"
+        color="#f8fcff"
         position={[-3.3, 3.5, 4.6]}
-        intensity={1.55}
+        intensity={1.3}
       />
       <directionalLight
-        color="#b3edff"
+        color="#aecfff"
         position={[3.6, 1.25, -2.4]}
-        intensity={1.45}
+        intensity={0.95}
       />
-      <Environment frames={1} resolution={64} environmentIntensity={0.76}>
+      <Environment frames={1} resolution={64} environmentIntensity={0.68}>
         <Lightformer
-          intensity={2}
-          color="#faf7ff"
+          intensity={1.6}
+          color="#f4faff"
           position={[-3.5, 2.3, 3.3]}
           target={[0, 0.1, 0]}
-          scale={[1.35, 3.8, 1]}
+          scale={[1.4, 2.7, 1]}
         />
         <Lightformer
-          intensity={1.35}
-          color="#c2fafd"
+          intensity={0.85}
+          color="#b9daff"
           position={[3.3, 0.55, -0.8]}
           target={[0, 0, 0]}
           scale={[1.15, 3, 1]}

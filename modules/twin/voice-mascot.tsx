@@ -161,8 +161,9 @@ export function VoiceMascot({ listening }: { listening: boolean }) {
 function FinSilhouette() {
   const id = useId();
   const fill = `url(#${id}-fill)`;
-  const blush = `url(#${id}-blush)`;
+  const wash = `url(#${id}-wash)`;
   const rim = `url(#${id}-rim)`;
+  const glint = `url(#${id}-glint)`;
   const shadow = `url(#${id}-shadow)`;
   const silhouette = `M60 7
     C69 6 78 14 80 24 C83 34 82 43 79 49 C77 54 78 58 82 58
@@ -183,19 +184,24 @@ function FinSilhouette() {
     >
       <defs>
         <linearGradient id={`${id}-fill`} x1=".19" y1=".13" x2=".84" y2=".93">
-          <stop stopColor="#faf7ff" />
-          <stop offset=".43" stopColor="#e6ebff" />
-          <stop offset=".78" stopColor="#b9edf0" />
-          <stop offset="1" stopColor="#8ad5e6" />
+          <stop stopColor="#e5f4ff" />
+          <stop offset=".43" stopColor="#bcdefa" />
+          <stop offset=".76" stopColor="#8fc7f3" />
+          <stop offset="1" stopColor="#549ade" />
         </linearGradient>
-        <radialGradient id={`${id}-blush`} cx=".29" cy=".64" r=".47">
-          <stop stopColor="#f8b7c6" stopOpacity=".64" />
-          <stop offset="1" stopColor="#ffdbe5" stopOpacity="0" />
+        <radialGradient id={`${id}-wash`} cx=".29" cy=".56" r=".53">
+          <stop stopColor="#e5f6ff" stopOpacity=".68" />
+          <stop offset="1" stopColor="#e5f6ff" stopOpacity="0" />
         </radialGradient>
         <linearGradient id={`${id}-rim`} x1="0" x2="1" y1="0" y2="1">
-          <stop stopColor="#fff" stopOpacity=".96" />
-          <stop offset=".53" stopColor="#e8f1ff" stopOpacity=".88" />
-          <stop offset="1" stopColor="#3689ad" stopOpacity=".70" />
+          <stop stopColor="#fff" stopOpacity=".88" />
+          <stop offset=".53" stopColor="#d5eaff" stopOpacity=".8" />
+          <stop offset="1" stopColor="#387dba" stopOpacity=".64" />
+        </linearGradient>
+        <linearGradient id={`${id}-glint`} x1="0" x2="1" y1="1" y2="0">
+          <stop stopColor="#fff" stopOpacity=".12" />
+          <stop offset=".5" stopColor="#fff" stopOpacity=".7" />
+          <stop offset="1" stopColor="#fff" stopOpacity=".2" />
         </linearGradient>
         <radialGradient id={`${id}-shadow`}>
           <stop stopColor="#1c567b" stopOpacity=".24" />
@@ -211,28 +217,23 @@ function FinSilhouette() {
           stroke={rim}
           strokeWidth="1.15"
         />
-        <path
-          className="lab-voice-mascot-outline"
-          d={silhouette}
-          fill={blush}
-        />
+        <path className="lab-voice-mascot-outline" d={silhouette} fill={wash} />
         <path
           d="M44 29C48 24 53 15 58 13"
           fill="none"
-          stroke="#fff"
-          strokeWidth="2.3"
-          strokeOpacity=".71"
+          stroke={glint}
+          strokeWidth="1.9"
           strokeLinecap="round"
         />
         <path
           d="M69 77C78 78 88 76 93 70"
           fill="none"
-          stroke="#f4fdff"
-          strokeWidth="1.55"
-          strokeOpacity=".62"
+          stroke="#f4faff"
+          strokeWidth="1.25"
+          strokeOpacity=".35"
           strokeLinecap="round"
         />
-        <g className="lab-voice-mascot-eyes" fill="#0e252d">
+        <g className="lab-voice-mascot-eyes" fill="#10283f">
           <ellipse cx="54.2" cy="36" rx="3.72" ry="5.17" />
           <ellipse cx="67.1" cy="35" rx="3.65" ry="4.91" />
         </g>

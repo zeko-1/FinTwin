@@ -21,8 +21,9 @@
 }
 
 .lab-twin-form .lab-voice-control {
-  --lab-voice-art-width: clamp(6.8rem, 14vw, 8.2rem);
+  --lab-voice-art-width: clamp(8.8rem, 18vw, 11.75rem);
   --lab-voice-art-start: 0.13rem;
+  --lab-voice-inline-padding: 0.62rem;
   grid-area: control;
   justify-self: center;
   max-inline-size: 100%;
@@ -47,11 +48,12 @@
   min-inline-size: 2.75rem;
   grid-template-columns: minmax(0, 1fr);
   justify-items: center;
-  padding-block: 0.13rem 0.42rem;
-  padding-inline: 0.62rem;
+  padding-block: var(--lab-voice-art-start) 0.42rem;
+  padding-inline: var(--lab-voice-inline-padding);
 }
 
 .lab-twin-form .lab-voice-art {
+  max-inline-size: calc(100% - 2 * var(--lab-voice-inline-padding));
   filter: drop-shadow(0 5px 9px rgb(28 96 151 / 14%));
 }
 
