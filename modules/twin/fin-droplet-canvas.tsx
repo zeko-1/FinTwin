@@ -2,7 +2,7 @@
 
 import { Environment, Lightformer } from "@react-three/drei";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
-import { useEffect, useMemo, useRef } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef } from "react";
 import {
   BufferAttribute,
   Color,
@@ -16,6 +16,7 @@ import {
   type Group,
   type Intersection,
   type Mesh,
+  type MeshPhysicalMaterial,
 } from "three";
 import {
   FIN_RIPPLE_SECONDS,
@@ -40,16 +41,38 @@ const EYES = [-0.03, 0.43].map((x, index) => {
   return new Vector3(x, y, Math.sqrt(1 - x * x - y * y));
 });
 
+function blendGlassOverPage(
+  shader: Parameters<MeshPhysicalMaterial["onBeforeCompile"]>[0],
+) {
+  // The DOM is outside the Three scene. Blend with its actual background via
+  // canvas alpha instead of mixing in the white transmission render target.
+  shader.fragmentShader = shader.fragmentShader.replace(
+    "#include <opaque_fragment>",
+    `
+      float finAngle = clamp(dot(normal, normalize(vViewPosition)), 0.0, 1.0);
+      float finRim = pow(1.0 - finAngle, 2.25);
+      vec3 finGlint = totalSpecular;
+      #ifdef USE_CLEARCOAT
+        finGlint += (clearcoatSpecularDirect + clearcoatSpecularIndirect) * material.clearcoat;
+      #endif
+      float finReflection = smoothstep(0.10, 0.62, max(finGlint.r, max(finGlint.g, finGlint.b)));
+      diffuseColor.a *= max(mix(0.54, 0.94, finRim), 0.87 * finReflection);
+      #include <opaque_fragment>
+    `,
+  );
+}
+
 function makeBody() {
   const geometry = new SphereGeometry(1, 44, 32);
   const position = geometry.getAttribute("position");
   if (position instanceof BufferAttribute) position.setUsage(DynamicDrawUsage);
   const rest = new Float32Array(position.array);
   const colors = new Float32Array(rest.length);
-  const pearl = new Color("#e5e7f8");
-  const crown = new Color("#bbd7fb");
-  const rose = new Color("#f7afcc");
-  const cyan = new Color("#5bc9e8");
+  const lilac = new Color("#b7b5e8");
+  const crown = new Color("#83b9fa");
+  const rose = new Color("#ed579d");
+  const cyan = new Color("#11bddf");
+  const blue = new Color("#2287c8");
   const tint = new Color();
   const point = new Vector3();
 
@@ -58,10 +81,11 @@ function makeBody() {
     const y = rest[i * 3 + 1];
     const z = rest[i * 3 + 2];
     tint
-      .copy(pearl)
-      .lerp(crown, Math.max(0, y) * 0.68)
-      .lerp(rose, 0.81 * Math.exp(-3 * ((x + 0.61) ** 2 + (y + 0.23) ** 2)))
-      .lerp(cyan, 0.89 * Math.exp(-2.4 * ((x - 0.58) ** 2 + (y + 0.48) ** 2)));
+      .copy(lilac)
+      .lerp(crown, Math.max(0, y) * 0.77)
+      .lerp(rose, 0.95 * Math.exp(-2.9 * ((x + 0.61) ** 2 + (y + 0.23) ** 2)))
+      .lerp(cyan, 0.97 * Math.exp(-2.25 * ((x - 0.58) ** 2 + (y + 0.42) ** 2)))
+      .lerp(blue, 0.36 * Math.exp(-4.4 * ((x - 0.42) ** 2 + (y + 0.85) ** 2)));
     tint.toArray(colors, i * 3);
     sampleFinDroplet(x, y, z, 0, 0, null, point);
     position.setXYZ(i, point.x, point.y, point.z);
@@ -109,14 +133,22 @@ function FinDroplet({
     [],
   );
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const element = gl.domElement;
+    const previousShaderError = gl.debug.onShaderError;
+    const shaderError: NonNullable<typeof previousShaderError> = (...args) => {
+      onUnavailable();
+      previousShaderError?.(...args);
+    };
     function lost(event: Event) {
       event.preventDefault();
       onUnavailable();
     }
+    gl.debug.onShaderError = shaderError;
     element.addEventListener("webglcontextlost", lost);
     return () => {
+      if (gl.debug.onShaderError === shaderError)
+        gl.debug.onShaderError = previousShaderError;
       element.removeEventListener("webglcontextlost", lost);
       window.cancelAnimationFrame(readyFrame.current);
       rendered.current = false;
@@ -247,7 +279,7 @@ function FinDroplet({
 
     if (!rendered.current) {
       rendered.current = true;
-      // Let the current WebGL draw finish before replacing the fallback art.
+      // Reveal the scene only after the first complete draw.
       readyFrame.current = window.requestAnimationFrame(onReady);
     }
   });
@@ -258,19 +290,13 @@ function FinDroplet({
         <meshPhysicalMaterial
           vertexColors
           transparent
-          opacity={0.96}
-          // Preserve layered highlights while some of the page shows through.
-          transmission={0.37}
-          thickness={0.72}
-          attenuationColor="#d5ebf8"
-          attenuationDistance={2.8}
-          roughness={0.17}
-          ior={1.35}
+          depthWrite={false}
+          onBeforeCompile={blendGlassOverPage}
+          roughness={0.18}
+          ior={1.36}
           clearcoat={1}
-          clearcoatRoughness={0.16}
-          iridescence={0.13}
-          iridescenceIOR={1.32}
-          envMapIntensity={0.85}
+          clearcoatRoughness={0.14}
+          envMapIntensity={0.93}
         />
       </mesh>
       {[leftEye, rightEye].map((eye, index) => (
@@ -300,11 +326,11 @@ export default function FinDropletCanvas(props: FinDropletSceneProps) {
       frameloop={props.visible && !props.reducedMotion ? "always" : "demand"}
       gl={{ alpha: true, antialias: true, powerPreference: "low-power" }}
     >
-      <ambientLight color="#f1f4ff" intensity={0.76} />
+      <ambientLight color="#e9efff" intensity={0.61} />
       <directionalLight
         color="#fff4fa"
         position={[-3.3, 3.5, 4.6]}
-        intensity={1.08}
+        intensity={0.92}
       />
       <directionalLight
         color="#c3edff"
@@ -321,14 +347,14 @@ export default function FinDropletCanvas(props: FinDropletSceneProps) {
         />
         <Lightformer
           intensity={1.65}
-          color="#bcf2ff"
+          color="#83ddff"
           position={[3.3, 0.55, -0.3]}
           target={[0, 0, 0]}
           scale={[1.25, 3.45, 1]}
         />
         <Lightformer
           intensity={0.65}
-          color="#ffd9ea"
+          color="#ffa5ce"
           position={[-2.7, -2.75, 2.6]}
           target={[0, 0, 0]}
           scale={[2.3, 1.25, 1]}

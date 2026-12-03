@@ -265,7 +265,7 @@ Purpose: record anything that deviates from, or is not covered by, `PRD.md`, `AR
 
 ### D-045: Make Fin a moving water droplet
 
-- Use the supplied translucent reference for Fin's pearly lavender, pink and cyan glass, rounded reflections and dark eyes. The body is an asymmetric volume with a changing contour: broader lobes and smaller ripples travel around its surface and a local ripple spreads from the pointer hit. Keep the native speech button, labels, status and confirmation flow. The decorative SVG fallback keeps the translucent palette and a flowing outline, and both renderers hold the figure still when reduced motion is requested.
+- Use the supplied translucent reference for Fin's saturated pink and cyan glass, bright reflections and dark eyes. Blend the thinner parts of its body over the actual page and keep the reflective rim denser. The asymmetric outline and pointer ripples stay animated. Reserve the art space during WebGL startup and reveal the first complete 3D frame without flashing the SVG. The SVG appears only when the renderer is unavailable or fails. Both renderers honor reduced motion and leave the native speech button independent.
 
 ## Pending human decisions (record the answer here)
 

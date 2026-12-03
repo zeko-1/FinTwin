@@ -57,6 +57,7 @@ export function VoiceMascot({ listening }: { listening: boolean }) {
   const attempted = useRef(false);
   const [phase, setPhase] = useState<Phase>("waiting");
   const [visible, setVisible] = useState(false);
+  const [documentVisible, setDocumentVisible] = useState(false);
   const [reducedMotion, setReducedMotion] = useState(true);
   const onReady = useCallback(
     () => setPhase((current) => (current === "loading" ? "ready" : current)),
@@ -73,10 +74,13 @@ export function VoiceMascot({ listening }: { listening: boolean }) {
     let intersecting = !canObserve;
     const syncMotion = () => setReducedMotion(motion.matches);
     const syncVisibility = () => {
-      const current = intersecting && !document.hidden;
-      setVisible(current);
-      if (!current) pointer.current.inside = false;
-      if (current && !attempted.current) {
+      const pageVisible = !document.hidden;
+      const inView = intersecting && pageVisible;
+      setDocumentVisible(pageVisible);
+      setVisible(inView);
+      if (!inView) pointer.current.inside = false;
+      // Warm the renderer after hydration without waiting for an intersection.
+      if (pageVisible && !attempted.current) {
         attempted.current = true;
         setPhase(canRenderFin() ? "loading" : "fallback");
       }
@@ -108,7 +112,7 @@ export function VoiceMascot({ listening }: { listening: boolean }) {
     motion.addEventListener("change", syncMotion);
     document.addEventListener("visibilitychange", syncVisibility);
     observer?.observe(element);
-    if (!observer) syncVisibility();
+    syncVisibility();
     control?.addEventListener("pointermove", move, { passive: true });
     control?.addEventListener("pointerleave", leave, { passive: true });
     element.addEventListener("webglcontextlost", onUnavailable, true);
@@ -123,21 +127,22 @@ export function VoiceMascot({ listening }: { listening: boolean }) {
   }, [onUnavailable]);
 
   useEffect(() => {
-    if (phase !== "loading" || !visible) return;
+    if (phase !== "loading" || !documentVisible) return;
     const timer = window.setTimeout(onUnavailable, FIN_READY_TIMEOUT_MS);
     return () => window.clearTimeout(timer);
-  }, [onUnavailable, phase, visible]);
+  }, [documentVisible, onUnavailable, phase]);
 
   return (
     <div
       className="lab-voice-art"
       aria-hidden="true"
       ref={art}
+      data-fin-phase={phase}
       data-fin-ready={phase === "ready"}
       data-fin-listening={listening}
       data-fin-visible={visible}
     >
-      <FinSilhouette />
+      {phase === "fallback" && <FinSilhouette />}
       {(phase === "loading" || phase === "ready") && (
         <div className="lab-voice-live">
           <FinBoundary onUnavailable={onUnavailable}>
@@ -191,11 +196,11 @@ function FinSilhouette() {
           <path className="lab-voice-mascot-outline" d={silhouette} />
         </clipPath>
         <linearGradient id={`${id}-fill`} x1=".08" y1=".29" x2=".94" y2=".68">
-          <stop stopColor="#f8cfda" stopOpacity=".9" />
-          <stop offset=".27" stopColor="#f3dbe9" stopOpacity=".89" />
-          <stop offset=".51" stopColor="#f2f6ff" stopOpacity=".92" />
-          <stop offset=".76" stopColor="#c6eefa" stopOpacity=".85" />
-          <stop offset="1" stopColor="#80d8e8" stopOpacity=".82" />
+          <stop stopColor="#f1a3bd" />
+          <stop offset=".27" stopColor="#f0bfd8" />
+          <stop offset=".51" stopColor="#f1f5ff" />
+          <stop offset=".76" stopColor="#a9ecfb" />
+          <stop offset="1" stopColor="#60d7ea" />
         </linearGradient>
         <radialGradient id={`${id}-pearl`} cx=".61" cy=".27" r=".55">
           <stop stopColor="#fff" stopOpacity=".74" />
@@ -205,7 +210,7 @@ function FinSilhouette() {
         <linearGradient id={`${id}-pool`} x1=".29" y1=".35" x2=".71" y2=".93">
           <stop offset=".21" stopColor="#a4eff9" stopOpacity="0" />
           <stop offset=".7" stopColor="#8de9ef" stopOpacity=".15" />
-          <stop offset="1" stopColor="#42b9d0" stopOpacity=".62" />
+          <stop offset="1" stopColor="#27bbd9" stopOpacity=".62" />
         </linearGradient>
         <radialGradient id={`${id}-fold`} cx=".84" cy=".69" r=".34">
           <stop stopColor="#448aab" stopOpacity=".45" />
@@ -241,10 +246,12 @@ function FinSilhouette() {
       <ellipse cx="55" cy="81" rx="39" ry="4.3" fill={shadow} />
       <g className="lab-voice-mascot-body">
         <g clipPath={`url(#${id}-silhouette)`}>
-          <rect width="104" height="86" fill={fill} />
-          <rect width="104" height="86" fill={pearl} />
-          <rect width="104" height="86" fill={pool} />
-          <rect width="104" height="86" fill={fold} />
+          <g opacity=".68">
+            <rect width="104" height="86" fill={fill} />
+            <rect width="104" height="86" fill={pearl} />
+            <rect width="104" height="86" fill={pool} />
+            <rect width="104" height="86" fill={fold} />
+          </g>
           <path
             className="lab-voice-mascot-outline"
             d={silhouette}

@@ -152,17 +152,10 @@ describe.each(["ar", "en"] as const)("Cash Twin consent (%s)", (locale) => {
     )?.[1];
     expect(contents).not.toMatch(/<(?:div|button|a|input|svg|canvas)\b/iu);
     const control = html.match(
-      /<div class="lab-voice-control">\s*(<button\b[^>]*>[\s\S]*?<\/button>)\s*(<div\b(?=[^>]*class="lab-voice-art")(?=[^>]*aria-hidden="true")(?=[^>]*data-fin-ready="false")[^>]*>[\s\S]*?<\/svg>)/u,
+      /<div class="lab-voice-control">\s*(<button\b[^>]*>[\s\S]*?<\/button>)\s*(<div\b(?=[^>]*class="lab-voice-art")(?=[^>]*aria-hidden="true")(?=[^>]*data-fin-ready="false")(?=[^>]*data-fin-phase="waiting")[^>]*><\/div>)/u,
     );
     expect(control?.[1]).toBe(button);
-    expect(control?.[2]).toMatch(
-      /<svg\b(?=[^>]*class="lab-voice-mascot")(?=[^>]*aria-hidden="true")/u,
-    );
-    const eyes = control?.[2].match(
-      /<g\b[^>]*class="lab-voice-mascot-eyes"[^>]*>([\s\S]*?)<\/g>/u,
-    );
-    expect(eyes?.[1].match(/<ellipse\b/gu)).toHaveLength(2);
-    expect(control?.[2]).not.toMatch(/<(?:button|a|input|canvas)\b/iu);
+    expect(html).not.toMatch(/lab-voice-mascot|lab-voice-live|<canvas\b/u);
     expect(html.match(/\bclass="[^"]*\blab-voice-button\b/gu)).toHaveLength(1);
     expect(html.match(/role="status"/gu)).toHaveLength(1);
     expect(html).toContain(`href="/${locale}/legal/privacy#voice-and-ai"`);

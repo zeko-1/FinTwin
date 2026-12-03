@@ -281,10 +281,7 @@
   opacity: 0;
   pointer-events: none;
 }
-.lab-voice-art[data-fin-ready="true"] .lab-voice-mascot {
-  visibility: hidden;
-}
-.lab-voice-art[data-fin-ready="true"] .lab-voice-live {
+.lab-voice-art[data-fin-phase="ready"] .lab-voice-live {
   opacity: 1;
 }
 .lab-voice-button:is(
@@ -301,20 +298,20 @@
     transform-box: fill-box;
     transform-origin: center;
   }
-  .lab-voice-art[data-fin-visible="true"][data-fin-ready="false"]
+  .lab-voice-art[data-fin-visible="true"][data-fin-phase="fallback"]
     .lab-voice-mascot-body {
     animation: lab-fin-float 4.6s ease-in-out infinite;
   }
-  .lab-voice-art[data-fin-visible="true"][data-fin-ready="false"]
+  .lab-voice-art[data-fin-visible="true"][data-fin-phase="fallback"]
     .lab-voice-mascot-eyes {
     animation: lab-fin-blink 5.8s ease-in-out infinite;
   }
-  .lab-voice-art[data-fin-listening="true"][data-fin-visible="true"][data-fin-ready="false"]
+  .lab-voice-art[data-fin-listening="true"][data-fin-visible="true"][data-fin-phase="fallback"]
     .lab-voice-mascot-body {
     animation: lab-fin-listen 2.1s ease-in-out infinite;
   }
   @supports (d: path("M0 0L1 1Z")) {
-    .lab-voice-art[data-fin-visible="true"][data-fin-ready="false"]
+    .lab-voice-art[data-fin-visible="true"][data-fin-phase="fallback"]
       .lab-voice-mascot-outline {
       animation: lab-fin-flow 6.2s ease-in-out infinite;
     }
