@@ -2,7 +2,13 @@
 
 import { useTranslations } from "next-intl";
 import Link from "next/link";
-import { useEffect, useRef, useState, type FormEvent } from "react";
+import {
+  useEffect,
+  useRef,
+  useState,
+  type FormEvent,
+  type MouseEvent,
+} from "react";
 import { useStore } from "zustand";
 import { directionFor, type AppLocale } from "@/app/locales";
 import type { Snapshot } from "@/modules/schemas";
@@ -30,9 +36,18 @@ import "./twin-composer.css";
 type Store = ReturnType<typeof getLabWorkspace>;
 type TwinNotice = { accepted: boolean; accept: () => Promise<boolean> };
 
-export function openTwinManual() {
+export function openTwinManual(event?: MouseEvent<HTMLAnchorElement>) {
+  event?.preventDefault();
   openManualPanel();
-  document.getElementById("lab-form-heading")?.focus({ preventScroll: true });
+  const heading = document.getElementById("lab-form-heading");
+  heading?.focus({ preventScroll: true });
+  if (event)
+    heading?.scrollIntoView({
+      block: "nearest",
+      behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches
+        ? "instant"
+        : "smooth",
+    });
 }
 
 export function openTwinPurchaseAmount() {

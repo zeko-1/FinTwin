@@ -103,9 +103,16 @@ export function VoiceMascot({ listening }: { listening: boolean }) {
         y: Math.max(-1, Math.min(1, 1 - y * 2)),
         inside: x >= 0 && x <= 1 && y >= 0 && y <= 1,
       };
+      if (element?.dataset.finPhase === "fallback" && !motion.matches) {
+        const point = pointer.current;
+        element.style.transform = point.inside
+          ? `perspective(260px) rotateX(${point.y * -11}deg) rotateY(${point.x * 15}deg)`
+          : "";
+      }
     }
     function leave() {
       pointer.current.inside = false;
+      if (element) element.style.transform = "";
     }
 
     syncMotion();
@@ -163,7 +170,7 @@ export function VoiceMascot({ listening }: { listening: boolean }) {
   );
 }
 
-function FinSilhouette() {
+export function FinSilhouette() {
   const id = useId();
   const fill = `url(#${id}-fill)`;
   const pearl = `url(#${id}-pearl)`;
@@ -196,11 +203,11 @@ function FinSilhouette() {
           <path className="lab-voice-mascot-outline" d={silhouette} />
         </clipPath>
         <linearGradient id={`${id}-fill`} x1=".08" y1=".29" x2=".94" y2=".68">
-          <stop stopColor="#f1a3bd" />
-          <stop offset=".27" stopColor="#f0bfd8" />
-          <stop offset=".51" stopColor="#f1f5ff" />
-          <stop offset=".76" stopColor="#a9ecfb" />
-          <stop offset="1" stopColor="#60d7ea" />
+          <stop stopColor="#b89177" />
+          <stop offset=".27" stopColor="#d9d7c7" />
+          <stop offset=".51" stopColor="#e2f0e7" />
+          <stop offset=".76" stopColor="#a4c8cf" />
+          <stop offset="1" stopColor="#527b8e" />
         </linearGradient>
         <radialGradient id={`${id}-pearl`} cx=".61" cy=".27" r=".55">
           <stop stopColor="#fff" stopOpacity=".74" />
@@ -210,7 +217,7 @@ function FinSilhouette() {
         <linearGradient id={`${id}-pool`} x1=".29" y1=".35" x2=".71" y2=".93">
           <stop offset=".21" stopColor="#a4eff9" stopOpacity="0" />
           <stop offset=".7" stopColor="#8de9ef" stopOpacity=".15" />
-          <stop offset="1" stopColor="#27bbd9" stopOpacity=".62" />
+          <stop offset="1" stopColor="#4c7a79" stopOpacity=".62" />
         </linearGradient>
         <radialGradient id={`${id}-fold`} cx=".84" cy=".69" r=".34">
           <stop stopColor="#448aab" stopOpacity=".45" />
@@ -219,13 +226,13 @@ function FinSilhouette() {
         <linearGradient id={`${id}-rim`} x1="0" x2="1" y1="0" y2="1">
           <stop stopColor="#fff" stopOpacity=".95" />
           <stop offset=".48" stopColor="#f1f6ff" stopOpacity=".96" />
-          <stop offset="1" stopColor="#64bdcf" stopOpacity=".79" />
+          <stop offset="1" stopColor="#b8d0cf" stopOpacity=".79" />
         </linearGradient>
         <linearGradient id={`${id}-bevel`} x1=".13" y1=".19" x2=".86" y2=".93">
           <stop stopColor="#fff" stopOpacity=".94" />
-          <stop offset=".35" stopColor="#c8badb" stopOpacity=".54" />
+          <stop offset=".35" stopColor="#c2aa93" stopOpacity=".54" />
           <stop offset=".67" stopColor="#81b4d5" stopOpacity=".51" />
-          <stop offset="1" stopColor="#52afc4" stopOpacity=".61" />
+          <stop offset="1" stopColor="#729598" stopOpacity=".61" />
         </linearGradient>
         <linearGradient id={`${id}-glint`} x1="0" x2="1" y1="1" y2="0">
           <stop stopColor="#fff" stopOpacity=".1" />
@@ -233,7 +240,7 @@ function FinSilhouette() {
           <stop offset="1" stopColor="#fff" stopOpacity=".33" />
         </linearGradient>
         <radialGradient id={`${id}-eye`} cx=".32" cy=".22" r=".77">
-          <stop stopColor="#526478" />
+          <stop stopColor="#45695b" />
           <stop offset=".38" stopColor="#16212a" />
           <stop offset=".78" stopColor="#090e15" />
           <stop offset="1" stopColor="#223e57" />
@@ -246,7 +253,7 @@ function FinSilhouette() {
       <ellipse cx="55" cy="81" rx="39" ry="4.3" fill={shadow} />
       <g className="lab-voice-mascot-body">
         <g clipPath={`url(#${id}-silhouette)`}>
-          <g opacity=".68">
+          <g opacity=".59">
             <rect width="104" height="86" fill={fill} />
             <rect width="104" height="86" fill={pearl} />
             <rect width="104" height="86" fill={pool} />

@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { WorkspaceNavigation } from "../workspace-navigation";
 import { notFound } from "next/navigation";
 import { hasLocale, NextIntlClientProvider } from "next-intl";
 import {
@@ -50,10 +49,10 @@ export default async function LabPage({ params, searchParams }: Props) {
   setRequestLocale(locale);
   const [workspace, messages, t, data, onboarding, query] = await Promise.all([
     workspacePage(locale),
-    getMessages(),
-    getTranslations("lab"),
-    getTranslations("data"),
-    getTranslations("onboarding"),
+    getMessages({ locale }),
+    getTranslations({ locale, namespace: "lab" }),
+    getTranslations({ locale, namespace: "data" }),
+    getTranslations({ locale, namespace: "onboarding" }),
     searchParams,
   ]);
   const paths = authPaths(locale);
@@ -70,19 +69,6 @@ export default async function LabPage({ params, searchParams }: Props) {
   const rerun = idSchema.safeParse(query.rerun);
   return (
     <main className="site-width ft-workspace dash-workspace lab-workspace">
-      <WorkspaceNavigation
-        locale={locale}
-        current="lab"
-        signedIn={!!company}
-        label={data("navigation.title")}
-        labels={{
-          home: company ? onboarding("openAccount") : data("navigation.home"),
-          dashboard: data("navigation.dashboard"),
-          lab: t("title"),
-          decisions: data("navigation.decisions"),
-          data: data("title"),
-        }}
-      />
       <div className="dash-content ft-stage">
         <div className="dash-intro">
           <div>

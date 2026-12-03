@@ -71,3 +71,59 @@
   text-align: start;
   resize: vertical;
 }
+
+.lab-twin-form .lab-voice-art {
+  filter: drop-shadow(0 8px 14px rgb(25 53 43 / 32%));
+  transition: transform 210ms ease-out;
+}
+
+.lab-voice-live {
+  transition: opacity 560ms ease-in-out;
+}
+
+.lab-twin-form .lab-voice-label {
+  position: relative;
+  inset: auto;
+  min-block-size: 2.2rem;
+  padding: 0.32rem 0.8rem;
+  display: inline-grid;
+  place-items: center;
+  border: 1px solid var(--ft-cta-edge);
+  border-radius: var(--ft-button-radius, 0.5rem);
+  background: var(--ft-button-paint);
+  box-shadow: 0 2px 8px rgb(var(--ft-shadow-rgb) / 13%);
+}
+
+.lab-twin-form .lab-voice-button:hover:not(:disabled) .lab-voice-label {
+  background-color: var(--ft-cta-hover);
+}
+
+@media (min-width: 55rem) {
+  .lab-twin-form .lab-voice-composer {
+    grid-template-areas: "fields control" "fields status";
+    grid-template-columns: minmax(0, 1fr) clamp(10rem, 19vw, 14rem);
+    align-items: center;
+    column-gap: 1.25rem;
+  }
+  .lab-twin-form .lab-voice-control {
+    --lab-voice-art-width: clamp(8.2rem, 14vw, 10.6rem);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lab-twin-form .lab-voice-art,
+  .lab-voice-live {
+    transition: none;
+  }
+}
+
+:lang(ar) .lab-twin-form .lab-voice-label {
+  font-weight: 400;
+}
+[data-ft-theme] .lab-twin-form .lab-voice-button:focus-visible {
+  outline: none;
+}
+.lab-twin-form .lab-voice-button:focus-visible .lab-voice-label {
+  outline: 1px solid var(--ft-brand-ink);
+  outline-offset: -2px;
+}

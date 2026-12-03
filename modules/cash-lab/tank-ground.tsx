@@ -64,7 +64,7 @@ export function TankGround({
             <planeGeometry args={[4.4, 3.38]} />
             <meshBasicMaterial
               map={map}
-              color={dark ? "#081729" : "#28537e"}
+              color={dark ? "#101a17" : "#536a61"}
               opacity={dark ? 1 : 0.72}
               transparent
               depthWrite={false}

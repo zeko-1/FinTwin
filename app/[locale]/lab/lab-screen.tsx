@@ -11,6 +11,7 @@ import type { Snapshot } from "@/modules/schemas";
 import { storageForSession, type StorageAdapter } from "@/modules/storage";
 import { monthLabel } from "../dashboard/labels";
 import { parseDraft, receiptFields, type LabDraft } from "./draft";
+import { WorkspaceSkeleton } from "../workspace-skeleton";
 import { ManualForm, openManualPanel } from "./manual-form";
 import {
   loadLabSnapshot,
@@ -94,10 +95,12 @@ export function LabScreen({
     };
   }, [attempt, companyId, receiptId, storage, store]);
 
+  if (state.kind === "loading")
+    return <WorkspaceSkeleton surface="lab" label={shared("loading")} />;
+
   if (state.kind !== "ready")
     return (
       <section className="lab-card lab-state">
-        {state.kind === "loading" && <p role="status">{shared("loading")}</p>}
         {state.kind === "empty" && (
           <>
             <h2>{t("emptyTitle")}</h2>

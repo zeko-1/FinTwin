@@ -78,10 +78,6 @@
   color: var(--lab-red);
 }
 
-.lab-summary-toggle:hover {
-  background: var(--lab-blue-soft);
-}
-
 .lab-summary-toggle:hover .lab-summary-preview {
   text-decoration: underline;
   text-underline-offset: 0.17em;

@@ -1,3 +1,5 @@
+import { useState } from "react";
+import { displayTransactionLabel } from "@/fixtures/demo-label";
 import { useTranslations } from "next-intl";
 import type { AppLocale } from "@/app/locales";
 import {
@@ -20,10 +22,12 @@ function focusRow(id: string) {
 
 function RowEditor({
   row,
+  locale,
   store,
   errors,
 }: {
   row: DraftRow;
+  locale: AppLocale;
   store: WorkspaceStore;
   errors?: Record<string, true>;
 }) {
@@ -53,7 +57,11 @@ function RowEditor({
           id={`${row.id}-${field}`}
           label={label(field)}
           error={error(field)}
-          value={row[field]}
+          value={
+            field === "label"
+              ? displayTransactionLabel(row, locale)
+              : row[field]
+          }
           onChange={(value) => updateRow(store, row.id, field, value)}
           numeric={field === "amount"}
           ltr={field === "dueDate" || field === "expectedDate"}
@@ -96,6 +104,20 @@ export function Transactions({
   store: WorkspaceStore;
 }) {
   const t = useTranslations("data");
+  const [page, setPage] = useState(0);
+  const rowsPerPage = 4;
+  const lastPage = Math.max(0, Math.ceil(draft.rows.length / rowsPerPage) - 1);
+  const editing = openRow
+    ? draft.rows.findIndex((row) => row.id === openRow)
+    : -1;
+  const activePage =
+    editing >= 0 ? Math.floor(editing / rowsPerPage) : Math.min(lastPage, page);
+  const offset = activePage * rowsPerPage;
+  const seek = (value: number) => {
+    store.setState({ openRow: null });
+    setPage(value);
+  };
+  const pageNumber = new Intl.NumberFormat(locale);
   return (
     <section
       className="data-card data-transactions"
@@ -131,115 +153,155 @@ export function Transactions({
             ))}
           </div>
           <ul className="data-rows">
-            {draft.rows.map((row, index) => {
-              const expanded = openRow === row.id;
-              const rowErrors = errors?.rows[row.id];
-              const invalid = Boolean(
-                rowErrors && Object.keys(rowErrors).length,
-              );
-              const flag = rowWindow(draft.asOfDate, row);
-              const number = String(index + 1);
-              return (
-                <li
-                  key={row.id}
-                  className="data-row"
-                  data-invalid={invalid ? "true" : undefined}
-                >
-                  <div className="data-grid-row">
-                    <div className="data-operation">
-                      <strong dir="auto">
-                        {row.label || t("transactions.untitled")}
-                      </strong>
-                      <span>
-                        {t(`values.${row.direction}`)}
-                        {row.category && (
-                          <>
-                            {" "}
-                            ·{" "}
-                            <bdi>
-                              {demoCategories.has(row.category)
-                                ? t(`categories.${row.category}`)
-                                : row.category}
-                            </bdi>
-                          </>
-                        )}
-                      </span>
-                      {invalid && (
-                        <span className="data-badge data-badge-warning">
-                          {t("errors.row")}
+            {draft.rows
+              .slice(offset, offset + rowsPerPage)
+              .map((row, index) => {
+                const expanded = openRow === row.id;
+                const rowErrors = errors?.rows[row.id];
+                const invalid = Boolean(
+                  rowErrors && Object.keys(rowErrors).length,
+                );
+                const flag = rowWindow(draft.asOfDate, row);
+                const number = String(offset + index + 1);
+                return (
+                  <li
+                    key={row.id}
+                    className="data-row"
+                    data-invalid={invalid ? "true" : undefined}
+                  >
+                    <div className="data-grid-row">
+                      <div className="data-operation">
+                        <strong dir="auto">
+                          {displayTransactionLabel(row, locale) ||
+                            t("transactions.untitled")}
+                        </strong>
+                        <span>
+                          {t(`values.${row.direction}`)}
+                          {row.category && (
+                            <>
+                              {" "}
+                              ·{" "}
+                              <bdi>
+                                {demoCategories.has(row.category)
+                                  ? t(`categories.${row.category}`)
+                                  : row.category}
+                              </bdi>
+                            </>
+                          )}
                         </span>
-                      )}
-                    </div>
-                    <div className="data-amount">
-                      <span className="data-mobile-label">
-                        {t("columns.amount")}
-                      </span>
-                      <bdi dir="ltr">
-                        {row.amount
-                          ? rowAmount(row.amount, locale)
-                          : t("emptyValue")}
-                      </bdi>
-                    </div>
-                    <div className="data-timing">
-                      <span className="data-mobile-label">
-                        {t("columns.date")}
-                      </span>
-                      <bdi dir="ltr">
-                        {row.expectedDate || row.dueDate || t("emptyValue")}
-                      </bdi>
-                      {flag && (
-                        <span className="data-badge data-badge-warning">
-                          {t(`flags.${flag}`)}
-                        </span>
-                      )}
-                    </div>
-                    <div className="data-row-state">
-                      <span className="data-badge">
-                        {t(`values.${row.status}`)}
-                      </span>
-                      <span className="data-row-flexibility">
-                        {t(`values.${row.flexibility}`)}
-                      </span>
-                    </div>
-                    <div className="data-row-actions">
-                      <button
-                        className="data-button data-quiet"
-                        type="button"
-                        aria-expanded={expanded}
-                        aria-controls={
-                          expanded ? `${row.id}-editor` : undefined
-                        }
-                        aria-label={t(
-                          expanded
-                            ? "actions.closeRowLabel"
-                            : "actions.editRowLabel",
-                          { number },
+                        {invalid && (
+                          <span className="data-badge data-badge-warning">
+                            {t("errors.row")}
+                          </span>
                         )}
-                        onClick={() => {
-                          store.setState({ openRow: expanded ? null : row.id });
-                          if (!expanded) focusRow(row.id);
-                        }}
-                      >
-                        {t(expanded ? "actions.done" : "actions.edit")}
-                      </button>
-                      <button
-                        className="data-button data-quiet data-icon-button"
-                        type="button"
-                        aria-label={t("actions.removeRowLabel", { number })}
-                        title={t("actions.remove")}
-                        onClick={() => removeRow(store, row.id)}
-                      >
-                        <DataIcon name="trash" />
-                      </button>
+                      </div>
+                      <div className="data-amount">
+                        <span className="data-mobile-label">
+                          {t("columns.amount")}
+                        </span>
+                        <bdi dir="ltr">
+                          {row.amount
+                            ? rowAmount(row.amount, locale)
+                            : t("emptyValue")}
+                        </bdi>
+                      </div>
+                      <div className="data-timing">
+                        <span className="data-mobile-label">
+                          {t("columns.date")}
+                        </span>
+                        <bdi dir="ltr">
+                          {row.expectedDate || row.dueDate || t("emptyValue")}
+                        </bdi>
+                        {flag && (
+                          <span className="data-badge data-badge-warning">
+                            {t(`flags.${flag}`)}
+                          </span>
+                        )}
+                      </div>
+                      <div className="data-row-state">
+                        <span className="data-badge">
+                          {t(`values.${row.status}`)}
+                        </span>
+                        <span className="data-row-flexibility">
+                          {t(`values.${row.flexibility}`)}
+                        </span>
+                      </div>
+                      <div className="data-row-actions">
+                        <button
+                          className="data-button data-quiet"
+                          type="button"
+                          aria-expanded={expanded}
+                          aria-controls={
+                            expanded ? `${row.id}-editor` : undefined
+                          }
+                          aria-label={t(
+                            expanded
+                              ? "actions.closeRowLabel"
+                              : "actions.editRowLabel",
+                            { number },
+                          )}
+                          onClick={() => {
+                            setPage(activePage);
+                            store.setState({
+                              openRow: expanded ? null : row.id,
+                            });
+                            if (!expanded) focusRow(row.id);
+                          }}
+                        >
+                          {t(expanded ? "actions.done" : "actions.edit")}
+                        </button>
+                        <button
+                          className="data-button data-quiet data-icon-button"
+                          type="button"
+                          aria-label={t("actions.removeRowLabel", { number })}
+                          title={t("actions.remove")}
+                          onClick={() => removeRow(store, row.id)}
+                        >
+                          <DataIcon name="trash" />
+                        </button>
+                      </div>
                     </div>
-                  </div>
-                  {expanded && (
-                    <RowEditor row={row} store={store} errors={rowErrors} />
-                  )}
-                </li>
-              );
-            })}
+                    {expanded && (
+                      <RowEditor
+                        row={row}
+                        locale={locale}
+                        store={store}
+                        errors={rowErrors}
+                      />
+                    )}
+                  </li>
+                );
+              })}
           </ul>
+          {lastPage > 0 && (
+            <div
+              className="data-pagination"
+              aria-label={t("transactions.pages")}
+            >
+              <button
+                className="data-button data-quiet"
+                type="button"
+                disabled={activePage === 0}
+                onClick={() => seek(activePage - 1)}
+              >
+                {t("actions.previousPage")}
+              </button>
+              <span aria-live="polite">
+                {t("transactions.page", {
+                  current: pageNumber.format(activePage + 1),
+                  total: pageNumber.format(lastPage + 1),
+                })}
+              </span>
+              <button
+                className="data-button data-quiet"
+                type="button"
+                disabled={activePage === lastPage}
+                onClick={() => seek(activePage + 1)}
+              >
+                {t("actions.nextPage")}
+              </button>
+            </div>
+          )}
         </>
       )}
     </section>

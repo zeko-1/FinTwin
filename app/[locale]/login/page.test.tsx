@@ -40,8 +40,9 @@ async function renderLogin(
   searchParams: Record<string, string> = {},
 ) {
   readLogin.mockResolvedValue(state);
-  translate.mockImplementation(async (namespace: "auth" | "onboarding") =>
-    createTranslator({ locale, messages: messages[locale], namespace }),
+  translate.mockImplementation(
+    async (namespace: "auth" | "onboarding" | "home") =>
+      createTranslator({ locale, messages: messages[locale], namespace }),
   );
   const page = await LoginPage({
     params: Promise.resolve({ locale }),
@@ -74,6 +75,7 @@ describe.each(["ar", "en"] as const)("login UI in %s", (locale) => {
     expect(html).toContain(`href="/${locale}/login?mode=signup"`);
     expect(html).toContain(copy.goToSignUp);
     expect(html).toContain(copy.tryDemo);
+    expect(html).not.toContain("ft-theme-control");
     expect(html).not.toMatch(/google|magic.link/i);
     expect(html).toContain(copy.status.invalidCredentials);
     expect(html).toContain('role="alert"');

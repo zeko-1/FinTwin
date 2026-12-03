@@ -1,8 +1,16 @@
 "use client";
 
 import Link from "next/link";
-import { useLayoutEffect, useRef } from "react";
+import { usePathname, useRouter } from "next/navigation";
+import {
+  useLayoutEffect,
+  useRef,
+  useState,
+  type CSSProperties,
+  type ReactNode,
+} from "react";
 import type { AppLocale } from "../locales";
+import { revealDemoWhenReady } from "./demo-transition";
 import { DataIcon } from "./data/data-icon";
 
 const links = [
@@ -10,120 +18,174 @@ const links = [
   { id: "lab", icon: "lab" },
   { id: "decisions", icon: "bookmark" },
   { id: "data", icon: "layers" },
-  { id: "home", icon: "home" },
 ] as const;
-type WorkspaceTab = (typeof links)[number]["id"];
-type PillBounds = { start: number; width: number };
-type Seen = { current: WorkspaceTab; bounds: PillBounds };
 
-// Route components remount the nav. Remember its last geometry only in this tab.
-const previousTabs: Partial<Record<AppLocale, Seen>> = {};
+type WorkspaceTab = (typeof links)[number]["id"];
+type NavigationProps = {
+  locale: AppLocale;
+  label: string;
+  labels: Record<WorkspaceTab, string>;
+  accountLabel?: string;
+};
+
+function fadeAllowed() {
+  return !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+}
+
+export function WorkspaceFlow({
+  children,
+  ...props
+}: NavigationProps & { children: ReactNode }) {
+  const path = usePathname();
+  const router = useRouter();
+  const [, first, route, ...rest] = path.split("/");
+  const current = links.find(({ id }) => route === id)?.id;
+  const showsDocks =
+    first === props.locale &&
+    !rest.filter(Boolean).length &&
+    (!route || Boolean(current));
+  const view = useRef<HTMLDivElement>(null);
+  const timer = useRef<number | undefined>(undefined);
+  const [pending, setPending] = useState<WorkspaceTab>();
+  const [lastPath, setLastPath] = useState(path);
+  if (path !== lastPath) {
+    setLastPath(path);
+    setPending(undefined);
+  }
+
+  useLayoutEffect(() => {
+    const layer = view.current;
+    window.clearTimeout(timer.current);
+    if (
+      layer &&
+      current === "dashboard" &&
+      document.documentElement.dataset.ftDemoTransition === "covering"
+    ) {
+      delete layer.dataset.routeMotion;
+      return revealDemoWhenReady(layer);
+    }
+    // The incoming cards can mount after a loading boundary. Only clear the
+    // outgoing shade here so a fresh stage cannot replay the same fade.
+    if (layer) delete layer.dataset.routeMotion;
+    return () => window.clearTimeout(timer.current);
+  }, [current, path]);
+
+  const navigate = (id: WorkspaceTab, href: string) => {
+    const layer = view.current;
+    window.clearTimeout(timer.current);
+
+    if (id === current) {
+      setPending(undefined);
+      if (layer) delete layer.dataset.routeMotion;
+      return;
+    }
+
+    if (!layer || !fadeAllowed()) {
+      router.push(href);
+      return;
+    }
+
+    setPending(id);
+    layer.dataset.routeMotion = "leaving";
+    timer.current = window.setTimeout(() => {
+      router.push(href);
+      timer.current = window.setTimeout(() => {
+        delete layer.dataset.routeMotion;
+        setPending(undefined);
+      }, 3800);
+    }, 235);
+  };
+
+  const active = pending ?? current;
+  return (
+    <>
+      <div className="ft-route-layer" ref={view}>
+        {children}
+      </div>
+      {showsDocks && (
+        <>
+          <WorkspaceNavigation
+            {...props}
+            current={current}
+            active={active}
+            onNavigate={navigate}
+          />
+          <WorkspaceNavigation
+            {...props}
+            current={current}
+            active={active}
+            onNavigate={navigate}
+            vertical
+          />
+        </>
+      )}
+    </>
+  );
+}
 
 export function WorkspaceNavigation({
   locale,
   current,
+  active = current,
   label,
   labels,
-  signedIn = false,
-}: {
-  locale: AppLocale;
-  current: WorkspaceTab;
-  label: string;
-  labels: Record<WorkspaceTab, string>;
-  signedIn?: boolean;
+  accountLabel,
+  onNavigate,
+  vertical = false,
+}: NavigationProps & {
+  current?: WorkspaceTab;
+  active?: WorkspaceTab;
+  onNavigate?: (id: WorkspaceTab, href: string) => void;
+  vertical?: boolean;
 }) {
-  const root = useRef<HTMLElement | null>(null);
-  const pill = useRef<HTMLSpanElement | null>(null);
-
-  useLayoutEffect(() => {
-    const nav = root.current;
-    const indicator = pill.current;
-    const selected = nav?.querySelector<HTMLAnchorElement>(
-      '[aria-current="page"]',
-    );
-    if (!nav || !indicator || !selected) return;
-
-    const rtl = locale === "ar";
-    let active: Animation | undefined;
-    let last: PillBounds | undefined;
-    const frame = ({ start, width }: PillBounds, scale = 1) => ({
-      transform: `translateX(${rtl ? -start : start}px) scaleY(${scale})`,
-      width: `${width}px`,
-    });
-    function place(animate: boolean) {
-      if (!nav || !indicator || !selected) return;
-      const host = nav.getBoundingClientRect();
-      const tab = selected.getBoundingClientRect();
-      const edge = nav.clientLeft;
-      const next: PillBounds = {
-        start: (rtl ? host.right - tab.right : tab.left - host.left) - edge,
-        width: tab.width,
-      };
-      if (
-        !next.width ||
-        (last &&
-          Math.abs(last.width - next.width) < 0.5 &&
-          Math.abs(last.start - next.start) < 0.5)
-      )
-        return;
-      last = next;
-      const prior = previousTabs[locale];
-      previousTabs[locale] = { current, bounds: next };
-      active?.cancel();
-      Object.assign(indicator.style, frame(next));
-      nav.dataset.pillReady = "true";
-      if (
-        !animate ||
-        !prior ||
-        prior.current === current ||
-        !indicator.animate ||
-        window.matchMedia("(prefers-reduced-motion: reduce)").matches
-      )
-        return;
-
-      const start = Math.min(prior.bounds.start, next.start);
-      const end = Math.max(
-        prior.bounds.start + prior.bounds.width,
-        next.start + next.width,
-      );
-      active = indicator.animate(
-        [
-          { ...frame(prior.bounds), offset: 0 },
-          { ...frame({ start, width: end - start }, 0.86), offset: 0.31 },
-          { ...frame(next, 1.06), offset: 0.78 },
-          { ...frame(next), offset: 1 },
-        ],
-        { duration: 540, easing: "cubic-bezier(.2,.75,.25,1)" },
-      );
-    }
-
-    place(true);
-    const observer =
-      typeof ResizeObserver === "undefined"
-        ? undefined
-        : new ResizeObserver(() => place(false));
-    observer?.observe(nav);
-    observer?.observe(selected);
-    return () => {
-      active?.cancel();
-      observer?.disconnect();
-    };
-  }, [current, locale]);
+  const i = links.findIndex(({ id }) => id === active);
+  const style = {
+    "--ft-dock-columns": links.length + Number(Boolean(accountLabel)),
+    "--ft-dock-index": Math.max(i, 0),
+  } as CSSProperties;
 
   return (
-    <nav className="ft-workspace-nav ft-glass" ref={root} aria-label={label}>
-      <span className="ft-nav-pill" ref={pill} aria-hidden="true" />
-      {links.map(({ id, icon }) => (
-        <Link
-          key={id}
-          href={`/${locale}${id === "home" ? (signedIn ? "/login" : "") : `/${id}`}`}
-          title={labels[id]}
-          aria-current={current === id ? "page" : undefined}
-        >
-          <DataIcon name={icon} />
-          <span>{labels[id]}</span>
+    <nav
+      className={`ft-workspace-nav ft-glass${vertical ? " ft-workspace-nav--vertical" : ""}`}
+      style={style}
+      aria-label={
+        vertical
+          ? locale === "ar"
+            ? "التنقل الجانبي"
+            : "Side navigation"
+          : label
+      }
+    >
+      <span className="ft-nav-pill" aria-hidden="true" data-active={i >= 0} />
+      {links.map(({ id, icon }) => {
+        const href = `/${locale}/${id}`;
+        return (
+          <Link
+            key={id}
+            href={href}
+            title={labels[id]}
+            aria-current={current === id ? "page" : undefined}
+            data-active={active === id ? "true" : undefined}
+            onNavigate={
+              onNavigate
+                ? (event) => {
+                    event.preventDefault();
+                    onNavigate(id, href);
+                  }
+                : undefined
+            }
+          >
+            <DataIcon name={icon} />
+            <span>{labels[id]}</span>
+          </Link>
+        );
+      })}
+      {accountLabel && (
+        <Link href={`/${locale}/login`} title={accountLabel}>
+          <DataIcon name="person" />
+          <span>{accountLabel}</span>
         </Link>
-      ))}
+      )}
     </nav>
   );
 }

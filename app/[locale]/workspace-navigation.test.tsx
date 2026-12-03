@@ -13,35 +13,23 @@ const { renderToStaticMarkup } = require("react-dom/server") as {
   renderToStaticMarkup: (node: ReactNode) => string;
 };
 
-it("keeps the navigation in its own row except for the bottom phone dock", () => {
+it("keeps one dock fixed across workspace routes and clears the safe area", () => {
   const css = parse(
     readFileSync(new URL("../globals.css", import.meta.url), "utf8"),
   );
-  const positions: {
-    position: string;
-    query: string | null;
-    bottom: string | undefined;
-  }[] = [];
+  const positions: Array<{ position: string; bottom: string | undefined }> = [];
   css.walkRules(".ft-workspace-nav", (rule) => {
-    const query = rule.parent?.type === "atrule" ? rule.parent.params : null;
     const properties = new Map<string, string>();
     rule.walkDecls((declaration) => {
       properties.set(declaration.prop, declaration.value);
     });
     const position = properties.get("position");
     if (position)
-      positions.push({
-        position,
-        query,
-        bottom: properties.get("inset-block-end"),
-      });
+      positions.push({ position, bottom: properties.get("inset-block-end") });
   });
-
   expect(positions).toEqual([
-    { position: "relative", query: null, bottom: undefined },
     {
       position: "fixed",
-      query: expect.stringMatching(/max-width: 42\.5rem.*min-height: 16rem/u),
       bottom: expect.stringContaining("safe-area-inset-bottom"),
     },
   ]);
@@ -50,7 +38,6 @@ it("keeps the navigation in its own row except for the bottom phone dock", () =>
 describe.each(["ar", "en"] as const)("Liquid Glass shell (%s)", (locale) => {
   const copy = locale === "ar" ? ar : en;
   const labels = {
-    home: copy.data.navigation.home,
     dashboard: copy.data.navigation.dashboard,
     lab: copy.data.navigation.lab,
     decisions: copy.data.navigation.decisions,
@@ -66,13 +53,13 @@ describe.each(["ar", "en"] as const)("Liquid Glass shell (%s)", (locale) => {
           current="lab"
           label={copy.data.navigation.title}
           labels={labels}
-          signedIn={signedIn}
+          accountLabel={signedIn ? copy.onboarding.openAccount : undefined}
         />,
       );
       expect(html).toContain(`aria-label="${copy.data.navigation.title}"`);
       expect(html.match(/aria-current="page"/gu)).toHaveLength(1);
       const links = html.match(/<a\b[^>]*>[\s\S]*?<\/a>/gu) ?? [];
-      expect(links).toHaveLength(5);
+      expect(links).toHaveLength(signedIn ? 5 : 4);
       for (const page of ["dashboard", "lab", "decisions", "data"] as const) {
         const link = links.find((value) =>
           value.includes(`href="/${locale}/${page}"`),
@@ -80,26 +67,53 @@ describe.each(["ar", "en"] as const)("Liquid Glass shell (%s)", (locale) => {
         expect(link).toContain(`<span>${labels[page]}</span>`);
         expect(link?.includes('aria-current="page"')).toBe(page === "lab");
       }
-      expect(links[4]).toContain(
-        `href="/${locale}${signedIn ? "/login" : ""}"`,
+      expect(links.some((link) => link.includes(`href="/${locale}"`))).toBe(
+        false,
       );
+      if (signedIn) expect(links[4]).toContain(`href="/${locale}/login"`);
     },
   );
 
-  it("gives the appearance actions native localized controls and the light default", () => {
+  it("uses the same routes and pending selection for the icon-only rail", () => {
     const html = renderToStaticMarkup(
-      <AppearanceControls
-        frostLabel={copy.appearance.frost}
-        darkLabel={copy.appearance.dark}
-        lightLabel={copy.appearance.light}
+      <WorkspaceNavigation
+        locale={locale}
+        current="data"
+        active="lab"
+        label={copy.data.navigation.title}
+        labels={labels}
+        vertical
       />,
     );
+    expect(html).toContain("ft-workspace-nav--vertical");
     expect(html).toContain(
-      'type="range" min="0" max="100" aria-valuetext="35%" value="35"',
+      locale === "ar"
+        ? 'aria-label="التنقل الجانبي"'
+        : 'aria-label="Side navigation"',
     );
-    expect(html).toContain(
-      `<span class="sr-only">${copy.appearance.frost}</span>`,
-    );
-    expect(html).toContain(`aria-label="${copy.appearance.dark}"`);
+    const anchors = html.match(/<a\b[^>]*>/gu) ?? [];
+    expect(
+      anchors.find((tag) => tag.includes(`href="/${locale}/data"`)),
+    ).toContain('aria-current="page"');
+    expect(
+      anchors.find((tag) => tag.includes(`href="/${locale}/lab"`)),
+    ).toContain('data-active="true"');
   });
+
+  it.each([false, true])(
+    "renders only the localized theme switch (dark=%s)",
+    (initialDark) => {
+      const html = renderToStaticMarkup(
+        <AppearanceControls
+          initialDark={initialDark}
+          darkLabel={copy.appearance.dark}
+          lightLabel={copy.appearance.light}
+        />,
+      );
+      expect(html).not.toContain('type="range"');
+      expect(html).toContain(
+        `aria-label="${initialDark ? copy.appearance.light : copy.appearance.dark}"`,
+      );
+    },
+  );
 });

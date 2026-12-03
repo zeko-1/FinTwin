@@ -12,6 +12,7 @@ import {
   type DraftErrors,
   type LabDraft,
 } from "./draft";
+import { displayTransactionLabel } from "@/fixtures/demo-label";
 import "./manual-form.css";
 
 type Props = {
@@ -168,7 +169,7 @@ export function ManualForm({
           brief={
             selectedReceipt
               ? t("form.receiptChoice", {
-                  label: selectedReceipt.label,
+                  label: displayTransactionLabel(selectedReceipt, locale),
                   date:
                     draft.receiptDate.trim() || selectedReceipt.expectedDate,
                 })
@@ -198,7 +199,7 @@ export function ManualForm({
                       disabled={draft.lockedIds.includes(row.id)}
                     >
                       {t("form.receiptChoice", {
-                        label: row.label,
+                        label: displayTransactionLabel(row, locale),
                         date: row.expectedDate,
                       })}
                     </option>

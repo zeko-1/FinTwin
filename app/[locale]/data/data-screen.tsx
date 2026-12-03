@@ -10,6 +10,7 @@ import { ExcelPreview } from "./excel-preview";
 import { reviewExcelRows } from "./excel-review";
 import { ExcelSource } from "./excel-source";
 import { TextField } from "./field";
+import { WorkspaceSkeleton } from "../workspace-skeleton";
 import { DataIcon } from "./data-icon";
 import { Transactions } from "./transactions";
 import {
@@ -68,11 +69,7 @@ export function DataScreen({
   }, [store, access]);
 
   if (phase === "idle" || phase === "loading")
-    return (
-      <p className="data-card data-empty" role="status">
-        {t("loading")}
-      </p>
-    );
+    return <WorkspaceSkeleton surface="data" label={t("loading")} />;
   if (phase === "failed")
     return (
       <div className="data-card data-load-error">
@@ -120,10 +117,7 @@ export function DataScreen({
               type="button"
               disabled={busy || readingExcel}
               aria-pressed={source === "demo"}
-              onClick={() => {
-                selectSource(store, "demo");
-                focusField("openingCash");
-              }}
+              onClick={() => selectSource(store, "demo")}
             >
               <span className="data-source-icon">
                 <DataIcon name="database" />
@@ -146,9 +140,9 @@ export function DataScreen({
             type="button"
             disabled={busy || readingExcel}
             aria-pressed={source === "manual"}
-            onClick={() => {
+            onClick={(event) => {
               selectSource(store, "manual");
-              focusField("openingCash");
+              if (event.detail === 0) focusField("openingCash");
             }}
           >
             <span className="data-source-icon">
@@ -161,17 +155,6 @@ export function DataScreen({
           </button>
         </div>
       )}
-
-      <div className="data-card data-excel-template">
-        <a
-          className="data-button data-quiet"
-          href="/fintwin-excel-template.xlsx"
-          download
-        >
-          {t("excel.template")}
-        </a>
-        <p>{t("excel.templateHelp")}</p>
-      </div>
 
       {notice && (
         <p
@@ -195,7 +178,13 @@ export function DataScreen({
               const outcome = store.getState().notice;
               if (outcome === "saved")
                 router.push(`/${locale}/dashboard?saved=1`);
-              if (outcome === "invalid")
+              if (outcome === "invalid") {
+                const validation = store.getState().errors;
+                const firstBad =
+                  validation && !Object.keys(validation.fields).length
+                    ? Object.keys(validation.rows)[0]
+                    : null;
+                if (firstBad) store.setState({ openRow: firstBad });
                 requestAnimationFrame(() => {
                   document
                     .querySelector<HTMLElement>(
@@ -203,6 +192,7 @@ export function DataScreen({
                     )
                     ?.focus();
                 });
+              }
             });
           }}
         >
@@ -285,6 +275,19 @@ export function DataScreen({
       ) : null}
 
       <div className="data-footer">
+        <div className="data-excel-template">
+          <a
+            className="data-button data-quiet"
+            href="/fintwin-excel-template.xlsx"
+            download
+          >
+            {t("excel.template")}
+          </a>
+          <details className="data-template-help">
+            <summary>{t("excel.templateGuide")}</summary>
+            <p>{t("excel.templateHelp")}</p>
+          </details>
+        </div>
         <p>{access ? onboarding("companyStorage") : t("storageNote")}</p>
         {!access && latest && !confirmClear && (
           <button

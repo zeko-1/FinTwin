@@ -121,7 +121,10 @@ export function ComparisonChart({
               stroke: COLORS.tested,
               strokeWidth: 2,
             }}
-            isAnimationActive={false}
+            isAnimationActive="auto"
+            animationBegin={180}
+            animationDuration={1100}
+            animationEasing="ease-in-out"
           />
           {alternative && (
             <Line
@@ -135,7 +138,10 @@ export function ComparisonChart({
                 stroke: COLORS.dotEdge,
                 strokeWidth: 1.5,
               }}
-              isAnimationActive={false}
+              isAnimationActive="auto"
+              animationBegin={300}
+              animationDuration={1100}
+              animationEasing="ease-in-out"
             />
           )}
           {selected?.alternative !== undefined && (

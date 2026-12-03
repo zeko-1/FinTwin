@@ -109,7 +109,7 @@ export function Forecast({
         <ResponsiveContainer
           width="100%"
           height="100%"
-          initialDimension={{ width: 300, height: 260 }}
+          initialDimension={{ width: 300, height: 155 }}
         >
           <AreaChart
             accessibilityLayer={false}
@@ -213,9 +213,7 @@ export function Forecast({
                 strokeWidth: 2,
                 fill: "var(--dash-blue)",
               }}
-              isAnimationActive="auto"
-              animationDuration={500}
-              animationEasing="ease-out"
+              isAnimationActive={false}
             />
             <ReferenceDot
               key={selected.month}
