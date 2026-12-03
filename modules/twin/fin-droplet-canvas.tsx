@@ -282,6 +282,9 @@ function FinDroplet({
 export default function FinDropletCanvas(props: FinDropletSceneProps) {
   return (
     <Canvas
+      // Fiber otherwise enables hit testing on its inner wrapper. The native
+      // microphone button receives clicks, and its parent tracks pointer ripples.
+      style={{ pointerEvents: "none" }}
       camera={{ position: [0, 0.11, 4.18], fov: 36, near: 0.1, far: 20 }}
       dpr={[1, 1.5]}
       frameloop={props.visible && !props.reducedMotion ? "always" : "demand"}
