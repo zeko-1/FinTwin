@@ -14,7 +14,6 @@ import { LabComparison } from "@/modules/cash-lab/comparison";
 import {
   comparisonView,
   nextReplayMonth,
-  timelineKeyMonth,
   type ComparisonMode,
 } from "@/modules/cash-lab/comparison-view";
 import type { RunResult } from "@/modules/schemas";
@@ -80,6 +79,14 @@ function render(
         reviewAlternative={canReview ? vi.fn() : undefined}
       />
     </NextIntlClientProvider>,
+  );
+}
+
+function tableMonthButtons(html: string) {
+  return (
+    html.match(
+      /<button\b[^>]*class="lab-table-month"[^>]*>[\s\S]*?<\/button>/gu,
+    ) ?? []
   );
 }
 
@@ -165,6 +172,14 @@ describe("Cash Lab comparison from the stored run", () => {
       expect(html).toContain(formatSar(10_000_000, locale));
       expect(html).toContain(copy.lab.result.chartLabel);
       expect(html).toContain(copy.dashboard.tableTitle);
+      expect(html).toContain(
+        `aria-pressed="true">${copy.lab.result.showMinimum}`,
+      );
+      const monthButtons = tableMonthButtons(html);
+      expect(monthButtons).toHaveLength(run.tested.months.length);
+      expect(
+        monthButtons.every((button) => button.includes('aria-pressed="false"')),
+      ).toBe(true);
       expect(html.indexOf(copy.lab.result.tested)).toBeLessThan(
         html.indexOf(formatSar(10_800_000, locale)),
       );
@@ -172,12 +187,14 @@ describe("Cash Lab comparison from the stored run", () => {
   );
 
   it.each(["ar", "en"] as const)(
-    "keeps one purchase picker and a separate six-month projection timeline in %s",
+    "shows tanks, one purchase picker, replay and six scrub dates in that order in %s",
     (locale) => {
       const copy = locale === "ar" ? ar : en;
-      const option = run.options.find(({ movableMonth }) => movableMonth === 2);
-      if (!option) throw new Error("Missing the fixture's month 2 option");
-      const html = render(locale, run, "month", 1, option.movableMonth);
+      const month = 2;
+      const option = run.options.find(({ movableMonth }) => movableMonth === 4);
+      if (!option) throw new Error("Missing the fixture's month 4 option");
+      const html = render(locale, run, "month", month, option.movableMonth);
+      expect(html.match(/class="lab-options"/gu)).toHaveLength(1);
       const options = html.match(
         /<div class="lab-options"[^>]*>([\s\S]*?)<\/div>/u,
       );
@@ -189,7 +206,10 @@ describe("Cash Lab comparison from the stored run", () => {
       );
       expect(selected).toHaveLength(1);
       expect(selected[0]).toContain(
-        copy.lab.result.alternativeMonth.replace("{month}", "2"),
+        copy.lab.result.alternativeMonth.replace(
+          "{month}",
+          String(option.movableMonth),
+        ),
       );
       expect(selected[0]).not.toContain(copy.lab.result.recommended);
       expect(options?.[0]).toContain(copy.lab.result.recommended);
@@ -200,33 +220,70 @@ describe("Cash Lab comparison from the stored run", () => {
       expect(review?.[1]).toContain('type="button"');
       expect(review?.[1]).toContain(copy.lab.result.reviewPurchase);
       expect(review?.[1]).toContain(copy.lab.result.previewOnly);
-      expect(html.indexOf('class="lab-option-actions"')).toBeLessThan(
-        html.indexOf('class="lab-timeline"'),
-      );
       expect(html).not.toMatch(/lab-purchase-preview|\bdraggable=|<select\b/u);
 
-      const timeline = html.match(
-        /<div class="lab-months"[^>]*>([\s\S]*?)<\/div>/u,
+      const sections = [
+        'class="lab-stage"',
+        'class="lab-options"',
+        'class="lab-option-reason',
+        'class="lab-option-actions"',
+        'class="lab-timeline-toolbar"',
+        'class="lab-table"',
+      ].map((marker) => html.indexOf(marker));
+      expect(sections.every((position) => position >= 0)).toBe(true);
+      expect(sections).toEqual([...sections].sort((a, b) => a - b));
+      expect(html).not.toContain("lab-months");
+
+      const toolbar = html.match(
+        /<div class="lab-timeline-toolbar">([\s\S]*?)<\/div>/u,
+      )?.[1];
+      expect(toolbar?.match(/<button\b/gu)).toHaveLength(2);
+      expect(toolbar).toContain(
+        `aria-pressed="false">${copy.lab.result.showMinimum}`,
       );
-      expect(timeline?.[1].match(/<button\b/gu)).toHaveLength(6);
-      expect(timeline?.[1]).toContain('data-month="1" aria-pressed="true"');
-      expect(html).toContain(copy.lab.result.playReplay);
-      expect(html).toContain(copy.lab.result.showMinimum);
+      expect(toolbar).toContain(copy.lab.result.playReplay);
+
+      const table = html.match(
+        /<details class="lab-disclosure"([^>]*)>\s*<summary>[^<]*<\/summary>\s*(<table\b[\s\S]*?<\/table>)\s*<\/details>/u,
+      );
+      expect(table).not.toBeNull();
+      expect(table?.[1]).not.toContain("open");
+      const monthButtons = tableMonthButtons(table?.[2] ?? "");
+      expect(monthButtons).toHaveLength(6);
+      for (const row of run.tested.months) {
+        const button = monthButtons[row.month - 1];
+        const date = monthLabel(snapshot.asOfDate, row.month, locale);
+        expect(button).toContain('type="button"');
+        expect(button).toContain(`data-month="${row.month}"`);
+        expect(button).toContain(`aria-pressed="${row.month === month}"`);
+        expect(button).toContain(`>${date}</button>`);
+        expect(button).toContain(formatSar(row.closing, locale));
+        expect(button).toContain(
+          formatSar(option.plan.months[row.month - 1].closing, locale),
+        );
+        expect(button).toContain(formatSar(view("minimum").reserve, locale));
+      }
       const balances = html.slice(
         html.indexOf('class="lab-stage-values"'),
         html.indexOf('class="lab-legend"'),
       );
       expect(balances).toContain(
-        formatSar(run.tested.months[0].closing, locale),
+        copy.dashboard.selectedMonth.replace(
+          "{month}",
+          monthLabel(snapshot.asOfDate, month, locale),
+        ),
       );
       expect(balances).toContain(
-        formatSar(option.plan.months[0].closing, locale),
+        formatSar(run.tested.months[month - 1].closing, locale),
+      );
+      expect(balances).toContain(
+        formatSar(option.plan.months[month - 1].closing, locale),
       );
       const readOnly = render(
         locale,
         run,
         "month",
-        1,
+        month,
         option.movableMonth,
         false,
       );
@@ -247,7 +304,7 @@ describe("Cash Lab comparison from the stored run", () => {
       expect(html).toContain(driver.label);
   });
 
-  it("advances replay in chronological order and handles visual arrow direction", () => {
+  it("advances replay across all six months in chronological order", () => {
     const months = run.tested.months.map(({ month }) => month);
     expect(months.map((month) => nextReplayMonth(months, month))).toEqual([
       2,
@@ -257,10 +314,5 @@ describe("Cash Lab comparison from the stored run", () => {
       6,
       null,
     ]);
-    expect(timelineKeyMonth(months, 2, "ArrowLeft", true)).toBe(3);
-    expect(timelineKeyMonth(months, 2, "ArrowLeft", false)).toBe(1);
-    expect(timelineKeyMonth(months, 6, "ArrowLeft", true)).toBe(6);
-    expect(timelineKeyMonth(months, 4, "Home", true)).toBe(1);
-    expect(timelineKeyMonth(months, 4, "End", false)).toBe(6);
   });
 });

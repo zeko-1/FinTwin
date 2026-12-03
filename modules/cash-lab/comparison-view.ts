@@ -60,17 +60,3 @@ export function nextReplayMonth(
 ): number | null {
   return months[months.indexOf(selected) + 1] ?? null;
 }
-
-export function timelineKeyMonth(
-  months: readonly number[],
-  at: number,
-  key: string,
-  rtl: boolean,
-): number | null {
-  if (key === "Home") return months[0] ?? null;
-  if (key === "End") return months.at(-1) ?? null;
-  if (key !== "ArrowLeft" && key !== "ArrowRight") return null;
-  const step = key === (rtl ? "ArrowLeft" : "ArrowRight") ? 1 : -1;
-  const index = Math.max(0, months.indexOf(at));
-  return months[Math.max(0, Math.min(months.length - 1, index + step))] ?? null;
-}

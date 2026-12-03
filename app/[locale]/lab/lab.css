@@ -55,8 +55,7 @@
 }
 
 .lab-button,
-.lab-options button,
-.lab-months button {
+.lab-options button {
   display: inline-flex;
   justify-content: center;
   align-items: center;
@@ -74,8 +73,7 @@
   inline-size: fit-content;
 }
 .lab-secondary,
-.lab-options button,
-.lab-months button {
+.lab-options button {
   background: #ddcbba;
 }
 .lab-primary {
@@ -83,8 +81,7 @@
   color: var(--lab-ink);
 }
 .lab-button:hover:not(:disabled),
-.lab-options button:hover,
-.lab-months button:hover {
+.lab-options button:hover {
   background: #c1d1e3;
 }
 .lab-button:disabled {
@@ -431,8 +428,7 @@
   font-size: var(--ft-type-figure, clamp(1.02rem, 2vw, 1.36rem));
   overflow-wrap: anywhere;
 }
-.lab-options,
-.lab-months {
+.lab-options {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(6.1rem, 1fr));
   gap: 0.4rem;
@@ -446,8 +442,7 @@
   font-weight: 530;
   font-size: 0.76rem;
 }
-.lab-options button[aria-pressed="true"],
-.lab-months button[aria-pressed="true"] {
+.lab-options button[aria-pressed="true"] {
   background: var(--lab-blue);
   border-color: #496584;
 }
@@ -549,29 +544,11 @@
   max-inline-size: 65%;
   margin-inline: auto;
 }
-.lab-months {
-  grid-template-columns: repeat(6, minmax(0, 1fr));
-}
-.lab-months button {
-  flex-direction: column;
-  gap: 0.14rem;
-  padding-inline: 0.16rem;
-  line-height: 1.2;
-  font-size: clamp(0.63rem, 2.1vw, 0.82rem);
-}
-.lab-months button small {
-  font-size: 0.72em;
-  font-weight: 500;
-  overflow-wrap: anywhere;
-}
-.lab-timeline {
-  display: grid;
-  gap: 0.55rem;
-}
 .lab-timeline-toolbar {
   display: flex;
   flex-wrap: wrap;
   gap: 0.4rem;
+  margin-block-start: 0.55rem;
 }
 .lab-option-actions {
   display: flex;
@@ -616,6 +593,19 @@
 }
 .lab-table tr[data-selected="true"] {
   background: #bfcbd7;
+}
+.lab-table-month {
+  min-block-size: 2.75rem;
+  max-inline-size: 100%;
+  border-radius: 0.3rem;
+  padding-inline: 0.2rem;
+  text-align: start;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+.lab-table-month:hover,
+.lab-table-month[aria-pressed="true"] {
+  background: var(--lab-blue);
 }
 .lab-breach-link {
   display: block;

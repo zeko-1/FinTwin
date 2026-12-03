@@ -71,6 +71,65 @@ export function LabComparison({
         </h2>
         <span className="lab-badge">{t("dashboard.projection")}</span>
       </div>
+      <div className="lab-stage">
+        <div aria-live="polite" className="lab-stage-values">
+          <h3 className="lab-min-title">
+            {selectedMonth === null
+              ? t("lab.result.minimum")
+              : t("dashboard.selectedMonth", { month: label(selectedMonth) })}
+          </h3>
+          <div className="lab-mins">
+            <BalanceLabel
+              title={testedTitle}
+              row={tested}
+              label={label}
+              money={money}
+              variant="tested"
+            />
+            {compared && (
+              <BalanceLabel
+                title={altTitle}
+                row={compared}
+                label={label}
+                money={money}
+                variant="alternative"
+              />
+            )}
+          </div>
+        </div>
+        <div className="lab-legend" aria-hidden="true">
+          <span className="lab-key lab-key-tested">{testedTitle}</span>
+          {alternative && (
+            <span className="lab-key lab-key-alternative">{altTitle}</span>
+          )}
+        </div>
+        <div className="lab-reserve">
+          <span className="lab-key lab-key-reserve">
+            {t("dashboard.reserve")} <bdi>{money(reserve)}</bdi>
+          </span>
+        </div>
+        <TankStage
+          run={run}
+          month={month}
+          optionMonth={optionMonth}
+          comparisonMode={mode}
+          rtl={rtl}
+          fallback={
+            <ComparisonChart
+              chartLabel={t("lab.result.chartLabel")}
+              {...{
+                tested: run.tested,
+                alternative,
+                reserve,
+                month: selectedMonth,
+                rtl,
+                formatAxis,
+                chooseMonth: scrub,
+              }}
+            />
+          }
+        />
+      </div>
       {run.options.length ? (
         <>
           <div
@@ -136,73 +195,11 @@ export function LabComparison({
       ) : (
         <p className="lab-option-reason">{t("lab.result.noAlternatives")}</p>
       )}
-      <div className="lab-stage">
-        <div aria-live="polite" className="lab-stage-values">
-          <h3 className="lab-min-title">
-            {selectedMonth === null
-              ? t("lab.result.minimum")
-              : t("dashboard.selectedMonth", { month: label(selectedMonth) })}
-          </h3>
-          <div className="lab-mins">
-            <BalanceLabel
-              title={testedTitle}
-              row={tested}
-              label={label}
-              money={money}
-              variant="tested"
-            />
-            {compared && (
-              <BalanceLabel
-                title={altTitle}
-                row={compared}
-                label={label}
-                money={money}
-                variant="alternative"
-              />
-            )}
-          </div>
-        </div>
-        <div className="lab-legend" aria-hidden="true">
-          <span className="lab-key lab-key-tested">{testedTitle}</span>
-          {alternative && (
-            <span className="lab-key lab-key-alternative">{altTitle}</span>
-          )}
-        </div>
-        <div className="lab-reserve">
-          <span className="lab-key lab-key-reserve">
-            {t("dashboard.reserve")} <bdi>{money(reserve)}</bdi>
-          </span>
-        </div>
-        <TankStage
-          run={run}
-          month={month}
-          optionMonth={optionMonth}
-          comparisonMode={mode}
-          rtl={rtl}
-          fallback={
-            <ComparisonChart
-              chartLabel={t("lab.result.chartLabel")}
-              {...{
-                tested: run.tested,
-                alternative,
-                reserve,
-                month: selectedMonth,
-                rtl,
-                formatAxis,
-                chooseMonth: scrub,
-              }}
-            />
-          }
-        />
-      </div>
       <ComparisonTimeline
         {...{
           run,
           month,
           mode,
-          rtl,
-          amounts,
-          label,
           playing,
           setPlaying,
           chooseMonth,
@@ -226,7 +223,18 @@ export function LabComparison({
                 key={row.month}
                 data-selected={row.month === selectedMonth || undefined}
               >
-                <th scope="row">{label(row.month)}</th>
+                <th scope="row">
+                  <button
+                    type="button"
+                    className="lab-table-month"
+                    data-month={row.month}
+                    aria-label={amounts(row.month)}
+                    aria-pressed={row.month === selectedMonth}
+                    onClick={() => scrub(row.month)}
+                  >
+                    {label(row.month)}
+                  </button>
+                </th>
                 <Balance
                   plan={run.tested}
                   index={index}

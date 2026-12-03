@@ -236,6 +236,10 @@ Purpose: record anything that deviates from, or is not covered by, `PRD.md`, `AR
 - A stale client submitting an amount clarification is redirected to the existing manual fallback without another provider call. Item and month clarifications keep the single follow-up and review gate.
 - Gemini's proposal schema requires both month endpoints for an explicit range, including an exact month. The application still rejects incomplete or out-of-range proposals.
 
+### D-039: Tanks first in Cash Lab results
+
+- Requested on 2026-12-03. Show the tanks or equivalent 2D chart before the purchase alternatives. Remove the separate projection-month button row. Keep six-month playback and direct month selection via the existing balances table and 2D chart.
+
 ## Pending human decisions (record the answer here)
 
 - **Production data region:** pending selection before creating the project. Sydney (`ap-southeast-2`) is approved for fictional tests only.
