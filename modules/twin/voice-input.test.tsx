@@ -74,9 +74,11 @@ class FakeSpeech implements SpeechRecognizer {
     FakeSpeech.instances.push(this);
   }
 
-  transcript(value: string) {
+  transcript(...phrases: string[]) {
     this.onresult?.({
-      results: [Object.assign([{ transcript: value }], { isFinal: true })],
+      results: phrases.map((transcript) =>
+        Object.assign([{ transcript }], { isFinal: true }),
+      ),
     });
   }
 }
@@ -193,10 +195,12 @@ function resetHooks() {
 afterEach(() => {
   resetHooks();
   FakeSpeech.instances.length = 0;
+  vi.useRealTimers();
   vi.unstubAllGlobals();
 });
 
-it("starts one Arabic capture from the mascot click, then stages a transcript without sending it", () => {
+it("keeps one Arabic voice session across pauses, then stages all phrases after the second mascot click", async () => {
+  vi.useFakeTimers();
   vi.stubGlobal("window", {
     isSecureContext: true,
     webkitSpeechRecognition: FakeSpeech,
@@ -219,6 +223,7 @@ it("starts one Arabic capture from the mascot click, then stages a transcript wi
   expect(FakeSpeech.instances).toHaveLength(1);
   const speech = FakeSpeech.instances[0];
   expect(speech.lang).toBe("ar-SA");
+  expect(speech.continuous).toBe(true);
   expect(speech.start).toHaveBeenCalledOnce();
   expect(renderVoice({ onStart }).status).toBe(idle.copy.starting);
   speech.onaudiostart?.();
@@ -227,13 +232,34 @@ it("starts one Arabic capture from the mascot click, then stages a transcript wi
   expect(recording.status).toBe(idle.copy.listening);
   expect(recording.label).toBe(idle.copy.stop);
   expect(recording.artListening).toBe(true);
-  recording.button.onClick?.();
-  expect(speech.stop).toHaveBeenCalledOnce();
-  expect(FakeSpeech.instances).toHaveLength(1);
+  speech.transcript(" أجّل المعدات. ");
+  speech.onaudioend?.();
+  expect(renderVoice({ onStart }).artListening).toBe(true);
+  speech.onend?.();
+  expect(renderVoice({ onStart }).label).toBe(idle.copy.stop);
+  await vi.advanceTimersByTimeAsync(250);
+  expect(FakeSpeech.instances).toHaveLength(2);
+  expect(onStart).toHaveBeenCalledOnce();
+  const next = FakeSpeech.instances[1];
+  expect(next.lang).toBe("ar-SA");
+  next.onaudiostart?.();
+  next.transcript(" لا تغيّر التوظيف. ");
   expect(accept).not.toHaveBeenCalled();
 
-  speech.transcript("  أجّل المعدات  ");
-  expect(accept).toHaveBeenCalledExactlyOnceWith("أجّل المعدات");
+  renderVoice({ onStart }).button.onClick?.();
+  const finishing = renderVoice({ onStart });
+  expect(next.stop).toHaveBeenCalledOnce();
+  expect(finishing.button["data-voice-state"]).toBe("finishing");
+  expect(finishing.artListening).toBe(false);
+  expect(accept).not.toHaveBeenCalled();
+
+  next.transcript(" لا تغيّر التوظيف. ", " شكراً. ");
+  expect(accept).not.toHaveBeenCalled();
+  next.onend?.();
+  expect(accept).toHaveBeenCalledExactlyOnceWith(
+    "أجّل المعدات. لا تغيّر التوظيف. شكراً.",
+  );
+  expect(FakeSpeech.instances).toHaveLength(2);
   expect(request).not.toHaveBeenCalled();
   const ready = renderVoice({ onStart });
   expect(ready.status).toBe(idle.copy.ready);

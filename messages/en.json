@@ -438,6 +438,7 @@
       "title": "Ask the Cash Twin",
       "intro": "Type or talk to Fin, then review the proposal before you run it.",
       "input": "What should change?",
+      "placeholder": "Write your decision",
       "example": "Delay the equipment purchase, but keep the hiring plan",
       "examples": {
         "title": "Pick an example to fill the request",

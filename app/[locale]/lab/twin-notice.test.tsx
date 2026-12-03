@@ -116,6 +116,13 @@ describe.each(["ar", "en"] as const)("Cash Twin consent (%s)", (locale) => {
     expect(request).toBeGreaterThan(microphone);
     expect(examples).toBeGreaterThan(request);
     expect(html).toMatch(/<textarea\b[^>]*\brows="4"/u);
+    const requestField = html.match(
+      /<textarea\b[^>]*\bid="lab-twin-text"[^>]*>/u,
+    )?.[0];
+    expect(requestField).toContain(`dir="${locale === "ar" ? "rtl" : "ltr"}"`);
+    expect(requestField).toContain(
+      `placeholder="${locale === "ar" ? "اكتب قرارك" : "Write your decision"}"`,
+    );
     expect(html).not.toContain("lab-voice-hint");
     expect(html).toContain(`href="/${locale}/legal/privacy#voice-and-ai"`);
     expect(html).toContain(copy.voice.privacyLink);

@@ -216,7 +216,7 @@ Purpose: record anything that deviates from, or is not covered by, `PRD.md`, `AR
 ### D-035: Cash Twin microphone mascot
 
 - Requested on 2026-12-03. Put a compact, animated tank-inspired character beside the Twin composer and examples. It is the existing microphone control, not a separate recorder or a new audio service. Motion gives pointer, keyboard and listening feedback and respects reduced-motion preferences.
-- Listening starts only from user activation. The browser converts speech into editable text in the current prompt or clarification. Keep the signed-in AI notice, explicit review and run confirmation, and typed fallback unchanged.
+- Listening starts only from user activation and stays active over ordinary pauses until the user presses Fin again. The browser adds the finished dictation to the current editable prompt or clarification without submitting it. Keep the signed-in AI notice, explicit review and run confirmation, and typed fallback unchanged.
 - The character is named Fin (فين). The voice prompt uses that name, and the character appears without a surrounding button card.
 
 ### D-036: Compact type and frosted screen surfaces

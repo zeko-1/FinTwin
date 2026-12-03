@@ -46,6 +46,14 @@ class BrowserSpeech implements SpeechRecognizer {
       results: [Object.assign([{ transcript: text }], { isFinal })],
     });
   }
+
+  finalSegments(...segments: string[]) {
+    this.onresult?.({
+      results: segments.map((transcript) =>
+        Object.assign([{ transcript }], { isFinal: true }),
+      ),
+    });
+  }
 }
 
 const golden = "أجّل المعدات، بس لا تغيّر التوظيف";
@@ -81,17 +89,24 @@ describe("Twin voice input", () => {
           state = withTwinTranscript(state, result.text);
       },
     );
+    capture.start();
     const mic = BrowserSpeech.instance;
     expect(mic.lang).toBe("ar-SA");
-    expect(mic.continuous).toBe(false);
-    expect(mic.start).not.toHaveBeenCalled();
-    capture.start();
+    expect(mic.continuous).toBe(true);
+    expect(mic.start).toHaveBeenCalledOnce();
     mic.onaudiostart?.();
-    mic.transcript("أجل", false);
+    const [equipment, hiring] = golden.split("، ");
+    mic.transcript(`${equipment}،`, false);
+    expect(state.text).toBe("");
+    mic.finalSegments(`${equipment}،`);
     expect(state.text).toBe("");
     mic.onaudioend?.();
-    mic.transcript(` ${golden} `);
-    expect(listening.mock.calls).toEqual([[true], [false]]);
+    capture.stop();
+    expect(mic.stop).toHaveBeenCalledOnce();
+    mic.finalSegments(`${equipment}،`, hiring);
+    expect(state.text).toBe("");
+    mic.onend?.();
+    expect(listening).toHaveBeenCalledOnce();
     expect(state).toEqual({
       text: golden,
       answer: "",
@@ -145,11 +160,13 @@ describe("Twin voice input", () => {
           state = withTwinTranscript(state, result.text);
       },
     );
-    expect(BrowserSpeech.instance.lang).toBe("en-US");
     capture.start();
+    expect(BrowserSpeech.instance.lang).toBe("en-US");
     capture.stop();
     expect(BrowserSpeech.instance.stop).toHaveBeenCalledOnce();
     BrowserSpeech.instance.transcript("The equipment purchase");
+    expect(state).toBe(original);
+    BrowserSpeech.instance.onend?.();
     expect(state).toEqual({ ...original, answer: "The equipment purchase" });
     expect(state.outcome).toBe(original.outcome);
   });
@@ -176,11 +193,10 @@ describe("Twin voice input", () => {
 
   it.each([
     ["not-allowed", "denied"],
-    ["service-not-allowed", "unavailable"],
+    ["service-not-allowed", "denied"],
     ["audio-capture", "unavailable"],
     ["language-not-supported", "unavailable"],
     ["network", "unavailable"],
-    ["no-speech", "unheard"],
   ])(
     "falls back to typing on %s without emitting a transcript",
     (error, kind) => {
@@ -194,17 +210,23 @@ describe("Twin voice input", () => {
     },
   );
 
-  it("rejects oversized input and cleans up timed-out or cancelled captures", () => {
+  it("rejects oversized input on stop and cleans up unfinished or cancelled captures", () => {
     vi.useFakeTimers();
     const result = vi.fn();
     const tooLong = createSpeechCapture(BrowserSpeech, "ar", vi.fn(), result);
     tooLong.start();
     BrowserSpeech.instance.transcript("أ".repeat(TWIN_TEXT_LIMIT + 1));
+    expect(result).not.toHaveBeenCalled();
+    tooLong.stop();
+    BrowserSpeech.instance.onend?.();
     expect(result).toHaveBeenLastCalledWith({ kind: "tooLong" });
 
     const timed = createSpeechCapture(BrowserSpeech, "ar", vi.fn(), result);
     timed.start();
     vi.advanceTimersByTime(20_000);
+    expect(result).toHaveBeenCalledTimes(1);
+    timed.stop();
+    vi.advanceTimersByTime(4_000);
     expect(result).toHaveBeenLastCalledWith({ kind: "unheard" });
     expect(BrowserSpeech.instance.abort).toHaveBeenCalledOnce();
 

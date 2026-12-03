@@ -94,7 +94,7 @@ function VoiceControl({
       capture.current = createSpeechCapture(
         recognition,
         locale,
-        (capturing) => setStatus(capturing ? "listening" : "finishing"),
+        () => setStatus("listening"),
         (result) => {
           capture.current = null;
           setStatus(

@@ -68,5 +68,6 @@
   padding-inline: 0.75rem;
   font-size: max(1rem, var(--ft-type-body, 0.9rem));
   line-height: 1.55;
+  text-align: start;
   resize: vertical;
 }

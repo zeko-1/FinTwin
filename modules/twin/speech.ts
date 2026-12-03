@@ -1,8 +1,8 @@
-import { twinTextSchema } from "./parse-contract";
+import { TWIN_TEXT_LIMIT, twinTextSchema } from "./parse-contract";
 
 type SpeechResult = ArrayLike<{ transcript: string }> & { isFinal: boolean };
 
-// Only the subset used for a short command. Some browsers expose the prefixed
+// Only the subset used for dictation. Some browsers expose the prefixed
 // constructor and TypeScript's DOM library does not include it.
 export interface SpeechRecognizer {
   lang: string;
@@ -39,34 +39,31 @@ export type VoiceResult =
   | { kind: "transcript"; text: string }
   | { kind: "denied" | "unheard" | "unavailable" | "tooLong" };
 
-const MAX_SESSION_MS = 18_000;
+const RECONNECT_DELAY_MS = 250;
+const FINISH_TIMEOUT_MS = 4_000;
 
 export function createSpeechCapture(
   SpeechRecognition: SpeechConstructor,
   locale: "ar" | "en",
-  onCapture: (capturing: boolean) => void,
+  onAudioStart: () => void,
   onResult: (result: VoiceResult) => void,
 ) {
-  const speech = new SpeechRecognition();
-  speech.lang = locale === "ar" ? "ar-SA" : "en-US";
-  speech.continuous = false;
-  speech.interimResults = false;
-  speech.maxAlternatives = 1;
-  let state: "idle" | "active" | "closed" = "idle";
+  let state: "idle" | "listening" | "finishing" | "closed" = "idle";
+  let current: SpeechRecognizer | null = null;
   let timer: ReturnType<typeof setTimeout> | undefined;
+  let transcript = "";
+  let tooLong = false;
 
-  function close(result?: VoiceResult, abort = false) {
-    if (state === "closed") return;
-    const wasActive = state === "active";
-    state = "closed";
-    clearTimeout(timer);
+  function release(abort: boolean) {
+    const speech = current;
+    if (!speech) return;
+    current = null;
     speech.onaudiostart =
       speech.onaudioend =
       speech.onnomatch =
       speech.onend =
         null;
     speech.onerror = speech.onresult = null;
-    if (!wasActive) return;
     if (abort) {
       try {
         speech.abort();
@@ -74,65 +71,110 @@ export function createSpeechCapture(
         /* The browser may already have ended the session. */
       }
     }
+  }
+
+  function close(result?: VoiceResult, abort = false) {
+    if (state === "closed") return;
+    state = "closed";
+    clearTimeout(timer);
+    release(abort);
+    transcript = "";
     if (result) onResult(result);
   }
 
-  speech.onaudiostart = () => {
-    if (state === "active") onCapture(true);
-  };
-  speech.onaudioend = () => {
-    if (state === "active") onCapture(false);
-  };
-  speech.onend = () => close({ kind: "unheard" });
-  speech.onnomatch = () => close({ kind: "unheard" }, true);
-  speech.onerror = ({ error }) =>
+  function finish(abort = false) {
+    if (state !== "finishing") return;
+    const validated = twinTextSchema.safeParse(transcript);
     close(
-      {
-        kind:
-          error === "not-allowed"
-            ? "denied"
-            : error === "no-speech"
-              ? "unheard"
-              : "unavailable",
-      },
-      true,
+      tooLong
+        ? { kind: "tooLong" }
+        : validated.success
+          ? { kind: "transcript", text: validated.data }
+          : { kind: "unheard" },
+      abort,
     );
-  speech.onresult = ({ results }) => {
-    const final = Array.from(results).filter(({ isFinal }) => isFinal);
-    if (final.length === 0) return;
-    const text = final
-      .map((row) => row[0]?.transcript ?? "")
-      .join(" ")
-      .trim();
-    const validated = twinTextSchema.safeParse(text);
-    close(
-      validated.success
-        ? { kind: "transcript", text: validated.data }
-        : { kind: text ? "tooLong" : "unheard" },
-      true,
-    );
-  };
+  }
+
+  function listen() {
+    if (state !== "listening") return;
+    try {
+      const speech = new SpeechRecognition();
+      current = speech;
+      speech.lang = locale === "ar" ? "ar-SA" : "en-US";
+      speech.continuous = true;
+      speech.interimResults = false;
+      speech.maxAlternatives = 1;
+      let canReconnect = false;
+      let nextFinal = 0;
+
+      speech.onaudiostart = () => {
+        if (current !== speech || state !== "listening") return;
+        canReconnect = true;
+        onAudioStart();
+      };
+      speech.onresult = ({ results }) => {
+        if (current !== speech || tooLong) return;
+        // Results are cumulative for one recognizer. Final slots never change.
+        while (nextFinal < results.length && results[nextFinal]?.isFinal) {
+          const text = results[nextFinal++][0]?.transcript.trim();
+          if (!text) continue;
+          const next = transcript ? `${transcript} ${text}` : text;
+          if (next.length > TWIN_TEXT_LIMIT) {
+            tooLong = true;
+            break;
+          }
+          transcript = next;
+        }
+      };
+      speech.onerror = ({ error }) => {
+        if (current !== speech) return;
+        if (error === "no-speech") {
+          // A pause is not a stop. Let the browser finish this cycle first.
+          canReconnect = true;
+          return;
+        }
+        close(
+          {
+            kind:
+              error === "not-allowed" || error === "service-not-allowed"
+                ? "denied"
+                : "unavailable",
+          },
+          true,
+        );
+      };
+      speech.onend = () => {
+        if (current !== speech) return;
+        release(false);
+        if (state === "finishing") finish();
+        else if (canReconnect) timer = setTimeout(listen, RECONNECT_DELAY_MS);
+        else close({ kind: "unavailable" });
+      };
+      speech.start();
+    } catch {
+      close({ kind: "unavailable" }, true);
+    }
+  }
 
   return {
     start() {
       if (state !== "idle") return;
-      state = "active";
-      timer = setTimeout(
-        () => close({ kind: "unheard" }, true),
-        MAX_SESSION_MS,
-      );
-      try {
-        speech.start();
-      } catch {
-        close({ kind: "unavailable" }, true);
-      }
+      state = "listening";
+      listen();
     },
     stop() {
-      if (state !== "active") return;
+      if (state !== "listening") return;
+      state = "finishing";
+      clearTimeout(timer);
+      if (!current) {
+        finish();
+        return;
+      }
+      timer = setTimeout(() => finish(true), FINISH_TIMEOUT_MS);
       try {
-        speech.stop();
+        current.stop();
       } catch {
-        close({ kind: "unavailable" }, true);
+        finish(true);
       }
     },
     cancel() {

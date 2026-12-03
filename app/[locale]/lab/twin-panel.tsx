@@ -4,7 +4,7 @@ import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useStore } from "zustand";
-import type { AppLocale } from "@/app/locales";
+import { directionFor, type AppLocale } from "@/app/locales";
 import type { Snapshot } from "@/modules/schemas";
 import {
   TWIN_TEXT_LIMIT,
@@ -305,13 +305,13 @@ export function TwinPanel({
             <textarea
               ref={textarea}
               id="lab-twin-text"
-              dir="auto"
+              dir={directionFor(locale)}
               maxLength={TWIN_TEXT_LIMIT}
               rows={4}
               value={text}
               disabled={pending || busy}
               readOnly={question !== null}
-              placeholder={t("example")}
+              placeholder={t("placeholder")}
               onChange={(event) =>
                 store.setState({ twin: twinWithText(event.target.value) })
               }
