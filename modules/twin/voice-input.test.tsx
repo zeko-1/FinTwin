@@ -10,6 +10,7 @@ import ar from "@/messages/ar.json";
 import en from "@/messages/en.json";
 import type { SpeechRecognizer } from "./speech";
 import { VoiceInput } from "./voice-input";
+import { VoiceMascot } from "./voice-mascot";
 
 // Exercise the real handlers and recognizer wrapper without a DOM dependency.
 // This is a small hook harness, not a ReactDOM/browser mount.
@@ -86,6 +87,7 @@ type ElementProps = {
   children?: ReactNode;
   type?: string;
   disabled?: boolean;
+  listening?: boolean;
   [key: `aria-${string}` | `data-${string}`]: string | undefined;
   onClick?: () => void;
 };
@@ -170,9 +172,16 @@ function renderVoice(
     tree,
     ({ className }) => className === "lab-voice-label",
   );
+  const [art] = elementsMatching(tree, ({ type }) => type === VoiceMascot);
   const statuses = propsMatching(tree, ({ role }) => role === "status");
   expect(statuses).toHaveLength(1);
-  return { button, label: label.children, status: statuses[0].children, copy };
+  return {
+    button,
+    label: label.children,
+    status: statuses[0].children,
+    copy,
+    artListening: art?.props.listening,
+  };
 }
 
 function resetHooks() {
@@ -201,6 +210,7 @@ it("starts one Arabic capture from the mascot click, then stages a transcript wi
   expect(idle.button.disabled).toBe(false);
   expect(idle.button["aria-controls"]).toBe("lab-twin-text");
   expect(idle.label).toBe(idle.copy.start);
+  expect(idle.artListening).toBe(false);
   expect(FakeSpeech.instances).toHaveLength(0);
   expect(onStart).not.toHaveBeenCalled();
 
@@ -216,6 +226,7 @@ it("starts one Arabic capture from the mascot click, then stages a transcript wi
   expect(recording.button["data-voice-state"]).toBe("listening");
   expect(recording.status).toBe(idle.copy.listening);
   expect(recording.label).toBe(idle.copy.stop);
+  expect(recording.artListening).toBe(true);
   recording.button.onClick?.();
   expect(speech.stop).toHaveBeenCalledOnce();
   expect(FakeSpeech.instances).toHaveLength(1);
@@ -224,7 +235,9 @@ it("starts one Arabic capture from the mascot click, then stages a transcript wi
   speech.transcript("  أجّل المعدات  ");
   expect(accept).toHaveBeenCalledExactlyOnceWith("أجّل المعدات");
   expect(request).not.toHaveBeenCalled();
-  expect(renderVoice({ onStart }).status).toBe(idle.copy.ready);
+  const ready = renderVoice({ onStart });
+  expect(ready.status).toBe(idle.copy.ready);
+  expect(ready.artListening).toBe(false);
 });
 
 it("guards disabled and unsupported controls without requesting the microphone", () => {

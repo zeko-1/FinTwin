@@ -21,6 +21,8 @@
 }
 
 .lab-twin-form .lab-voice-control {
+  --lab-voice-art-width: clamp(6.8rem, 14vw, 8.2rem);
+  --lab-voice-art-start: 0.13rem;
   grid-area: control;
   justify-self: center;
   max-inline-size: 100%;
@@ -49,9 +51,7 @@
   padding-inline: 0.62rem;
 }
 
-.lab-twin-form .lab-voice-mascot {
-  inline-size: clamp(6.8rem, 14vw, 8.2rem);
-  block-size: auto;
+.lab-twin-form .lab-voice-art {
   filter: drop-shadow(0 5px 9px rgb(28 96 151 / 14%));
 }
 

@@ -263,6 +263,10 @@ Purpose: record anything that deviates from, or is not covered by, `PRD.md`, `AR
 
 - Use the supplied Cash Lab before-and-after PNG for scene depth and choreography only. Keep the current Liquid Glass palette, six-month controls and stored results. The two equal tanks turn together to show raised sides and open tops. Keep the shared reserve guide level, and make the curved pipes, liquid surface and rising bubbles visibly move under normal motion.
 
+### D-045: Make Fin a moving water droplet
+
+- Adapt the supplied pastel silhouette into a procedural 3D water droplet with two dark eyes, continuous gentle idle deformation and a localized ripple at the pointer hit. Keep the native speech button, labels, status and confirmation flow. Use decorative SVG fallback when WebGL is unavailable and hold the figure still when reduced motion is requested.
+
 ## Pending human decisions (record the answer here)
 
 - **Production data region:** pending selection before creating the project. Sydney (`ap-southeast-2`) is approved for fictional tests only.

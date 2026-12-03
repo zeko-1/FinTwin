@@ -131,7 +131,7 @@ function VoiceControl({
           disabled={blocked || supported !== true}
           onClick={toggle}
         >
-          <VoiceMascot />
+          <span className="lab-voice-art-slot" aria-hidden="true" />
           <span className="lab-voice-label">
             {t(
               blocked
@@ -144,6 +144,7 @@ function VoiceControl({
             )}
           </span>
         </button>
+        <VoiceMascot listening={listening} />
       </div>
       <p role="status" className="lab-voice-status">
         {supported === false

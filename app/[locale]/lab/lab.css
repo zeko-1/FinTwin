@@ -242,17 +242,50 @@
   color: var(--lab-muted);
   cursor: not-allowed;
 }
-.lab-voice-mascot {
-  display: block;
-  inline-size: 4.15rem;
-  block-size: auto;
-  max-inline-size: 100%;
-  flex: none;
+.lab-voice-control {
+  --lab-voice-art-width: 4.15rem;
+  --lab-voice-art-start: 0.32rem;
+  position: relative;
+}
+.lab-voice-control:has(.lab-voice-button:disabled) {
+  cursor: not-allowed;
+}
+.lab-voice-control .lab-voice-button:disabled {
   pointer-events: none;
 }
-.lab-voice-mascot-signal,
-.lab-voice-mascot-listening-mouth {
+.lab-voice-art-slot,
+.lab-voice-art {
+  inline-size: var(--lab-voice-art-width);
+  max-inline-size: 100%;
+  aspect-ratio: 104 / 86;
+}
+.lab-voice-art-slot {
+  display: block;
+}
+.lab-voice-art {
+  position: absolute;
+  inset-block-start: var(--lab-voice-art-start);
+  inset-inline: 0;
+  margin-inline: auto;
+  pointer-events: none;
+}
+.lab-voice-mascot,
+.lab-voice-live {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+}
+.lab-voice-live {
+  position: absolute;
+  inset: 0;
   opacity: 0;
+  pointer-events: none;
+}
+.lab-voice-art[data-fin-ready="true"] .lab-voice-mascot {
+  visibility: hidden;
+}
+.lab-voice-art[data-fin-ready="true"] .lab-voice-live {
+  opacity: 1;
 }
 .lab-voice-button:is(
     [data-voice-state="starting"],
@@ -262,86 +295,52 @@
   .lab-voice-label {
   color: var(--lab-positive);
 }
-.lab-voice-button:is([data-voice-state="listening"], [data-voice-state="ready"])
-  .lab-voice-mascot-badge {
-  fill: #99f2db;
-}
-.lab-voice-button:is(
-    [data-voice-state="starting"],
-    [data-voice-state="listening"]
-  )
-  .lab-voice-mascot-signal,
-.lab-voice-button[data-voice-state="listening"]
-  .lab-voice-mascot-listening-mouth {
-  opacity: 1;
-}
-.lab-voice-button[data-voice-state="listening"] .lab-voice-mascot-smile {
-  opacity: 0;
-}
 @media (prefers-reduced-motion: no-preference) {
   .lab-voice-mascot-body,
-  .lab-voice-mascot-eyes,
-  .lab-voice-mascot-signal {
+  .lab-voice-mascot-eyes {
     transform-box: fill-box;
     transform-origin: center;
   }
-  .lab-voice-mascot-body {
-    transition: transform 150ms ease;
-  }
-  .lab-voice-button:not(:disabled):is(:hover, :focus-visible)
+  .lab-voice-art[data-fin-visible="true"][data-fin-ready="false"]
     .lab-voice-mascot-body {
-    transform: translateY(-1.4px);
+    animation: lab-fin-float 4.6s ease-in-out infinite;
   }
-  .lab-voice-button:not(:disabled):is(:hover, :focus-visible)
+  .lab-voice-art[data-fin-visible="true"][data-fin-ready="false"]
     .lab-voice-mascot-eyes {
-    animation: lab-voice-mascot-blink 300ms ease-in-out;
+    animation: lab-fin-blink 5.8s ease-in-out infinite;
   }
-  .lab-voice-button:not(:disabled):active .lab-voice-mascot-body {
-    transform: translateY(1px) scale(0.97);
-  }
-  .lab-voice-button[data-voice-state="listening"] .lab-voice-mascot-signal {
-    animation: lab-voice-mascot-pulse 1.9s ease-out infinite;
-  }
-  .lab-voice-button[data-voice-state="listening"] .lab-voice-mascot-bubble {
-    animation: lab-voice-mascot-bubble 1.65s ease-in-out infinite;
-  }
-  .lab-voice-button[data-voice-state="listening"]
-    .lab-voice-mascot-bubble:nth-child(2) {
-    animation-delay: -530ms;
-  }
-  .lab-voice-button[data-voice-state="listening"]
-    .lab-voice-mascot-bubble:nth-child(3) {
-    animation-delay: -1s;
+  .lab-voice-art[data-fin-listening="true"][data-fin-visible="true"][data-fin-ready="false"]
+    .lab-voice-mascot-body {
+    animation: lab-fin-listen 2.1s ease-in-out infinite;
   }
 }
-@keyframes lab-voice-mascot-blink {
+@keyframes lab-fin-float {
   0%,
+  100% {
+    transform: translateY(0) rotate(-0.5deg);
+  }
+  50% {
+    transform: translateY(-2px) rotate(0.65deg);
+  }
+}
+@keyframes lab-fin-blink {
+  0%,
+  60%,
+  65%,
   100% {
     transform: scaleY(1);
   }
-  48% {
-    transform: scaleY(0.23);
+  62.5% {
+    transform: scaleY(0.19);
   }
 }
-@keyframes lab-voice-mascot-pulse {
-  from {
-    transform: scale(0.72);
-    opacity: 0.82;
-  }
-  to {
-    transform: scale(1.25);
-    opacity: 0.15;
-  }
-}
-@keyframes lab-voice-mascot-bubble {
+@keyframes lab-fin-listen {
   0%,
   100% {
-    transform: translateY(0);
-    opacity: 0.55;
+    transform: translateY(0) scale(1.015, 0.995);
   }
-  75% {
-    transform: translateY(-4px);
-    opacity: 0.94;
+  50% {
+    transform: translateY(-2.5px) scale(0.99, 1.025);
   }
 }
 .lab-privacy-link {
