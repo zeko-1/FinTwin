@@ -280,12 +280,10 @@ export function LabScreen({
             }
           />
           <LabResultSummary
-            key={run.id}
             {...{ locale, run, money, allowRemoteExplanation }}
             signedIn={!!access}
           />
           <SaveDecision
-            key={run.id}
             locale={locale}
             runId={run.id}
             saveAction={access?.saveDecision}
