@@ -49,7 +49,8 @@ async function exactJson(response, key, expected) {
 }
 
 async function inspectMain(origin, request) {
-  // Anonymous visitors start on the default locale and continue to sign-in.
+  // The public landing page is the new entry. Accept the previous sign-in
+  // route as well so the hosted probe works during a deployment or rollback.
   // Never forward any request across origins or to an unapproved destination.
   let path = "/";
   for (let hop = 0; hop < 3; hop++) {
@@ -57,7 +58,7 @@ async function inspectMain(origin, request) {
     const type = response.headers.get("content-type");
     await response.body?.cancel();
     if (
-      path === "/ar/login" &&
+      (path === "/ar/welcome" || path === "/ar/login") &&
       response.status === 200 &&
       type?.startsWith("text/html")
     )
@@ -75,7 +76,9 @@ async function inspectMain(origin, request) {
       target.password ||
       !(
         (path === "/" && target.pathname === "/ar") ||
-        ((path === "/" || path === "/ar") && target.pathname === "/ar/login")
+        ((path === "/" || path === "/ar") &&
+          (target.pathname === "/ar/welcome" ||
+            target.pathname === "/ar/login"))
       )
     )
       return { status: response.status, ok: false };

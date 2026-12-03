@@ -5,15 +5,13 @@ import { test } from "node:test";
 import { probeUptime } from "./check-uptime.mjs";
 
 const origin = "http://127.0.0.1:3031";
-const locations = { "/": "/ar", "/ar": "/ar/login" };
-
 function normalResponse(url) {
-  if (locations[url.pathname])
+  if (url.pathname === "/")
     return new Response(null, {
       status: 307,
-      headers: { location: locations[url.pathname] },
+      headers: { location: "/ar/welcome" },
     });
-  if (url.pathname === "/ar/login")
+  if (url.pathname === "/ar/welcome")
     return new Response("<html></html>", {
       headers: { "content-type": "text/html; charset=utf-8" },
     });
@@ -47,8 +45,7 @@ test("checks health, main redirects, and both Twin routes without credentials or
     "/api/health",
     "/api/twin/explain",
     "/api/twin/parse",
-    "/ar",
-    "/ar/login",
+    "/ar/welcome",
   ]);
   assert.deepEqual(
     results.map(({ status, ok }) => [status, ok]),
@@ -61,11 +58,30 @@ test("checks health, main redirects, and both Twin routes without credentials or
   );
 });
 
+test("continues to monitor the previous sign-in entry during a rollout", async () => {
+  const locations = { "/": "/ar", "/ar": "/ar/login" };
+  const results = await probeUptime(origin, {
+    async fetcher(url) {
+      if (locations[url.pathname])
+        return new Response(null, {
+          status: 307,
+          headers: { location: locations[url.pathname] },
+        });
+      if (url.pathname === "/ar/login")
+        return new Response("<html></html>", {
+          headers: { "content-type": "text/html; charset=utf-8" },
+        });
+      return normalResponse(url);
+    },
+  });
+  assert.equal(results.find(({ route }) => route === "/").ok, true);
+});
+
 test("does not follow an external or unapproved redirect", async () => {
   for (const location of [
-    "https://untrusted.example.invalid/ar/login",
+    "https://untrusted.example.invalid/ar/welcome",
     "/ar/settings",
-    "/ar/login?data=private",
+    "/ar/welcome?data=private",
   ]) {
     const called = [];
     const results = await probeUptime(origin, {
@@ -156,7 +172,7 @@ test("uses real anonymous HTTP requests against an isolated loopback fixture", a
       results.every(({ ok }) => ok),
       true,
     );
-    assert.equal(requests.length, 6);
+    assert.equal(requests.length, 5);
     assert.ok(requests.every(({ cookie }) => cookie === undefined));
     assert.equal(
       requests.filter(({ method, body }) => method === "POST" && body === "{}")
