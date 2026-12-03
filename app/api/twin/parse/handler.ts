@@ -28,6 +28,9 @@ export function createTwinHandler(
     if ("response" in received) return received.response;
     const input = twinRequestSchema.safeParse(received.body);
     if (!input.success) return twinJson({ error: "bad_request" }, 400);
+    // Amounts come only from the reviewed local purchase, never from a reply.
+    if (input.data.clarification?.reason === "amount")
+      return twinJson({ error: "needs_manual" }, 422);
 
     try {
       const model = getModel();
@@ -39,7 +42,11 @@ export function createTwinHandler(
       );
       const result = validateTwinCall(calls, input.data.items);
       if (!result) return twinJson({ error: "invalid_response" }, 502);
-      if (input.data.clarification && result.kind === "clarification")
+      if (
+        input.data.clarification &&
+        result.kind === "clarification" &&
+        result.reason !== "amount"
+      )
         return twinJson({ error: "needs_manual" }, 422);
       return twinJson(result);
     } catch (error) {

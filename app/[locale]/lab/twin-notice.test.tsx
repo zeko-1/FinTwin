@@ -7,7 +7,7 @@ import { DEMO_DISTRIBUTOR_SNAPSHOT } from "@/fixtures/saudi-distributor";
 import ar from "@/messages/ar.json";
 import en from "@/messages/en.json";
 import { formatSar } from "@/modules/cash-engine/money";
-import { TwinPanel } from "./twin-panel";
+import { openTwinPurchaseAmount, TwinPanel } from "./twin-panel";
 import { startTwinContext, type TwinState } from "./twin-flow";
 import { newWorkspace } from "./workspace";
 
@@ -17,6 +17,10 @@ const { renderToStaticMarkup } = require("react-dom/server") as {
 };
 
 const snapshot = DEMO_DISTRIBUTOR_SNAPSHOT;
+type ClarificationReason = Extract<
+  TwinState["outcome"],
+  { kind: "clarification" }
+>["reason"];
 
 function exampleButtons(html: string) {
   const group = html.match(
@@ -36,7 +40,7 @@ function voiceButton(html: string) {
 function render(
   locale: "ar" | "en",
   notice?: ComponentProps<typeof TwinPanel>["notice"],
-  outcome?: TwinState["outcome"] | "clarification",
+  outcome?: TwinState["outcome"] | ClarificationReason,
   busy = false,
 ) {
   const messages = locale === "ar" ? ar : en;
@@ -46,10 +50,10 @@ function render(
     twin: {
       ...workspace.twin,
       outcome:
-        outcome === "clarification"
+        typeof outcome === "string"
           ? {
               kind: "clarification" as const,
-              reason: "item" as const,
+              reason: outcome,
               context: startTwinContext(snapshot, workspace.draft),
             }
           : (outcome ?? workspace.twin.outcome),
@@ -141,15 +145,43 @@ describe.each(["ar", "en"] as const)("Cash Twin consent (%s)", (locale) => {
     expect(html).toMatch(/<button\b[^>]*type="submit"/u);
   });
 
-  it("targets the current clarification instead of the original command", () => {
+  it.each(["item", "range"] as const)(
+    "targets the %s answer instead of editing the original command",
+    (reason) => {
+      const { html, copy } = render(
+        locale,
+        { accepted: true, accept: vi.fn(async () => true) },
+        reason,
+      );
+      expect(voiceButton(html)).toContain('aria-controls="lab-twin-answer"');
+      expect(html).toContain('id="lab-twin-answer"');
+      expect(html).toMatch(/<textarea\b[^>]*\breadonly=""/iu);
+      expect(html).toContain(copy.questions[reason]);
+      expect(html).toContain(copy.sendAnswer);
+      expect(html).not.toContain('aria-controls="lab-manual-purchase"');
+    },
+  );
+
+  it("leaves new amounts to the manual input without any way to send a clarification", () => {
     const { html, copy } = render(
       locale,
       { accepted: true, accept: vi.fn(async () => true) },
-      "clarification",
+      "amount",
     );
-    expect(voiceButton(html)).toContain('aria-controls="lab-twin-answer"');
-    expect(html).toContain('id="lab-twin-answer"');
-    expect(html).toContain(copy.sendAnswer);
+    expect(html).toContain(copy.amountManual.title);
+    expect(html).toContain(copy.amountManual.description);
+    expect(html).toContain(copy.amountManual.openPurchase);
+    expect(html).toMatch(
+      /<button\b[^>]*type="button"[^>]*aria-controls="lab-manual-purchase"/u,
+    );
+    expect(html).toContain('<textarea id="lab-twin-text"');
+    expect(html).not.toMatch(/<textarea\b[^>]*\b(?:readonly|disabled)=""/iu);
+    expect(html).not.toContain("lab-twin-answer");
+    expect(html).not.toMatch(/<button\b[^>]*type="submit"/u);
+    expect(voiceButton(html)).toContain('aria-controls="lab-twin-text"');
+    expect(voiceButton(html)).toContain('disabled=""');
+    expect(html).toContain(copy.voice.paused);
+    expect(html).toContain('href="#lab-form-heading"');
   });
 
   it("keeps the mascot disabled while a comparison is running", () => {
@@ -206,4 +238,60 @@ describe.each(["ar", "en"] as const)("Cash Twin consent (%s)", (locale) => {
       expect(html).toContain('href="#lab-form-heading"');
     },
   );
+});
+
+describe("manual purchase amount shortcut", () => {
+  const targets = [
+    "[data-lab-purchase-amount]:enabled",
+    "[data-lab-add-purchase]:enabled",
+    "summary",
+  ];
+  it.each(targets)(
+    "opens the purchase section and focuses %s before scrolling",
+    (selector) => {
+      const panel = {
+        open: false,
+        querySelector: vi.fn((query: string) =>
+          query === selector ? field : null,
+        ),
+      };
+      const field = {
+        focus: vi.fn(() => expect(panel.open).toBe(true)),
+        scrollIntoView: vi.fn(),
+      };
+      const querySelector = vi.fn(() => panel);
+      vi.stubGlobal("document", { querySelector });
+      try {
+        openTwinPurchaseAmount();
+        expect(querySelector).toHaveBeenCalledWith(
+          "details#lab-manual-purchase",
+        );
+        expect(panel.querySelector.mock.calls).toEqual(
+          targets
+            .slice(0, targets.indexOf(selector) + 1)
+            .map((target) => [target]),
+        );
+        expect(field.focus).toHaveBeenCalledWith({ preventScroll: true });
+        expect(field.scrollIntoView).toHaveBeenCalledWith({ block: "nearest" });
+        expect(field.focus.mock.invocationCallOrder[0]).toBeLessThan(
+          field.scrollIntoView.mock.invocationCallOrder[0],
+        );
+      } finally {
+        vi.unstubAllGlobals();
+      }
+    },
+  );
+
+  it("focuses the Manual heading if its purchase section is absent", () => {
+    const focus = vi.fn();
+    const getElementById = vi.fn(() => ({ focus }));
+    vi.stubGlobal("document", { querySelector: () => null, getElementById });
+    try {
+      openTwinPurchaseAmount();
+      expect(getElementById).toHaveBeenCalledWith("lab-form-heading");
+      expect(focus).toHaveBeenCalledOnce();
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
 });

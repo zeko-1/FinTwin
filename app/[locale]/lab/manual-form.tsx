@@ -127,6 +127,7 @@ export function ManualForm({
       >
         <input
           id={`${cost.id}-amount`}
+          data-lab-purchase-amount={kind === "purchase" ? "" : undefined}
           value={cost.amount}
           maxLength={14}
           inputMode="decimal"
@@ -361,6 +362,7 @@ export function ManualForm({
             <button
               className="lab-button lab-secondary"
               type="button"
+              data-lab-add-purchase=""
               onClick={() => edit({ purchase: emptyCost() })}
             >
               {t("form.addPurchase")}

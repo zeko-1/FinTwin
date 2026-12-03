@@ -28,6 +28,23 @@ import "./twin-composer.css";
 type Store = ReturnType<typeof getLabWorkspace>;
 type TwinNotice = { accepted: boolean; accept: () => Promise<boolean> };
 
+export function openTwinPurchaseAmount() {
+  const purchase = document.querySelector<HTMLDetailsElement>(
+    "details#lab-manual-purchase",
+  );
+  if (!purchase) {
+    document.getElementById("lab-form-heading")?.focus();
+    return;
+  }
+  purchase.open = true;
+  const target =
+    purchase.querySelector<HTMLElement>("[data-lab-purchase-amount]:enabled") ??
+    purchase.querySelector<HTMLElement>("[data-lab-add-purchase]:enabled") ??
+    purchase.querySelector<HTMLElement>("summary");
+  target?.focus({ preventScroll: true });
+  (target ?? purchase).scrollIntoView({ block: "nearest" });
+}
+
 function TwinNoticeForm({ accept }: { accept: TwinNotice["accept"] }) {
   const t = useTranslations("lab.twin");
   const [saving, setSaving] = useState(false);
@@ -109,15 +126,17 @@ export function TwinPanel({
     previousConsent.current = noticeAccepted;
   }, [noticeAccepted]);
   const pending = outcome.kind === "loading";
-  const clarifying = outcome.kind === "clarification";
+  const clarification = outcome.kind === "clarification" ? outcome : null;
+  const amountManual = clarification?.reason === "amount";
+  const question = amountManual ? null : clarification;
   const review = outcome.kind === "review" ? outcome : null;
   const purchase = review?.overrides.oneTimeCosts?.[0];
   const hires = review?.overrides.recurringCosts ?? [];
   const change = (update: Partial<TwinState>) =>
     store.setState(({ twin }) => ({ twin: { ...twin, ...update } }));
   const reset = () => change({ answer: "", outcome: { kind: "idle" } });
-  const voiceField = clarifying ? "lab-twin-answer" : "lab-twin-text";
-  const voiceBlocked = busy || pending || review !== null;
+  const voiceField = question ? "lab-twin-answer" : "lab-twin-text";
+  const voiceBlocked = busy || pending || amountManual || review !== null;
   const examples = notice ? [] : availableTwinExamples(snapshot, draft);
 
   function fillExample(example: TwinExample) {
@@ -146,7 +165,9 @@ export function TwinPanel({
         current.snapshotId !== snapshot.id ||
         current.busy ||
         current.draft !== start.draft ||
-        current.twin !== start.twin
+        current.twin !== start.twin ||
+        (current.twin.outcome.kind === "clarification" &&
+          current.twin.outcome.reason === "amount")
       )
         return false;
       const twin = withTwinTranscript(current.twin, value);
@@ -161,17 +182,18 @@ export function TwinPanel({
     event.preventDefault();
     const active = store.getState();
     const twin = active.twin;
+    const clarification =
+      twin.outcome.kind === "clarification" ? twin.outcome : null;
     if (
       active.busy ||
       active.snapshotId !== snapshot.id ||
       twin.outcome.kind === "loading" ||
-      twin.outcome.kind === "review"
+      twin.outcome.kind === "review" ||
+      clarification?.reason === "amount"
     )
       return;
-    const question =
-      twin.outcome.kind === "clarification" ? twin.outcome : null;
     const context =
-      question?.context ?? startTwinContext(snapshot, active.draft);
+      clarification?.context ?? startTwinContext(snapshot, active.draft);
     if (context.base !== active.draft) {
       reset();
       return;
@@ -180,8 +202,8 @@ export function TwinPanel({
       locale,
       text: twin.text,
       items: context.items,
-      ...(question && {
-        clarification: { reason: question.reason, answer: twin.answer },
+      ...(clarification && {
+        clarification: { reason: clarification.reason, answer: twin.answer },
       }),
     });
     if (!data.success) {
@@ -219,7 +241,11 @@ export function TwinPanel({
                 context,
               }
           : { kind: "error", code: "invalid_response" };
-        if (question && next.kind === "clarification")
+        if (
+          clarification &&
+          next.kind === "clarification" &&
+          next.reason !== "amount"
+        )
           next = { kind: "error", code: "needs_manual" };
       }
     } catch {
@@ -233,10 +259,16 @@ export function TwinPanel({
     )
       return;
     change({ outcome: next });
-    if (next.kind === "clarification" || next.kind === "review")
-      requestAnimationFrame(() =>
-        document.getElementById("lab-twin-response")?.focus(),
-      );
+    if (next.kind === "clarification" || next.kind === "review") {
+      const focusId =
+        next.kind === "clarification" && next.reason !== "amount"
+          ? "lab-twin-answer"
+          : "lab-twin-response";
+      requestAnimationFrame(() => {
+        if (store.getState().twin.outcome === next)
+          document.getElementById(focusId)?.focus();
+      });
+    }
   }
 
   if (notice && !notice.accepted)
@@ -269,6 +301,7 @@ export function TwinPanel({
               rows={4}
               value={text}
               disabled={pending || busy}
+              readOnly={question !== null}
               placeholder={t("example")}
               onChange={(event) =>
                 store.setState({ twin: twinWithText(event.target.value) })
@@ -298,20 +331,39 @@ export function TwinPanel({
               ))}
             </div>
           )}
-          {clarifying && (
+          {amountManual && (
+            <div className="lab-twin-review">
+              <h3 id="lab-twin-response" tabIndex={-1}>
+                {t("amountManual.title")}
+              </h3>
+              <p>{t("amountManual.description")}</p>
+              <div className="lab-twin-actions">
+                <button
+                  className="lab-button lab-primary"
+                  type="button"
+                  aria-controls="lab-manual-purchase"
+                  onClick={openTwinPurchaseAmount}
+                >
+                  {t("amountManual.openPurchase")}
+                </button>
+              </div>
+            </div>
+          )}
+          {question && (
             <div className="lab-twin-review">
               <h3 id="lab-twin-response" tabIndex={-1}>
                 {t("clarifyHeading")}
               </h3>
               <div className="lab-field">
                 <label htmlFor="lab-twin-answer">
-                  {t(`questions.${outcome.reason}`)}
+                  {t(`questions.${question.reason}`)}
                 </label>
                 <input
                   id="lab-twin-answer"
                   dir="auto"
                   value={answer}
                   maxLength={TWIN_TEXT_LIMIT}
+                  aria-describedby="lab-twin-response"
                   onChange={(event) => change({ answer: event.target.value })}
                 />
               </div>
@@ -324,18 +376,16 @@ export function TwinPanel({
           )}
         </VoiceInput>
         <div className="lab-twin-actions">
-          {!review && (
+          {!review && !amountManual && (
             <button
               className="lab-button lab-primary"
               type="submit"
-              disabled={busy || pending || !(clarifying ? answer : text).trim()}
+              disabled={busy || pending || !(question ? answer : text).trim()}
             >
-              {t(
-                pending ? "working" : clarifying ? "sendAnswer" : "reviewInput",
-              )}
+              {t(pending ? "working" : question ? "sendAnswer" : "reviewInput")}
             </button>
           )}
-          {clarifying && (
+          {question && (
             <button
               className="lab-button lab-secondary"
               type="button"

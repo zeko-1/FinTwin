@@ -83,6 +83,16 @@ describe("Cash Lab manual input categories", () => {
     expect(html).toMatch(/lab-category-brief[^<]*[0-9]+ locked items?/);
   });
 
+  it("offers one local purchase amount target or the add purchase button", () => {
+    const empty = render("ar", blankDraft());
+    expect(empty).toContain('data-lab-add-purchase=""');
+    expect(empty).not.toContain("data-lab-purchase-amount");
+
+    const filled = render("ar", sampleDraft(snapshot));
+    expect(filled.match(/data-lab-purchase-amount=""/gu)).toHaveLength(1);
+    expect(filled).not.toContain("data-lab-add-purchase");
+  });
+
   it("opens all invalid categories before focusing the first error and can reopen them on retry", () => {
     const receipt = { open: false };
     const purchase = { open: false };

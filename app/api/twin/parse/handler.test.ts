@@ -148,6 +148,10 @@ describe("Twin parse route policy", () => {
         },
       ],
     ],
+    [
+      "a range with only the ending month",
+      [{ ...modelCall, args: { ...proposal, search: "range", toMonth: 3 } }],
+    ],
     ["multiple calls", [modelCall, question]],
     [
       "an arbitrary instruction",
@@ -185,6 +189,23 @@ describe("Twin parse route policy", () => {
     );
     expect(second.status).toBe(422);
     expect(await second.json()).toEqual({ error: "needs_manual" });
+  });
+
+  it("can hand off a missing amount after a reply instead of opening another question", async () => {
+    const handle = createTwinHandler(() => async () => [
+      { name: "ask_clarification", args: { reason: "amount" } },
+    ]);
+    const response = await handle(
+      request({
+        ...input,
+        clarification: { answer: "From month 2 to 5", reason: "range" },
+      }),
+    );
+    expect(response.status).toBe(200);
+    expect(await response.json()).toEqual({
+      kind: "clarification",
+      reason: "amount",
+    });
   });
 
   it("limits repeated requests without trusting a forged forwarding address outside Vercel", async () => {

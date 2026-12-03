@@ -492,8 +492,12 @@
       "confirmRun": "Confirm and run",
       "questions": {
         "item": "Which drafted purchase should move?",
-        "amount": "Which already-entered amount should I use? If the amount is missing, add it in the manual controls first.",
         "range": "Which months are allowed within the range in the manual controls?"
+      },
+      "amountManual": {
+        "title": "Set the purchase amount in the form",
+        "description": "Fin uses the amount in the purchase form. Enter or edit it there, then ask Fin to change the timing without repeating the amount.",
+        "openPurchase": "Open purchase amount"
       },
       "errors": {
         "bad_request": "Review the request or use the manual controls.",

@@ -230,6 +230,12 @@ Purpose: record anything that deviates from, or is not covered by, `PRD.md`, `AR
 - Use the existing purchase-month cards for alternative previews and remove the duplicate drag and select controls. Keep six-month playback independent of the purchase choice.
 - Place the next-step and report cards side by side when space allows. Keep Save Decision centered below. In signed-in workspaces, downloads still require a saved decision.
 
+### D-038: Fin purchase amount handoff
+
+- If a request needs a purchase amount, open the local purchase section rather than asking the user to repeat the amount in chat. New amounts are entered or edited in the manual form and used only after review. Already entered amounts stay available for timing comparisons.
+- A stale client submitting an amount clarification is redirected to the existing manual fallback without another provider call. Item and month clarifications keep the single follow-up and review gate.
+- Gemini's proposal schema requires both month endpoints for an explicit range, including an exact month. The application still rejects incomplete or out-of-range proposals.
+
 ## Pending human decisions (record the answer here)
 
 - **Production data region:** pending selection before creating the project. Sydney (`ap-southeast-2`) is approved for fictional tests only.

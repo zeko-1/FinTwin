@@ -8,6 +8,12 @@ type ProviderRequest = {
   contents: { role: string; parts: { text: string }[] }[];
   config: {
     store: boolean;
+    tools?: {
+      functionDeclarations: {
+        name: string;
+        parametersJsonSchema: unknown;
+      }[];
+    }[];
     responseJsonSchema?: {
       properties: { text: { enum: readonly string[] } };
     };
@@ -29,7 +35,7 @@ vi.mock("@google/genai", () => ({
 
 const parseInput = {
   locale: "ar",
-  text: "  أجّل المعدات من الشهر 2 إلى 6  ",
+  text: "  أجّل المعدات وخلّيني أحدد لك نطاق الأشهر  ",
   items: [{ id: "equipment", label: "معدات تجريبية" }],
   clarification: { reason: "range", answer: "  من الشهر ٢ إلى ٦  " },
 };
@@ -97,6 +103,50 @@ describe("Twin production POST routes with a mocked provider", () => {
       { role: "user", parts: [{ text: JSON.stringify(parseInput) }] },
     ]);
     expect(sent.config.store).toBe(false);
+    const tool = sent.config.tools?.[0].functionDeclarations.find(
+      ({ name }) => name === "propose_scenario",
+    );
+    expect(tool?.parametersJsonSchema).toMatchObject({
+      anyOf: [
+        { properties: { search: { enum: ["earliest"] } } },
+        {
+          properties: { search: { enum: ["range"] } },
+          required: ["fromMonth", "toMonth"],
+        },
+      ],
+    });
+  });
+
+  it("hands an amount request off to the form without sending a second Gemini request", async () => {
+    const consumeQuota = vi.fn(async () => "allowed" as const);
+    mocks.access.mockResolvedValue({ mode: "signed-in", consumeQuota });
+    mocks.generateContent.mockResolvedValueOnce({
+      functionCalls: [
+        { name: "ask_clarification", args: { reason: "amount" } },
+      ],
+    });
+    const original = {
+      locale: parseInput.locale,
+      items: parseInput.items,
+      text: "غيّر مبلغ شراء المعدات إلى 60000 ريال وأجّل الشراء",
+    };
+    const first = await parse(post("parse", original));
+    expect(first.status).toBe(200);
+    expect(await first.json()).toEqual({
+      kind: "clarification",
+      reason: "amount",
+    });
+
+    const legacy = await parse(
+      post("parse", {
+        ...original,
+        clarification: { reason: "amount", answer: "60000 ريال" },
+      }),
+    );
+    expect(legacy.status).toBe(422);
+    expect(await legacy.json()).toEqual({ error: "needs_manual" });
+    expect(mocks.generateContent).toHaveBeenCalledTimes(1);
+    expect(consumeQuota).toHaveBeenCalledTimes(1);
   });
 
   it("sends locale and grounded placeholder choices only for explanations", async () => {

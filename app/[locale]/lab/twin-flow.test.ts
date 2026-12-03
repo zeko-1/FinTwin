@@ -108,6 +108,29 @@ describe("text Twin review and local cash run", () => {
     expect(original.purchase.amount).toBe("50000");
   });
 
+  it("takes the purchase amount edited in the local form into the timing review", () => {
+    const original = sampleDraft(snapshot);
+    if (!original.purchase) throw new Error("missing fixture purchase");
+    const localDraft = {
+      ...original,
+      purchase: { ...original.purchase, amount: "60000" },
+    };
+    const context = startTwinContext(snapshot, localDraft);
+    expect(context.items[0]).toStrictEqual({
+      id: original.purchase.id,
+      label: original.purchase.label,
+    });
+    expect(reviewTwinProposal(snapshot, context, proposed)).toMatchObject({
+      kind: "review",
+      draft: localDraft,
+      overrides: {
+        oneTimeCosts: [expect.objectContaining({ amount: 6_000_000 })],
+        lockedTransactionIds: expect.arrayContaining(["hire-1", "hire-2"]),
+      },
+    });
+    expect(original.purchase.amount).toBe("50000");
+  });
+
   it("runs the same manual outcome when the provider is unavailable", async () => {
     const storage = createIndexedDbAdapter();
     await storage.saveSnapshot(snapshot);
