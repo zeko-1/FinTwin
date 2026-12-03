@@ -265,7 +265,7 @@ Purpose: record anything that deviates from, or is not covered by, `PRD.md`, `AR
 
 ### D-045: Make Fin a moving water droplet
 
-- Adapt the supplied silhouette into a larger, responsive 3D water droplet with the Liquid Glass palette's ice blues, a soft reflection, two dark eyes, an off-center crown and unequal rounded lobes. The lobes swell and recede independently at rest, and a ripple spreads from the pointer hit. Keep the native speech button, labels, status and confirmation flow. The decorative SVG fallback keeps the asymmetric contour and matching palette, and both renderers hold the figure still when reduced motion is requested.
+- Use the supplied translucent reference for Fin's pearly lavender, pink and cyan glass, rounded reflections and dark eyes. The body is an asymmetric volume with a changing contour: broader lobes and smaller ripples travel around its surface and a local ripple spreads from the pointer hit. Keep the native speech button, labels, status and confirmation flow. The decorative SVG fallback keeps the translucent palette and a flowing outline, and both renderers hold the figure still when reduced motion is requested.
 
 ## Pending human decisions (record the answer here)
 

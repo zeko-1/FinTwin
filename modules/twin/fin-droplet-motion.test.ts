@@ -1,5 +1,12 @@
 import { describe, expect, it } from "vitest";
 import {
+  Euler,
+  PerspectiveCamera,
+  Quaternion,
+  SphereGeometry,
+  Vector3,
+} from "three";
+import {
   FIN_RIPPLE_SECONDS,
   sampleFinDroplet,
   type FinRipple,
@@ -51,6 +58,64 @@ function sectionAsymmetry(y: number) {
 
 const frontHit = { x: 0, y: 0, z: 1, strength: 1 };
 
+// Project the same mesh with the scene camera. Measure outline travel as a
+// fraction of the slot width so the check applies on different screen sizes.
+const ART_ASPECT = 104 / 86;
+const cycle = Array.from({ length: 97 }, (_, index) => index / 8);
+const projectionCamera = new PerspectiveCamera(36, ART_ASPECT, 0.1, 20);
+projectionCamera.position.set(0, 0.11, 4.18);
+projectionCamera.lookAt(0, 0, 0);
+projectionCamera.updateMatrixWorld();
+const directions = new SphereGeometry(1, 44, 32).getAttribute("position");
+const spokes = Array.from({ length: 16 }, (_, index) => {
+  const angle = (index * Math.PI) / 8;
+  return [Math.cos(angle), Math.sin(angle) / ART_ASPECT];
+});
+
+function projectOutline(
+  time: number,
+  {
+    poseTime = 0,
+    listening = 0,
+    ripple = null,
+  }: { poseTime?: number; listening?: number; ripple?: FinRipple | null } = {},
+) {
+  const pose = new Quaternion().setFromEuler(
+    new Euler(
+      0,
+      -0.13 + Math.sin(poseTime * 0.91) * 0.076,
+      Math.sin(poseTime * 1.2) * 0.023,
+    ),
+  );
+  const vertex = new Vector3();
+  const outline = spokes.map(() => -Infinity);
+  let maxClipCoordinate = 0;
+  for (let i = 0; i < directions.count; i++) {
+    sampleFinDroplet(
+      directions.getX(i),
+      directions.getY(i),
+      directions.getZ(i),
+      time,
+      listening,
+      ripple,
+      vertex,
+    );
+    vertex.applyQuaternion(pose);
+    vertex.y += Math.sin(poseTime * 1.52) * 0.032;
+    vertex.project(projectionCamera);
+    maxClipCoordinate = Math.max(
+      maxClipCoordinate,
+      Math.abs(vertex.x),
+      Math.abs(vertex.y),
+    );
+    for (let spoke = 0; spoke < spokes.length; spoke++) {
+      const [x, y] = spokes[spoke];
+      outline[spoke] = Math.max(outline[spoke], vertex.x * x + vertex.y * y);
+    }
+  }
+  return { outline, maxClipCoordinate };
+}
+
 function signedRipple(distance: number, age: number) {
   const at = alongFront(distance);
   const calm = point(at, 0.75);
@@ -65,15 +130,49 @@ describe("Fin water droplet deformation", () => {
     expect(tip.y).toBeGreaterThan(1.06);
     const bottom = point([0, -1, 0]);
     expect(bottom.y).toBeLessThan(-0.88);
-    expect(bottom.y).toBeGreaterThan(-1.06);
-    const radius = Math.sqrt(1 - 0.36 ** 2);
-    expect(point([radius, -0.36, 0]).x).toBeGreaterThan(0.86);
-    expect(point([radius, 0.36, 0]).x).toBeLessThan(0.78);
+    const width = (height: number) =>
+      point(onRing(height, 0)).x - point(onRing(height, Math.PI)).x;
+    expect(width(-0.36)).toBeGreaterThan(width(0.56) * 1.12);
     const front = point([0, 0, 1]);
     const back = point([0, 0, -1]);
     expect(front.z).toBeGreaterThan(0.65);
     expect(back.z).toBeLessThan(-0.65);
     expect(front.z).toBeLessThan(point([1, 0, 0]).x);
+  });
+
+  it("visibly changes the perimeter through a full idle cycle without camera or group motion", () => {
+    const resting = projectOutline(0).outline;
+    const frames = cycle.map((time) => projectOutline(time).outline);
+    const ranges = resting.map((_, spoke) => {
+      const values = frames.map((frame) => frame[spoke]);
+      return (Math.max(...values) - Math.min(...values)) / 2;
+    });
+    const meanRange =
+      ranges.reduce((total, range) => total + range, 0) / ranges.length;
+    const concurrent = Math.max(
+      ...frames.map((frame) => {
+        const shifts = frame.map((value, spoke) => value - resting[spoke]);
+        return Math.min(-Math.min(...shifts), Math.max(...shifts)) / 2;
+      }),
+    );
+    // The previous animation traveled about 5% on average and 8% at its peak.
+    expect(meanRange).toBeGreaterThan(0.06);
+    expect(Math.max(...ranges)).toBeGreaterThan(0.09);
+    expect(concurrent).toBeGreaterThan(0.045);
+  });
+
+  it("fits the whole projected volume during a full cycle, even when listening with an active ripple", () => {
+    const furthest = Math.max(
+      ...cycle.flatMap((time) => [
+        projectOutline(time, { poseTime: time }).maxClipCoordinate,
+        projectOutline(time, {
+          poseTime: time,
+          listening: 1,
+          ripple: { ...frontHit, age: 0.14 },
+        }).maxClipCoordinate,
+      ]),
+    );
+    expect(furthest).toBeLessThan(0.995);
   });
 
   it("has an irregular shoulder and belly even when its body is at rest", () => {
@@ -167,9 +266,6 @@ describe("Fin water droplet deformation", () => {
         }
       }
     }
-    expect(maxX).toBeLessThan(1.06);
-    expect(minY).toBeGreaterThan(-1.05);
-    expect(maxY).toBeLessThan(1.28);
-    expect(maxZ).toBeLessThan(0.8);
+    expect(Math.max(maxX, -minY, maxY, maxZ)).toBeLessThan(1.45);
   });
 });
