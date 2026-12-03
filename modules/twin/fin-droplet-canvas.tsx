@@ -35,8 +35,8 @@ export type FinDropletSceneProps = {
 };
 
 const FRONT = new Vector3(0, 0, 1);
-const EYES = [-0.285, 0.285].map((x, index) => {
-  const y = index === 0 ? 0.21 : 0.225;
+const EYES = [-0.18, 0.355].map((x, index) => {
+  const y = index === 0 ? 0.245 : 0.26;
   return new Vector3(x, y, Math.sqrt(1 - x * x - y * y));
 });
 
@@ -138,9 +138,9 @@ function FinDroplet({
       ? 0
       : clockState.listening +
         (idleSignal - clockState.listening) * (1 - Math.exp(-step * 7));
-    group.position.y = Math.sin(t * 1.52) * 0.052;
-    group.rotation.y = -0.13 + Math.sin(t * 0.91) * 0.115;
-    group.rotation.z = Math.sin(t * 1.2) * 0.032;
+    group.position.y = Math.sin(t * 1.52) * 0.032;
+    group.rotation.y = -0.13 + Math.sin(t * 0.91) * 0.076;
+    group.rotation.z = Math.sin(t * 1.2) * 0.023;
 
     const mouse = pointer.current;
     const prior = lastPointer.current;

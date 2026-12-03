@@ -313,6 +313,20 @@
     .lab-voice-mascot-body {
     animation: lab-fin-listen 2.1s ease-in-out infinite;
   }
+  @supports (d: path("M0 0L1 1Z")) {
+    .lab-voice-art[data-fin-visible="true"][data-fin-ready="false"]
+      .lab-voice-mascot-outline {
+      animation: lab-fin-flow 5.4s ease-in-out infinite;
+    }
+  }
+}
+@keyframes lab-fin-flow {
+  50% {
+    /* Match the silhouette's cubic segments so the glaze and rim deform together. */
+    d: path(
+      "M61 8 C70 7 77 14 79 25 C82 35 81 43 78 50 C76 56 79 60 84 59 C89 59 90 54 94 57 C100 60 102 66 99 72 C95 80 80 82 68 81 C55 79 51 74 45 75 C40 75 38 82 33 83 C26 84 21 78 22 70 C23 63 29 55 24 52 C20 48 18 54 13 54 C6 56 4 50 7 44 C10 36 18 28 25 25 C31 22 35 24 40 25 C44 26 48 18 52 13 C55 10 58 8 61 8 Z"
+    );
+  }
 }
 @keyframes lab-fin-float {
   0%,

@@ -265,7 +265,7 @@ Purpose: record anything that deviates from, or is not covered by, `PRD.md`, `AR
 
 ### D-045: Make Fin a moving water droplet
 
-- Adapt the supplied pastel silhouette into a procedural 3D water droplet with two dark eyes, continuous gentle idle deformation and a localized ripple at the pointer hit. Keep the native speech button, labels, status and confirmation flow. Use decorative SVG fallback when WebGL is unavailable and hold the figure still when reduced motion is requested.
+- Adapt the supplied pastel silhouette into a procedural 3D water droplet with two dark eyes, an off-center crown and unequal rounded lobes. The lobes swell and recede independently at rest, and a ripple spreads from the pointer hit. Keep the native speech button, labels, status and confirmation flow. The decorative SVG fallback keeps the asymmetric contour, and both renderers hold the figure still when reduced motion is requested.
 
 ## Pending human decisions (record the answer here)
 

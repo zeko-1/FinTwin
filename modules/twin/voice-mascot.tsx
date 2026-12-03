@@ -164,8 +164,13 @@ function FinSilhouette() {
   const blush = `url(#${id}-blush)`;
   const rim = `url(#${id}-rim)`;
   const shadow = `url(#${id}-shadow)`;
-  const silhouette =
-    "M59 7C65 8 65 17 70 26C75 34 83 40 86 51C91 65 80 76 65 78C49 81 28 76 22 66C16 56 22 45 30 37C39 29 43 19 49 12C52 8 56 6 59 7Z";
+  const silhouette = `M60 7
+    C69 6 78 14 80 24 C83 34 82 43 79 49 C77 54 78 58 82 58
+    C87 58 88 54 92 56 C98 59 101 66 98 73 C94 82 80 84 68 82
+    C56 81 52 76 46 76 C41 76 38 84 32 84 C24 84 19 78 21 70
+    C22 64 29 57 25 53 C22 49 19 54 15 55 C8 58 3 53 6 46
+    C8 39 17 29 24 25 C30 22 35 23 39 25 C43 27 47 18 51 13
+    C54 10 57 7 60 7 Z`;
 
   return (
     <svg
@@ -178,10 +183,10 @@ function FinSilhouette() {
     >
       <defs>
         <linearGradient id={`${id}-fill`} x1=".19" y1=".13" x2=".84" y2=".93">
-          <stop stopColor="#f7f3ff" />
-          <stop offset=".43" stopColor="#e6eeff" />
-          <stop offset=".84" stopColor="#b5edf3" />
-          <stop offset="1" stopColor="#7fc7e3" />
+          <stop stopColor="#faf7ff" />
+          <stop offset=".43" stopColor="#e6ebff" />
+          <stop offset=".78" stopColor="#b9edf0" />
+          <stop offset="1" stopColor="#8ad5e6" />
         </linearGradient>
         <radialGradient id={`${id}-blush`} cx=".29" cy=".64" r=".47">
           <stop stopColor="#f8b7c6" stopOpacity=".64" />
@@ -197,21 +202,39 @@ function FinSilhouette() {
           <stop offset="1" stopColor="#1c567b" stopOpacity="0" />
         </radialGradient>
       </defs>
-      <ellipse cx="54" cy="80" rx="31" ry="4.3" fill={shadow} />
+      <ellipse cx="55" cy="81" rx="39" ry="4.3" fill={shadow} />
       <g className="lab-voice-mascot-body">
-        <path d={silhouette} fill={fill} stroke={rim} strokeWidth="1.15" />
-        <path d={silhouette} fill={blush} />
         <path
-          d="M35 39C41 33 47 22 51 17"
+          className="lab-voice-mascot-outline"
+          d={silhouette}
+          fill={fill}
+          stroke={rim}
+          strokeWidth="1.15"
+        />
+        <path
+          className="lab-voice-mascot-outline"
+          d={silhouette}
+          fill={blush}
+        />
+        <path
+          d="M44 29C48 24 53 15 58 13"
           fill="none"
           stroke="#fff"
-          strokeWidth="2.8"
+          strokeWidth="2.3"
           strokeOpacity=".71"
           strokeLinecap="round"
         />
+        <path
+          d="M69 77C78 78 88 76 93 70"
+          fill="none"
+          stroke="#f4fdff"
+          strokeWidth="1.55"
+          strokeOpacity=".62"
+          strokeLinecap="round"
+        />
         <g className="lab-voice-mascot-eyes" fill="#0e252d">
-          <ellipse cx="46" cy="46" rx="3.85" ry="5.15" />
-          <ellipse cx="63" cy="45" rx="3.85" ry="5.15" />
+          <ellipse cx="54.2" cy="36" rx="3.72" ry="5.17" />
+          <ellipse cx="67.1" cy="35" rx="3.65" ry="4.91" />
         </g>
       </g>
     </svg>

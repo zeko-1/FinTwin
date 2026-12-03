@@ -13,6 +13,16 @@ export const FIN_RIPPLE_SECONDS = 1.25;
 const CLOCK_SECONDS = 12;
 const TAU = 2 * Math.PI;
 
+function lobe(projection: number): number {
+  const positive = Math.max(0, projection);
+  const square = positive * positive;
+  return square * square * square;
+}
+
+function swell(angle: number, phase: number): number {
+  return Math.sin(angle + phase) - Math.sin(phase);
+}
+
 /** Deform a unit-sphere point into Fin's model space without making a vertex object. */
 export function sampleFinDroplet(
   x: number,
@@ -26,30 +36,48 @@ export function sampleFinDroplet(
   const y2 = y * y;
   const upper = Math.max(0, y);
   const tip = upper * upper * upper;
-  const lower = (y + 0.43) * 2;
-  const belly = Math.max(0, 1 - lower * lower);
-  const x2 = x * x;
-  const z2 = z * z;
-  const lobes = belly * (0.022 * (x2 - z2) + 0.016 * x * (x2 - 3 * z2));
+  // Sculpt the silhouette with soft, uneven lobes and a narrower pocket
+  // between the two on the left. The same field wraps around the mesh.
+  const shoulder = lobe(-0.89 * x + 0.455 * y);
+  const tail = lobe(-0.54 * x - 0.842 * y);
+  const pool = lobe(0.88 * x - 0.475 * y);
+  const pocket = lobe(-0.973 * x - 0.23 * y) ** 2;
 
-  let px = x * (0.87 - 0.24 * y - 0.15 * y2 + lobes) + 0.19 * tip;
-  let py = y + 0.115 * y2 + 0.035 * y2 * y;
-  let pz = z * (0.691 - 0.12 * y - 0.13 * y2 + 0.58 * lobes);
+  let px =
+    x * (0.818 - 0.175 * y - 0.16 * y2) +
+    0.25 * tip -
+    0.265 * shoulder -
+    0.165 * tail +
+    0.135 * pool +
+    0.16 * pocket;
+  let py =
+    0.975 * y +
+    0.07 * y2 +
+    0.055 * y2 * y +
+    0.035 * shoulder -
+    0.093 * tail +
+    0.028 * pool;
+  let pz =
+    z * (0.696 - 0.105 * y - 0.12 * y2 + 0.045 * shoulder + 0.035 * pool);
 
   if (time !== 0 && Number.isFinite(time)) {
     const clock = ((time % CLOCK_SECONDS) / CLOCK_SECONDS) * TAU;
-    const first = -3.7 * y + 1.5 * x + 1.15 * z;
-    const second = 1.55 * y - 2.4 * x + 2.1 * z;
-    const audible = Math.max(0, Math.min(1, listening));
-    // Two moving directions change the silhouette instead of translating it.
-    // Subtract their resting samples so time zero is the same still pose.
+    const energy = 1 + 0.28 * Math.max(0, Math.min(1, listening));
+    // The rounded edges trade volume out of phase. A softer current rolls
+    // over the rest of the surface, including its front and back.
+    const leftFlow = 0.093 * shoulder * swell(3 * clock, 0.35);
+    const tailFlow = 0.075 * tail * swell(3 * clock, -1.5);
+    const poolFlow = 0.1 * pool * swell(3 * clock, 3.12);
+    const crown = 0.042 * tip * swell(2 * clock, 0.56);
     const current =
-      (0.022 + audible * 0.009) *
-        (Math.sin(first + 3 * clock) - Math.sin(first)) +
-      0.009 * (Math.sin(second - 5 * clock) - Math.sin(second));
-    px = px * (1 + current) + 0.026 * tip * Math.sin(2 * clock);
-    py += 0.025 * y * Math.sin(3 * clock) + 0.32 * y * current;
-    pz *= 1 + current * 0.86;
+      0.022 * swell(4 * clock, -2.8 * y + 1.8 * x + 1.28 * z) +
+      0.011 * swell(-5 * clock, 2 * y - 2.45 * x + 1.6 * z);
+    px +=
+      energy * (-leftFlow - 0.48 * tailFlow + poolFlow + crown + x * current);
+    py +=
+      energy *
+      (0.56 * leftFlow - tailFlow - 0.42 * poolFlow + crown + y * current);
+    pz += energy * z * (current + 0.34 * (leftFlow + tailFlow + poolFlow));
   }
 
   if (ripple && ripple.age >= 0 && ripple.age < FIN_RIPPLE_SECONDS) {

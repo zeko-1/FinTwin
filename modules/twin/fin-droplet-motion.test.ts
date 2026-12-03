@@ -23,6 +23,32 @@ function alongFront(distance: number): Direction {
   return [Math.sqrt(1 - z * z), 0, z];
 }
 
+function onRing(y: number, angle: number): Direction {
+  const radius = Math.sqrt(1 - y * y);
+  return [radius * Math.cos(angle), y, radius * Math.sin(angle)];
+}
+
+type ModelPoint = ReturnType<typeof point>;
+
+function distance(a: ModelPoint, b: ModelPoint) {
+  return Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z);
+}
+
+function sectionAsymmetry(y: number) {
+  // Opposite points on any centrally symmetric section share a midpoint.
+  // Differences here can't be explained by shifting/tilting the entire body.
+  const centers = [0, Math.PI / 4, Math.PI / 2, (3 * Math.PI) / 4].map(
+    (angle) => {
+      const a = point(onRing(y, angle));
+      const b = point(onRing(y, angle + Math.PI));
+      return { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, z: (a.z + b.z) / 2 };
+    },
+  );
+  return Math.max(
+    ...centers.flatMap((a) => centers.map((b) => distance(a, b))),
+  );
+}
+
 const frontHit = { x: 0, y: 0, z: 1, strength: 1 };
 
 function signedRipple(distance: number, age: number) {
@@ -34,8 +60,12 @@ function signedRipple(distance: number, age: number) {
 
 describe("Fin water droplet deformation", () => {
   it("builds a genuinely deep body that widens below the face and bends to the right at its tip", () => {
-    expect(point([0, 1, 0])).toEqual({ x: 0.19, y: 1.15, z: 0 });
-    expect(point([0, -1, 0]).y).toBeCloseTo(-0.92);
+    const tip = point([0, 1, 0]);
+    expect(tip.x).toBeGreaterThan(0.1);
+    expect(tip.y).toBeGreaterThan(1.06);
+    const bottom = point([0, -1, 0]);
+    expect(bottom.y).toBeLessThan(-0.88);
+    expect(bottom.y).toBeGreaterThan(-1.06);
     const radius = Math.sqrt(1 - 0.36 ** 2);
     expect(point([radius, -0.36, 0]).x).toBeGreaterThan(0.86);
     expect(point([radius, 0.36, 0]).x).toBeLessThan(0.78);
@@ -46,11 +76,50 @@ describe("Fin water droplet deformation", () => {
     expect(front.z).toBeLessThan(point([1, 0, 0]).x);
   });
 
-  it("leaves a deterministic static pose at time zero while idle motion changes the silhouette", () => {
+  it("has an irregular shoulder and belly even when its body is at rest", () => {
+    expect(
+      Math.max(...[0.33, 0.48, 0.62].map(sectionAsymmetry)),
+    ).toBeGreaterThan(0.025);
+    expect(
+      Math.max(...[-0.24, -0.42, -0.56].map(sectionAsymmetry)),
+    ).toBeGreaterThan(0.032);
+  });
+
+  it("simultaneously stretches and contracts different local surface regions while idle without a pointer", () => {
+    const patches = [
+      [onRing(0.46, Math.PI), onRing(0.61, Math.PI)],
+      [onRing(0.37, 0), onRing(0.57, 0)],
+      [onRing(-0.54, 0), onRing(-0.31, 0)],
+      [onRing(-0.47, Math.PI), onRing(-0.24, Math.PI)],
+      [onRing(-0.55, Math.PI / 2), onRing(-0.22, Math.PI / 2)],
+      [onRing(-0.55, -Math.PI / 2), onRing(-0.22, -Math.PI / 2)],
+    ] as const;
+    const resting = patches.map(([a, b]) => distance(point(a), point(b)));
+    const changes = [0.18, 0.45, 0.75, 1.1, 1.4, 2, 2.45].map((time) =>
+      patches.map(
+        ([a, b], i) =>
+          distance(point(a, time), point(b, time)) / resting[i] - 1,
+      ),
+    );
+    const concurrentMotion = changes.map((frame) =>
+      Math.min(-Math.min(...frame), Math.max(...frame)),
+    );
+    expect(Math.max(...concurrentMotion)).toBeGreaterThan(0.012);
+    const earlySpread = changes
+      .slice(0, 3)
+      .map((frame) => Math.max(...frame) - Math.min(...frame));
+    expect(Math.max(...earlySpread)).toBeGreaterThan(0.05);
+  });
+
+  it("leaves the reduced-motion input in a deterministic still pose without affecting the idle/listening animation", () => {
     const a = [0.8, -0.48, 0.36] as const;
     const b = [-0.6, 0, 0.8] as const;
     const width = (time: number) => point(a, time).x - point(b, time).x;
-    expect(point(a, 0, 1)).toEqual(point(a));
+    for (const direction of [a, b, onRing(0.5, 0), onRing(-0.5, Math.PI)]) {
+      const still = point(direction, 0, 0, null);
+      for (const listening of [0, 0.5, 1])
+        expect(point(direction, 0, listening, null)).toEqual(still);
+    }
     expect(Math.abs(width(0.95) - width(0))).toBeGreaterThan(0.012);
     expect(point(a, 0.95, 1)).not.toEqual(point(a, 0.95, 0));
     expect(point(a, 15.125, 1)).toEqual(point(a, 3.125, 1));
