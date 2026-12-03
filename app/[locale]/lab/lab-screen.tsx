@@ -7,19 +7,17 @@ import { useStore } from "zustand";
 import type { AppLocale } from "@/app/locales";
 import { formatSar, halalasToSar } from "@/modules/cash-engine/money";
 import { LabComparison } from "@/modules/cash-lab/comparison";
-import { NextStepCard } from "@/modules/cash-lab/next-step-card";
 import type { Snapshot } from "@/modules/schemas";
 import { storageForSession, type StorageAdapter } from "@/modules/storage";
 import { monthLabel } from "../dashboard/labels";
-import { ReportDownload } from "../report-download";
-import { ReportPlanStats } from "../report-plan-stats";
 import { parseDraft, receiptFields, type LabDraft } from "./draft";
-import { ManualForm } from "./manual-form";
+import { ManualForm, openManualPanel } from "./manual-form";
 import {
   loadLabSnapshot,
   runLabPreview,
   type LabPreviewStorage,
 } from "./preview";
+import { LabResultSummary } from "./result-summary";
 import { SaveDecision } from "./save-decision";
 import { TwinPanel } from "./twin-panel";
 import {
@@ -56,7 +54,6 @@ export function LabScreen({
 }) {
   const t = useTranslations("lab");
   const shared = useTranslations("data");
-  const report = useTranslations("report");
   const [state, setState] = useState<Load>({ kind: "loading" });
   const [attempt, setAttempt] = useState(0);
   const [store] = useState(access ? createLabWorkspace : getLabWorkspace);
@@ -206,8 +203,7 @@ export function LabScreen({
       ...active.draft,
       purchase: { ...active.draft.purchase, month: value },
     });
-    const purchase = document.getElementById("lab-manual-purchase");
-    if (purchase instanceof HTMLDetailsElement) purchase.open = true;
+    const purchase = openManualPanel("purchase");
     const target =
       purchase?.querySelector("summary") ??
       document.getElementById("lab-form-heading");
@@ -283,30 +279,11 @@ export function LabScreen({
               !dirty && !busy && draft.movable ? reviewPurchase : undefined
             }
           />
-          <div className="lab-result-summary">
-            <NextStepCard
-              run={run}
-              money={money}
-              allowRemoteExplanation={allowRemoteExplanation}
-            />
-            <section
-              className="lab-card lab-result-report"
-              aria-labelledby="lab-report-heading"
-            >
-              <h2 id="lab-report-heading">{report("title")}</h2>
-              <ReportPlanStats run={run} locale={locale} />
-              {access ? (
-                <p className="lab-report-hint">{report("saveToDownload")}</p>
-              ) : (
-                <ReportDownload
-                  key={run.id}
-                  locale={locale}
-                  runId={run.id}
-                  from="lab"
-                />
-              )}
-            </section>
-          </div>
+          <LabResultSummary
+            key={run.id}
+            {...{ locale, run, money, allowRemoteExplanation }}
+            signedIn={!!access}
+          />
           <SaveDecision
             key={run.id}
             locale={locale}

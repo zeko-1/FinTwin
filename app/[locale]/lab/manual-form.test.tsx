@@ -12,7 +12,7 @@ import {
   type DraftErrors,
   type LabDraft,
 } from "./draft";
-import { ManualForm, revealManualErrors } from "./manual-form";
+import { ManualForm, openManualPanel, revealManualErrors } from "./manual-form";
 
 const require = createRequire(import.meta.url);
 const { renderToStaticMarkup } = require("react-dom/server") as {
@@ -48,7 +48,16 @@ describe("Cash Lab manual input categories", () => {
     (locale) => {
       const html = render(locale, blankDraft());
       const messages = locale === "ar" ? ar : en;
-      const details = html.match(/<details\b[^>]*>/g) ?? [];
+      const [outer, ...details] = html.match(/<details\b[^>]*>/g) ?? [];
+      expect(outer).toContain('id="lab-manual"');
+      expect(outer).not.toMatch(/\bopen\b/);
+      expect(html).toContain(
+        `id="lab-manual"><summary id="lab-form-heading"><span>${messages.lab.form.title}</span>`,
+      );
+      expect(html.match(/<form\b/gu)).toHaveLength(1);
+      expect(html.indexOf("<form")).toBeGreaterThan(
+        html.indexOf('id="lab-manual"'),
+      );
       const categories = [
         ["receipt", messages.lab.form.receipt],
         ["hiring", messages.lab.form.hiring],
@@ -64,6 +73,8 @@ describe("Cash Lab manual input categories", () => {
       }
       expect(html).toContain(messages.lab.form.loadSample);
       expect(html).toContain(messages.lab.form.confirm);
+      expect(html).toMatch(/<button\b[^>]*type="submit"[^>]*disabled=""/u);
+      expect(html).toContain(messages.lab.form.run);
     },
   );
 
@@ -93,21 +104,47 @@ describe("Cash Lab manual input categories", () => {
     expect(filled).not.toContain("data-lab-add-purchase");
   });
 
-  it("opens all invalid categories before focusing the first error and can reopen them on retry", () => {
+  it("opens the full form and receipt category for a receipt shortcut", () => {
+    const receipt = { open: false };
+    const manual = {
+      open: false,
+      querySelector: vi.fn(() => {
+        expect(manual.open).toBe(true);
+        return receipt;
+      }),
+    };
+    const querySelector = vi.fn(() => manual);
+    vi.stubGlobal("document", { querySelector });
+    try {
+      expect(openManualPanel("receipt")).toBe(receipt);
+      expect(querySelector).toHaveBeenCalledWith("details#lab-manual");
+      expect(manual.querySelector).toHaveBeenCalledWith(
+        "details#lab-manual-receipt",
+      );
+      expect(receipt.open).toBe(true);
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it("opens the form and all invalid categories before focusing the first error and can reopen them on retry", () => {
+    const manual = { open: false };
     const receipt = { open: false };
     const purchase = { open: false };
     const focus = vi.fn(() => {
-      expect(receipt.open && purchase.open).toBe(true);
+      expect(manual.open && receipt.open && purchase.open).toBe(true);
     });
     const fields = [
       { closest: () => receipt, focus },
       { closest: () => purchase, focus: vi.fn() },
     ];
     const form = {
+      closest: () => manual,
       querySelectorAll: () =>
         Object.assign(fields, { item: (index: number) => fields[index] }),
     } as unknown as HTMLFormElement;
     revealManualErrors(form);
+    manual.open = false;
     receipt.open = false;
     revealManualErrors(form);
     expect(focus).toHaveBeenCalledTimes(2);

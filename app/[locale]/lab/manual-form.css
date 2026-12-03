@@ -5,6 +5,16 @@
   background: var(--ft-glass-inset, #c3afa0);
 }
 
+.lab-card.lab-manual {
+  padding: 0;
+}
+
+.lab-manual > .lab-form {
+  padding: 0.85rem clamp(0.9rem, 2vw, 1.2rem);
+  border-block-start: 1px solid var(--lab-border);
+}
+
+.lab-manual > summary,
 .lab-category > summary {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
@@ -17,14 +27,28 @@
   list-style: none;
 }
 
+.lab-manual > summary {
+  padding: 0.65rem clamp(0.9rem, 2vw, 1.2rem);
+  font-size: var(--ft-type-section, 1rem);
+  font-weight: 720;
+}
+
+.lab-manual[open] > summary {
+  border-end-start-radius: 0;
+  border-end-end-radius: 0;
+}
+
+.lab-manual > summary::-webkit-details-marker,
 .lab-category > summary::-webkit-details-marker {
   display: none;
 }
 
+.lab-manual > summary:hover,
 .lab-category > summary:hover {
   background: rgb(255 255 255 / 15%);
 }
 
+.lab-manual > summary:focus-visible,
 .lab-category > summary:focus-visible {
   outline: 2px solid currentColor;
   outline-offset: 2px;
@@ -51,6 +75,7 @@
   block-size: 1.1rem;
 }
 
+.lab-manual[open] > summary .lab-category-chevron,
 .lab-category[open] > summary .lab-category-chevron {
   transform: rotate(180deg);
 }

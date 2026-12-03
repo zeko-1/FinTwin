@@ -1,0 +1,93 @@
+.lab-summary-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 21rem), 1fr));
+  align-items: start;
+  gap: 0.85rem;
+}
+
+.lab-summary-grid:not(:has(> [open])) {
+  align-items: stretch;
+}
+
+.lab-summary-grid .lab-summary-card {
+  padding: 0;
+}
+
+.lab-summary-grid:not(:has(> [open])) > .lab-summary-card {
+  display: flex;
+  flex-direction: column;
+}
+
+.lab-summary-toggle {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 1em;
+  grid-template-areas: "label chevron" "preview chevron";
+  align-content: center;
+  flex: 1;
+  gap: 0.15rem 0.65rem;
+  min-block-size: 4.45rem;
+  padding-block: 0.6rem;
+  padding-inline: clamp(0.8rem, 2vw, 1rem);
+  border-radius: inherit;
+  cursor: pointer;
+  list-style: none;
+}
+
+.lab-summary-toggle::-webkit-details-marker {
+  display: none;
+}
+
+.lab-summary-toggle::after {
+  content: "";
+  grid-area: chevron;
+  place-self: center;
+  inline-size: 0.5em;
+  block-size: 0.5em;
+  border: solid currentColor;
+  border-width: 0 2px 2px 0;
+  transform: translateY(-20%) rotate(45deg);
+}
+
+.lab-summary-card[open] > .lab-summary-toggle::after {
+  transform: translateY(20%) rotate(225deg);
+}
+
+.lab-summary-label {
+  grid-area: label;
+  color: var(--lab-muted);
+  font-size: var(--ft-type-caption, 0.82rem);
+  font-weight: 680;
+}
+
+.lab-summary-preview {
+  grid-area: preview;
+  overflow-wrap: anywhere;
+  font-size: var(--ft-type-section, 1rem);
+  font-weight: 730;
+}
+
+.lab-summary-preview[data-hold] {
+  color: var(--lab-red);
+}
+
+.lab-summary-toggle:hover .lab-summary-preview {
+  text-decoration: underline;
+  text-underline-offset: 0.17em;
+}
+
+.lab-summary-card:not([open]) > .lab-summary-body {
+  display: none;
+}
+
+.lab-summary-card[open] > .lab-summary-body {
+  display: grid;
+  gap: 0.5rem;
+  min-inline-size: 0;
+  border-block-start: 1px solid var(--lab-border);
+  padding-block: 0.65rem 0.85rem;
+  padding-inline: clamp(0.8rem, 2vw, 1rem);
+}
+
+.lab-summary-grid .lab-next-detail {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
+}

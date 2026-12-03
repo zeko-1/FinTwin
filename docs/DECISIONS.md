@@ -240,6 +240,11 @@ Purpose: record anything that deviates from, or is not covered by, `PRD.md`, `AR
 
 - Requested on 2026-12-03. Show the tanks or equivalent 2D chart before the purchase alternatives. Remove the separate projection-month button row. Keep six-month playback and direct month selection via the existing balances table and 2D chart.
 
+### D-040: Compact Lab disclosures and tank loading
+
+- Requested on 2026-12-03. Reserve the tank space during setup instead of briefly showing the 2D chart on a supported desktop. Retain the chart for compact screens and when the tank view cannot be shown.
+- Collapse the entire manual form by default, opening it for direct links or a relevant validation error. Give the next-step and report panels equal compact headers at rest and reveal their full content on demand. Keep PDF, saving, and simulation behavior unchanged.
+
 ## Pending human decisions (record the answer here)
 
 - **Production data region:** pending selection before creating the project. Sydney (`ap-southeast-2`) is approved for fictional tests only.

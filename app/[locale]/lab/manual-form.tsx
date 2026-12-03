@@ -51,11 +51,7 @@ export function ManualForm({
   ).length;
 
   useLayoutEffect(() => {
-    if (!openReceipt) return;
-    const receipt = formRef.current?.querySelector<HTMLDetailsElement>(
-      "#lab-manual-receipt",
-    );
-    if (receipt) receipt.open = true;
+    if (openReceipt) openManualPanel("receipt");
   }, [openReceipt, draft.receiptId]);
 
   useLayoutEffect(() => {
@@ -145,22 +141,17 @@ export function ManualForm({
     </div>
   );
 
-  return (
+  const form = (
     <form
       ref={formRef}
-      className="lab-card lab-form"
+      className="lab-form"
       noValidate
       onSubmit={onRun}
       aria-labelledby="lab-form-heading"
     >
       <fieldset disabled={busy} className="lab-form-body">
         <div className="lab-heading-row">
-          <div>
-            <h2 id="lab-form-heading" tabIndex={-1}>
-              {t("form.title")}
-            </h2>
-            <p>{t("form.intro")}</p>
-          </div>
+          <p>{t("form.intro")}</p>
           {showSample && (
             <button
               className="lab-button lab-secondary"
@@ -443,6 +434,16 @@ export function ManualForm({
       </fieldset>
     </form>
   );
+
+  return (
+    <details className="lab-card lab-manual" id="lab-manual">
+      <summary id="lab-form-heading">
+        <span>{t("form.title")}</span>
+        <ManualChevron />
+      </summary>
+      {form}
+    </details>
+  );
 }
 
 function ManualCategory({
@@ -465,21 +466,7 @@ function ManualCategory({
           </span>
           <span className="lab-category-brief">{brief}</span>
         </span>
-        <svg
-          className="lab-category-chevron"
-          viewBox="0 0 16 16"
-          fill="none"
-          aria-hidden="true"
-          focusable="false"
-        >
-          <path
-            d="m4 6 4 4 4-4"
-            stroke="currentColor"
-            strokeWidth="1.5"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          />
-        </svg>
+        <ManualChevron />
       </summary>
       <fieldset className="lab-panel" aria-labelledby={`${id}-title`}>
         {children}
@@ -488,7 +475,43 @@ function ManualCategory({
   );
 }
 
+function ManualChevron() {
+  return (
+    <svg
+      className="lab-category-chevron"
+      viewBox="0 0 16 16"
+      fill="none"
+      aria-hidden="true"
+      focusable="false"
+    >
+      <path
+        d="m4 6 4 4 4-4"
+        stroke="currentColor"
+        strokeWidth="1.5"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
+export function openManualPanel(category?: "receipt" | "purchase") {
+  const manual =
+    document.querySelector<HTMLDetailsElement>("details#lab-manual");
+  if (!manual) return null;
+  manual.open = true;
+  if (!category) return manual;
+  const panel = manual.querySelector<HTMLDetailsElement>(
+    `details#lab-manual-${category}`,
+  );
+  if (!panel) return manual;
+  panel.open = true;
+  return panel;
+}
+
 export function revealManualErrors(form: HTMLFormElement) {
+  const manual = form.closest<HTMLDetailsElement>("details#lab-manual");
+  if (manual) manual.open = true;
   const fields = form.querySelectorAll<HTMLElement>(
     "[aria-invalid='true'], .lab-error[tabindex='-1']",
   );

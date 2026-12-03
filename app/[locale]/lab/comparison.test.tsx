@@ -162,7 +162,7 @@ describe("Cash Lab comparison from the stored run", () => {
   });
 
   it.each(["ar", "en"] as const)(
-    "renders the accessible chart and table without WebGL in %s",
+    "reserves the tank stage without flashing a chart and renders the accessible table in %s",
     (locale) => {
       const copy = locale === "ar" ? ar : en;
       const html = render(locale, run, "minimum");
@@ -170,7 +170,9 @@ describe("Cash Lab comparison from the stored run", () => {
       expect(html).toContain(formatSar(5_800_000, locale));
       expect(html).toContain(formatSar(10_800_000, locale));
       expect(html).toContain(formatSar(10_000_000, locale));
-      expect(html).toContain(copy.lab.result.chartLabel);
+      expect(html).toContain('data-tank-state="checking"');
+      expect(html).toContain(copy.lab.result.loadingTanks);
+      expect(html).not.toContain(copy.lab.result.chartLabel);
       expect(html).toContain(copy.dashboard.tableTitle);
       expect(html).toContain(
         `aria-pressed="true">${copy.lab.result.showMinimum}`,

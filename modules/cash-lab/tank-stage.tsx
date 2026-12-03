@@ -15,6 +15,7 @@ import { comparisonView, type ComparisonMode } from "./comparison-view";
 const TankCanvas = dynamic(() => import("./tank-canvas"), { ssr: false });
 
 const WIDE_TANK_QUERY = "(min-width: 768px)";
+const TANK_READY_TIMEOUT_MS = 10_000;
 type TankDisplay = "checking" | "compact" | "available" | "unavailable";
 
 export function canRenderTanks(createCanvas: () => HTMLCanvasElement) {
@@ -102,40 +103,62 @@ export function TankStage({
     };
   }, [canCompare]);
 
-  if (!view?.compared) return fallback;
-  const showScene = mode.display === "available" && !failed;
-  const fallbackMessage =
+  const status =
     mode.display === "compact"
-      ? "fallbackCompact"
+      ? "compact"
       : mode.display === "unavailable" || failed
-        ? "fallbackUnavailable"
-        : null;
-  return (
-    <div className="lab-stage-visual">
-      {fallbackMessage && (
+        ? "unavailable"
+        : mode.display === "checking"
+          ? "checking"
+          : ready
+            ? "ready"
+            : "loading";
+
+  useEffect(() => {
+    if (!canCompare || status !== "loading") return;
+    // A renderer may load without ever committing its initial WebGL viewport.
+    const timeout = window.setTimeout(onUnavailable, TANK_READY_TIMEOUT_MS);
+    return () => window.clearTimeout(timeout);
+  }, [canCompare, status, onUnavailable]);
+
+  if (!view?.compared) return fallback;
+  if (status === "compact" || status === "unavailable")
+    return (
+      <div className="lab-stage-visual" data-tank-state={status}>
         <p className="lab-stage-notice" role="status">
-          {t(fallbackMessage)}
+          {t(status === "compact" ? "fallbackCompact" : "fallbackUnavailable")}
         </p>
-      )}
-      {(!showScene || !ready) && fallback}
-      {showScene && (
-        <div
-          className={`lab-tank-stage${ready ? "" : " lab-tank-pending"}`}
-          aria-hidden="true"
-          data-tank-ready={ready}
-        >
-          <TankBoundary onUnavailable={onUnavailable}>
-            <TankCanvas
-              tested={view.tested.fill}
-              alternative={view.compared.fill}
-              reserve={view.reserveFill}
-              rtl={rtl}
-              reducedMotion={mode.reducedMotion}
-              {...{ onReady, onUnavailable }}
-            />
-          </TankBoundary>
-        </div>
-      )}
+        {fallback}
+      </div>
+    );
+
+  const visible = status === "ready";
+  return (
+    <div className="lab-stage-visual" data-tank-state={status}>
+      <div className="lab-tank-stage" data-tank-ready={visible}>
+        {!visible && (
+          <p className="lab-tank-loading" role="status">
+            {t("loadingTanks")}
+          </p>
+        )}
+        {status !== "checking" && (
+          <div
+            className={`lab-tank-canvas${visible ? "" : " lab-tank-pending"}`}
+            aria-hidden="true"
+          >
+            <TankBoundary onUnavailable={onUnavailable}>
+              <TankCanvas
+                tested={view.tested.fill}
+                alternative={view.compared.fill}
+                reserve={view.reserveFill}
+                rtl={rtl}
+                reducedMotion={mode.reducedMotion}
+                {...{ onReady, onUnavailable }}
+              />
+            </TankBoundary>
+          </div>
+        )}
+      </div>
     </div>
   );
 }

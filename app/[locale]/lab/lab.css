@@ -521,6 +521,7 @@
   color: #e7d5c6;
 }
 .lab-tank-stage {
+  position: relative;
   inline-size: 100%;
   block-size: clamp(15rem, 31vw, 26rem);
   background: radial-gradient(
@@ -533,16 +534,29 @@
   overflow: hidden;
   margin-block-start: 0.36rem;
 }
+.lab-tank-canvas {
+  inline-size: 100%;
+  block-size: 100%;
+}
 .lab-tank-pending {
-  position: absolute;
   visibility: hidden;
   pointer-events: none;
-  inset-inline: 0;
-  inset-block-start: 0;
 }
-.lab-stage:has([data-tank-ready="true"]) .lab-mins {
-  max-inline-size: 65%;
-  margin-inline: auto;
+.lab-tank-loading {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 0.8rem;
+  color: #f4e9dc;
+  font-size: var(--ft-type-caption, 0.8125rem);
+  text-align: center;
+}
+@media (min-width: 768px) {
+  .lab-stage:has(.lab-tank-stage) .lab-mins {
+    max-inline-size: 65%;
+    margin-inline: auto;
+  }
 }
 .lab-timeline-toolbar {
   display: flex;
@@ -657,19 +671,6 @@
 .lab-next {
   display: grid;
   gap: 0.4rem;
-}
-.lab-result-summary {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 21rem), 1fr));
-  align-items: start;
-  gap: 0.85rem;
-}
-.lab-result-summary .lab-next-detail {
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
-}
-.lab-result-report {
-  display: grid;
-  gap: 0.55rem;
 }
 .lab-report-hint {
   font-size: var(--ft-type-caption);

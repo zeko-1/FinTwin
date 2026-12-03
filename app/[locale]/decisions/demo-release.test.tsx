@@ -175,7 +175,9 @@ it("reopens the manual 2D demo, appends a reviewed rerun, and downloads unchange
         chooseAlternative={vi.fn()}
       />,
     );
-    expect(comparison).toContain(translate("lab.result.chartLabel"));
+    expect(comparison).toContain('data-tank-state="checking"');
+    expect(comparison).toContain(translate("lab.result.loadingTanks"));
+    expect(comparison).not.toContain(translate("lab.result.chartLabel"));
     expect(comparison).toContain(translate("dashboard.tableTitle"));
     expect(comparison).not.toContain("<canvas");
     const decision = render(

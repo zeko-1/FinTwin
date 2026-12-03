@@ -562,6 +562,7 @@
     "result": {
       "title": "Plan comparison",
       "chartLabel": "Chart of projected month-end balances",
+      "loadingTanks": "Preparing the tanks…",
       "fallbackCompact": "2D view for narrow windows. To see the tanks, open the Lab in a wider window.",
       "fallbackUnavailable": "The tanks could not start in this browser. You can still compare plans using the chart and table.",
       "minimum": "Lowest projected month-end balance across six months",
@@ -644,6 +645,7 @@
   },
   "report": {
     "title": "Cash decision report",
+    "summary": "Projected balances and PDF",
     "saveToDownload": "Save the decision to download the report.",
     "download": "Download PDF report",
     "preparing": "Preparing report…",

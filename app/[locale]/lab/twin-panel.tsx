@@ -13,6 +13,7 @@ import {
 } from "@/modules/twin/parse-contract";
 import { VoiceInput } from "@/modules/twin/voice-input";
 import type { LabDraft } from "./draft";
+import { openManualPanel } from "./manual-form";
 import {
   availableTwinExamples,
   reviewTwinProposal,
@@ -28,15 +29,17 @@ import "./twin-composer.css";
 type Store = ReturnType<typeof getLabWorkspace>;
 type TwinNotice = { accepted: boolean; accept: () => Promise<boolean> };
 
+export function openTwinManual() {
+  openManualPanel();
+  document.getElementById("lab-form-heading")?.focus({ preventScroll: true });
+}
+
 export function openTwinPurchaseAmount() {
-  const purchase = document.querySelector<HTMLDetailsElement>(
-    "details#lab-manual-purchase",
-  );
+  const purchase = openManualPanel("purchase");
   if (!purchase) {
     document.getElementById("lab-form-heading")?.focus();
     return;
   }
-  purchase.open = true;
   const target =
     purchase.querySelector<HTMLElement>("[data-lab-purchase-amount]:enabled") ??
     purchase.querySelector<HTMLElement>("[data-lab-add-purchase]:enabled") ??
@@ -82,7 +85,12 @@ function TwinNoticeForm({ accept }: { accept: TwinNotice["accept"] }) {
           >
             {t("notice.accept")}
           </button>
-          <a href="#lab-form-heading" className="lab-button lab-secondary">
+          <a
+            href="#lab-form-heading"
+            className="lab-button lab-secondary"
+            aria-controls="lab-manual"
+            onClick={openTwinManual}
+          >
             {t("manual")}
           </a>
           <p role="status">{saving ? t("notice.saving") : null}</p>
@@ -394,7 +402,12 @@ export function TwinPanel({
               {t("cancel")}
             </button>
           )}
-          <a href="#lab-form-heading" className="lab-button lab-secondary">
+          <a
+            href="#lab-form-heading"
+            className="lab-button lab-secondary"
+            aria-controls="lab-manual"
+            onClick={openTwinManual}
+          >
             {t("manual")}
           </a>
           {pending && <p role="status">{t("working")}</p>}

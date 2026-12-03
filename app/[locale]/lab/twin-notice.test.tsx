@@ -7,7 +7,11 @@ import { DEMO_DISTRIBUTOR_SNAPSHOT } from "@/fixtures/saudi-distributor";
 import ar from "@/messages/ar.json";
 import en from "@/messages/en.json";
 import { formatSar } from "@/modules/cash-engine/money";
-import { openTwinPurchaseAmount, TwinPanel } from "./twin-panel";
+import {
+  openTwinManual,
+  openTwinPurchaseAmount,
+  TwinPanel,
+} from "./twin-panel";
 import { startTwinContext, type TwinState } from "./twin-flow";
 import { newWorkspace } from "./workspace";
 
@@ -84,6 +88,7 @@ describe.each(["ar", "en"] as const)("Cash Twin consent (%s)", (locale) => {
     expect(html).toContain(copy.notice.optional);
     expect(html).toContain(copy.notice.accept);
     expect(html).toContain('href="#lab-form-heading"');
+    expect(html).toContain('aria-controls="lab-manual"');
     expect(html).toContain(copy.manual);
     expect(html).not.toContain("<textarea");
     expect(html).not.toContain("lab-voice");
@@ -113,6 +118,7 @@ describe.each(["ar", "en"] as const)("Cash Twin consent (%s)", (locale) => {
     expect(html).toMatch(/<textarea\b[^>]*\brows="4"/u);
     expect(html).toContain(copy.voice.notice);
     expect(html).toContain('href="#lab-form-heading"');
+    expect(html).toContain('aria-controls="lab-manual"');
     expect(html).toContain(copy.manual);
   });
 
@@ -240,14 +246,30 @@ describe.each(["ar", "en"] as const)("Cash Twin consent (%s)", (locale) => {
   );
 });
 
-describe("manual purchase amount shortcut", () => {
+describe("manual disclosure shortcuts", () => {
+  it("opens the form from the Manual link before focusing its summary", () => {
+    const manual = { open: false };
+    const focus = vi.fn(() => expect(manual.open).toBe(true));
+    const getElementById = vi.fn(() => ({ focus }));
+    const querySelector = vi.fn(() => manual);
+    vi.stubGlobal("document", { querySelector, getElementById });
+    try {
+      openTwinManual();
+      expect(querySelector).toHaveBeenCalledWith("details#lab-manual");
+      expect(getElementById).toHaveBeenCalledWith("lab-form-heading");
+      expect(focus).toHaveBeenCalledWith({ preventScroll: true });
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
   const targets = [
     "[data-lab-purchase-amount]:enabled",
     "[data-lab-add-purchase]:enabled",
     "summary",
   ];
   it.each(targets)(
-    "opens the purchase section and focuses %s before scrolling",
+    "opens the form and purchase section and focuses %s before scrolling",
     (selector) => {
       const panel = {
         open: false,
@@ -255,15 +277,23 @@ describe("manual purchase amount shortcut", () => {
           query === selector ? field : null,
         ),
       };
+      const manual = {
+        open: false,
+        querySelector: vi.fn(() => {
+          expect(manual.open).toBe(true);
+          return panel;
+        }),
+      };
       const field = {
-        focus: vi.fn(() => expect(panel.open).toBe(true)),
+        focus: vi.fn(() => expect(manual.open && panel.open).toBe(true)),
         scrollIntoView: vi.fn(),
       };
-      const querySelector = vi.fn(() => panel);
+      const querySelector = vi.fn(() => manual);
       vi.stubGlobal("document", { querySelector });
       try {
         openTwinPurchaseAmount();
-        expect(querySelector).toHaveBeenCalledWith(
+        expect(querySelector).toHaveBeenCalledWith("details#lab-manual");
+        expect(manual.querySelector).toHaveBeenCalledWith(
           "details#lab-manual-purchase",
         );
         expect(panel.querySelector.mock.calls).toEqual(
