@@ -3,9 +3,14 @@ import { Color, DoubleSide } from "three";
 
 const vertexShader = /* glsl */ `
   varying vec2 paneUV;
+  varying vec3 paneNormal;
+  varying vec3 paneView;
   void main() {
     paneUV = uv;
-    gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+    paneNormal = normalize(normalMatrix * normal);
+    vec4 cameraPosition = modelViewMatrix * vec4(position, 1.0);
+    paneView = -cameraPosition.xyz;
+    gl_Position = projectionMatrix * cameraPosition;
   }
 `;
 
@@ -14,14 +19,18 @@ const fragmentShader = /* glsl */ `
   uniform vec3 gleam;
   uniform float transparency;
   varying vec2 paneUV;
+  varying vec3 paneNormal;
+  varying vec3 paneView;
   void main() {
-    vec2 rimDistance = abs(paneUV * 2.0 - 1.0);
-    float edge = max(pow(rimDistance.x, 9.0), pow(rimDistance.y, 20.0));
-    float diagonal = paneUV.x + 0.41 * paneUV.y;
-    float softVeil = exp(-pow(abs(diagonal - 0.54) * 6.7, 2.0));
-    float reflection = exp(-pow(abs(diagonal - 0.43) * 32.0, 2.0));
-    float shine = min(1.0, edge * 0.64 + softVeil * 0.26 + reflection * 0.17);
-    gl_FragColor = vec4(mix(tint, gleam, shine), transparency + shine * 0.16);
+    float facing = abs(dot(normalize(paneNormal), normalize(paneView)));
+    float fresnel = pow(1.0 - clamp(facing, 0.0, 1.0), 3.4);
+    vec2 boxEdge = abs(paneUV * 2.0 - 1.0);
+    float edge = max(pow(boxEdge.x, 16.0), pow(boxEdge.y, 22.0));
+    float sweep = paneUV.x + 0.24 * paneUV.y + 0.045 * sin(paneUV.y * 3.14);
+    float broad = exp(-pow(abs(sweep - 0.61) / 0.19, 2.0));
+    float highlight = exp(-pow(abs(sweep - 0.41) / 0.055, 2.0));
+    float reflection = clamp(0.22 * edge + broad * 0.15 + highlight * 0.11 + fresnel * 0.28, 0.0, 0.65);
+    gl_FragColor = vec4(mix(tint, gleam, reflection), transparency + edge * 0.12 + fresnel * 0.11 + reflection * 0.20);
     #include <colorspace_fragment>
   }
 `;

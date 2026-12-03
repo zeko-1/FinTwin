@@ -57,22 +57,22 @@ export default function TankCanvas({
       <TankViewport {...{ onReady, onUnavailable }} />
       <Environment resolution={128} frames={1} environmentIntensity={0.7}>
         <Lightformer
-          intensity={2.1}
-          color="#effaff"
+          intensity={1.85}
+          color="#f3efe6"
           position={[-3.8, 3.2, 4.2]}
           target={[0, 1.6, 0]}
           scale={[0.72, 5.2, 1]}
         />
         <Lightformer
-          intensity={1.65}
-          color="#c2e4ff"
+          intensity={1.45}
+          color="#afc6cc"
           position={[4.2, 3.1, -2.2]}
           target={[0, 1.52, 0]}
           scale={[1.05, 4.8, 1]}
         />
         <Lightformer
           intensity={1.35}
-          color="#f5fcff"
+          color="#f3efe6"
           position={[0, 5.4, 0.6]}
           target={[0, 1, 0]}
           scale={[6, 1.65, 1]}
@@ -80,13 +80,13 @@ export default function TankCanvas({
       </Environment>
       <ambientLight
         intensity={appearance === "dark" ? 0.9 : 1}
-        color="#d9edff"
+        color="#e2ebe1"
       />
-      <directionalLight position={[2, 5, 4]} intensity={1.75} color="#f1f9ff" />
+      <directionalLight position={[2, 5, 4]} intensity={1.35} color="#f3efe6" />
       <directionalLight
         position={[-4, 2.5, -4]}
-        intensity={1.1}
-        color="#8ec3fa"
+        intensity={0.72}
+        color="#bb8e68"
       />
       <TankGround
         palette={palette}

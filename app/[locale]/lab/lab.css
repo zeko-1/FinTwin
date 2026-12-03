@@ -552,7 +552,7 @@
     var(--lab-stage-mint)
   );
   --lab-stage-grid: color-mix(in srgb, var(--lab-stage-muted) 34%, transparent);
-  --lab-reserve: #6552a2;
+  --lab-reserve: #8b5a26;
   --lab-stage-rim: var(--ft-glass-outline, rgb(255 255 255 / 75%));
   --lab-stage-fill: color-mix(
     in srgb,
@@ -573,7 +573,7 @@
 }
 
 :root[data-ft-theme="dark"] .lab-stage {
-  --lab-reserve: #d8c7ff;
+  --lab-reserve: #d7a77c;
 }
 .lab-stage .lab-min-title {
   color: var(--lab-stage-muted);
@@ -845,9 +845,6 @@
 }
 .lab-insight[open] > summary::after {
   transform: translateY(20%) rotate(225deg);
-}
-.lab-insight > summary:hover {
-  background: var(--lab-blue-soft);
 }
 .lab-insight-title {
   font-size: var(--ft-type-caption, 0.8125rem);

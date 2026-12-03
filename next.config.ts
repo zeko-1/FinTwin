@@ -5,6 +5,7 @@ import { securityHeaders } from "./app/security";
 
 const config: NextConfig = {
   poweredByHeader: false,
+  devIndicators: false,
   async headers() {
     return [
       {
@@ -17,7 +18,7 @@ const config: NextConfig = {
     return [
       {
         source: "/",
-        destination: `/${routing.defaultLocale}`,
+        destination: `/${routing.defaultLocale}/welcome`,
         permanent: false,
       },
       {

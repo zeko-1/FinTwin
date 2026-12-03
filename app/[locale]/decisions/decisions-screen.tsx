@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { WorkspaceSkeleton } from "../workspace-skeleton";
 import { useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
@@ -145,7 +146,7 @@ export function DecisionsScreen({
     return (
       <section className="lab-card lab-state">
         {scenarios === null ? (
-          <p role="status">{loadingText}</p>
+          <WorkspaceSkeleton surface="decisions" label={loadingText} />
         ) : scenarios === "error" ? (
           loadError
         ) : (
@@ -206,7 +207,7 @@ export function DecisionsScreen({
           >
             <h2 id="dec-runs-heading">{t("history")}</h2>
             {runs === null ? (
-              <p role="status">{loadingText}</p>
+              <WorkspaceSkeleton surface="decisions" label={loadingText} />
             ) : runs === "error" ? (
               loadError
             ) : runs.length === 0 ? (
@@ -244,15 +245,15 @@ export function DecisionsScreen({
         />
       ) : runs !== "error" ? (
         <section className="lab-card lab-state">
-          <p role="status">
-            {!scenario
-              ? t(access ? "signedNotFound" : "notFound")
-              : runs === null
-                ? loadingText
-                : requestedRun
-                  ? t("missingRun")
-                  : t("noRuns")}
-          </p>
+          {scenario && runs === null ? (
+            <WorkspaceSkeleton surface="decisions" label={loadingText} />
+          ) : (
+            <p role="status">
+              {!scenario
+                ? t(access ? "signedNotFound" : "notFound")
+                : t(requestedRun ? "missingRun" : "noRuns")}
+            </p>
+          )}
           {scenario &&
             requestedRun &&
             Array.isArray(runs) &&

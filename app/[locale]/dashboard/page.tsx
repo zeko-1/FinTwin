@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { WorkspaceNavigation } from "../workspace-navigation";
 import { notFound } from "next/navigation";
 import { hasLocale, NextIntlClientProvider } from "next-intl";
 import {
@@ -38,10 +37,10 @@ export default async function DashboardPage({ params, searchParams }: Props) {
   setRequestLocale(locale);
   const [workspace, messages, t, data, onboarding, query] = await Promise.all([
     workspacePage(locale),
-    getMessages(),
-    getTranslations("dashboard"),
-    getTranslations("data"),
-    getTranslations("onboarding"),
+    getMessages({ locale }),
+    getTranslations({ locale, namespace: "dashboard" }),
+    getTranslations({ locale, namespace: "data" }),
+    getTranslations({ locale, namespace: "onboarding" }),
     searchParams,
   ]);
   const paths = authPaths(locale);
@@ -56,23 +55,9 @@ export default async function DashboardPage({ params, searchParams }: Props) {
   const company = workspace.mode === "signed-in" ? workspace.company : null;
   const readOnly =
     workspace.mode === "signed-in" && workspace.role === "viewer";
-  const label = company ? onboarding("openAccount") : data("navigation.home");
 
   return (
     <main className="site-width ft-workspace dash-workspace">
-      <WorkspaceNavigation
-        locale={locale}
-        current="dashboard"
-        signedIn={!!company}
-        label={data("navigation.title")}
-        labels={{
-          home: label,
-          dashboard: t("title"),
-          lab: data("navigation.lab"),
-          decisions: data("navigation.decisions"),
-          data: data("title"),
-        }}
-      />
       <div className="dash-content ft-stage">
         <div className="dash-intro">
           <div>

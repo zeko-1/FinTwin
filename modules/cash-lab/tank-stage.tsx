@@ -12,7 +12,10 @@ import {
 import type { RunResult } from "@/modules/schemas";
 import { comparisonView, type ComparisonMode } from "./comparison-view";
 
-const TankCanvas = dynamic(() => import("./tank-canvas"), { ssr: false });
+const TankCanvas = dynamic(
+  () => import("./tank-canvas").then(({ default: Canvas }) => Canvas),
+  { ssr: false },
+);
 
 const WIDE_TANK_QUERY = "(min-width: 768px)";
 const TANK_READY_TIMEOUT_MS = 10_000;

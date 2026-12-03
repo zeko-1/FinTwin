@@ -201,13 +201,12 @@ export function TankLiquid({
       <mesh ref={volume} geometry={walls} visible={false} renderOrder={2}>
         <meshPhysicalMaterial
           color={color}
-          roughness={0.29}
-          metalness={0.08}
-          clearcoat={0.72}
-          clearcoatRoughness={0.25}
-          flatShading
+          roughness={0.22}
+          metalness={0.02}
+          clearcoat={0.62}
+          clearcoatRoughness={0.21}
           transparent
-          opacity={0.66}
+          opacity={0.57}
           depthWrite={false}
         />
       </mesh>
@@ -220,8 +219,8 @@ export function TankLiquid({
         <planeGeometry args={[WIDTH, DEPTH, 30, 20]} />
         <meshPhysicalMaterial
           color={highlight}
-          roughness={0.26}
-          metalness={0.09}
+          roughness={0.17}
+          metalness={0.02}
           clearcoat={0.92}
           clearcoatRoughness={0.13}
           transparent

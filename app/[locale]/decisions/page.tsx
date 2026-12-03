@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { WorkspaceNavigation } from "../workspace-navigation";
 import { notFound } from "next/navigation";
 import { hasLocale, NextIntlClientProvider } from "next-intl";
 import {
@@ -36,10 +35,10 @@ export default async function DecisionsPage({ params }: Props) {
   setRequestLocale(locale);
   const [workspace, messages, t, data, onboarding] = await Promise.all([
     workspacePage(locale),
-    getMessages(),
-    getTranslations("decisions"),
-    getTranslations("data"),
-    getTranslations("onboarding"),
+    getMessages({ locale }),
+    getTranslations({ locale, namespace: "decisions" }),
+    getTranslations({ locale, namespace: "data" }),
+    getTranslations({ locale, namespace: "onboarding" }),
   ]);
   const paths = authPaths(locale);
   if (workspace.mode === "unavailable")
@@ -57,19 +56,6 @@ export default async function DecisionsPage({ params }: Props) {
   const signed = workspace.mode === "signed-in" ? workspace : null;
   return (
     <main className="site-width ft-workspace dash-workspace lab-workspace">
-      <WorkspaceNavigation
-        locale={locale}
-        current="decisions"
-        signedIn={!!signed}
-        label={data("navigation.title")}
-        labels={{
-          home: signed ? onboarding("openAccount") : data("navigation.home"),
-          dashboard: data("navigation.dashboard"),
-          lab: data("navigation.lab"),
-          decisions: t("title"),
-          data: data("title"),
-        }}
-      />
       <div className="dash-content ft-stage">
         <div className="dash-intro">
           <div>

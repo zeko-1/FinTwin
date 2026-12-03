@@ -13,7 +13,15 @@
     "switchLabel": "العربية",
     "openData": "Open Company Data"
   },
+  "welcome": {
+    "headline": "Test the decision before you spend",
+    "description": "See how purchases, hiring, and delayed payments could affect your company’s cash over the next six months."
+  },
   "auth": {
+    "previewHome": "Home",
+    "previewNavigation": "Page links",
+    "previewHeadline": "A clearer picture of your cash flow",
+    "previewCaption": "Cash planning for Saudi businesses",
     "title": "Sign in",
     "intro": "Sign in with your email address and password.",
     "signUpTitle": "Create an account",
@@ -242,6 +250,7 @@
       "manual": "Enter the balance and add receipts and payments."
     },
     "excel": {
+      "templateGuide": "How to fill the template",
       "upload": "Upload Excel",
       "drop": "Choose an .xlsx file or drop it here.",
       "reading": "Reading workbook…",
@@ -272,6 +281,8 @@
       }
     },
     "actions": {
+      "previousPage": "Previous",
+      "nextPage": "Next",
       "loadDemo": "Try sample data",
       "manual": "Manual entry",
       "add": "Add movement",
@@ -327,6 +338,8 @@
       "operations": "Operations"
     },
     "transactions": {
+      "pages": "Transaction pages",
+      "page": "{current} of {total}",
       "title": "Cash movements",
       "description": "Review and edit receipts and payments before saving.",
       "empty": "There are no movements in this draft. You can add one now.",
@@ -397,6 +410,12 @@
     "breach": "The projected balance at the end of {month} is the first below the reserve.",
     "drivers": "Contributing movements",
     "showBreachMonth": "Show this month’s details",
+    "quick": {
+      "title": "Quick overview",
+      "data": "Review cash and confirmed movements",
+      "lab": "See how a decision would affect cash",
+      "decisions": "Revisit saved comparisons and reports"
+    },
     "upcoming": "Upcoming movements",
     "selectedMonth": "Selected month · {month}",
     "receipts": "Receipts",

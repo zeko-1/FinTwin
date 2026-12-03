@@ -22,12 +22,14 @@
   align-items: center;
   min-block-size: 2.75rem;
   padding-inline: 0.8rem;
-  border: 1px solid #70584d;
-  border-radius: 0.5rem;
-  background: #cbbbab;
+  border: 1px solid var(--ft-glass-outline);
+  border-radius: 999px;
+  background: var(--ft-dock-surface);
+  color: var(--ft-ink);
 }
 .print-toolbar button {
-  background: #a5bcd6;
+  background: var(--ft-action);
+  color: var(--ft-action-ink);
   font-weight: 700;
 }
 .print-toolbar p {
@@ -35,7 +37,7 @@
   font-size: 0.8rem;
 }
 .print-toolbar :is(a, button):focus-visible {
-  outline: 2px solid #231815;
+  outline: 2px solid var(--ft-brand-ink);
   outline-offset: 3px;
 }
 

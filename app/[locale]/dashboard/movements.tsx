@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { displayTransactionLabel } from "@/fixtures/demo-label";
 import { useTranslations } from "next-intl";
 import type { AppLocale } from "@/app/locales";
 import { formatSar } from "@/modules/cash-engine/money";
@@ -41,11 +42,11 @@ export function Movements({
     >
       <div className="dash-section-heading">
         <h2 id="dash-upcoming-heading">{t("upcoming")}</h2>
+        <p className="dash-upcoming-month" aria-live="polite">
+          {t("selectedMonth", { month: selectedLabel })}
+        </p>
       </div>
       <div className="dash-month-detail" aria-live="polite">
-        <p>
-          <strong>{t("selectedMonth", { month: selectedLabel })}</strong>
-        </p>
         <dl className="dash-totals">
           <div>
             <dt>{t("receipts")}</dt>
@@ -67,7 +68,7 @@ export function Movements({
                 <summary>
                   <span>
                     <strong>
-                      <bdi>{row.label}</bdi>
+                      <bdi>{displayTransactionLabel(row, locale)}</bdi>
                     </strong>
                     <small>{shared(`values.${row.direction}`)}</small>
                   </span>
@@ -137,8 +138,13 @@ export function Movements({
               <li key={flag.transactionId}>
                 <strong>
                   <bdi>
-                    {records.get(flag.transactionId)?.label ??
-                      flag.transactionId}
+                    {displayTransactionLabel(
+                      records.get(flag.transactionId) ?? {
+                        label: flag.transactionId,
+                        source: "manual",
+                      },
+                      locale,
+                    )}
                   </bdi>
                 </strong>
                 <DateText value={flag.expectedDate} />

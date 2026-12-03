@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { WorkspaceNavigation } from "../workspace-navigation";
 import { notFound } from "next/navigation";
 import { hasLocale, NextIntlClientProvider } from "next-intl";
 import {
@@ -39,9 +38,9 @@ export default async function DataPage({
   setRequestLocale(locale);
   const [workspace, messages, t, onboarding] = await Promise.all([
     workspacePage(locale),
-    getMessages(),
-    getTranslations("data"),
-    getTranslations("onboarding"),
+    getMessages({ locale }),
+    getTranslations({ locale, namespace: "data" }),
+    getTranslations({ locale, namespace: "onboarding" }),
   ]);
   const paths = authPaths(locale);
   if (workspace.mode === "unavailable")
@@ -55,23 +54,9 @@ export default async function DataPage({
   const company = workspace.mode === "signed-in" ? workspace.company : null;
   const readOnly =
     workspace.mode === "signed-in" && workspace.role === "viewer";
-  const label = company ? onboarding("openAccount") : t("navigation.home");
 
   return (
     <main className="site-width ft-workspace data-workspace">
-      <WorkspaceNavigation
-        locale={locale}
-        current="data"
-        signedIn={!!company}
-        label={t("navigation.title")}
-        labels={{
-          home: label,
-          dashboard: t("navigation.dashboard"),
-          lab: t("navigation.lab"),
-          decisions: t("navigation.decisions"),
-          data: t("title"),
-        }}
-      />
       <div className="data-content ft-stage">
         <div className="data-intro">
           <div>

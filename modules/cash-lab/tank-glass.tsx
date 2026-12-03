@@ -16,9 +16,9 @@ const HEIGHT = TANK_TOP - TANK_BOTTOM;
 const CENTRE_Y = (TANK_TOP + TANK_BOTTOM) / 2;
 const HALF_W = TANK_WIDTH / 2;
 const HALF_D = TANK_DEPTH / 2;
-const EDGE = 0.074;
-const CORNER = 0.083;
-const INNER = 0.038;
+const EDGE = 0.041;
+const CORNER = 0.047;
+const INNER = 0.022;
 const FACES = [-1, 1] as const;
 
 export function TankGlass({
@@ -84,7 +84,7 @@ export function TankGlass({
               <TankPane
                 tint={palette.glass}
                 gleam={palette.gleam}
-                transparency={front ? 0.1 : 0.045}
+                transparency={front ? 0.072 : 0.026}
               />
             </mesh>
             <mesh
@@ -96,7 +96,7 @@ export function TankGlass({
               <TankPane
                 tint={nearSide ? palette.rim : palette.glass}
                 gleam={palette.gleam}
-                transparency={nearSide ? 0.14 : 0.045}
+                transparency={nearSide ? 0.096 : 0.028}
               />
             </mesh>
 
@@ -114,12 +114,12 @@ export function TankGlass({
                 />
                 <Glint
                   position={[0, y + EDGE / 2, face * (HALF_D - INNER)]}
-                  size={[TANK_WIDTH - 0.12, 0.018, 0.019]}
+                  size={[TANK_WIDTH - 0.12, 0.009, 0.012]}
                   color={palette.gleam}
                 />
                 <Glint
                   position={[face * (HALF_W - INNER), y + EDGE / 2, 0]}
-                  size={[0.019, 0.018, TANK_DEPTH - 0.12]}
+                  size={[0.012, 0.009, TANK_DEPTH - 0.12]}
                   color={palette.gleam}
                 />
               </group>
@@ -138,7 +138,7 @@ export function TankGlass({
                     CENTRE_Y,
                     side * (HALF_D + 0.035),
                   ]}
-                  size={[0.017, HEIGHT - 0.1, 0.018]}
+                  size={[0.01, HEIGHT - 0.1, 0.01]}
                   color={palette.gleam}
                 />
               </group>
@@ -158,13 +158,15 @@ type RailProps = {
 
 function Rim({ position, size, color }: RailProps) {
   return (
-    <RoundedBox args={size} position={position} radius={0.028} smoothness={2}>
+    <RoundedBox args={size} position={position} radius={0.019} smoothness={2}>
       <meshPhysicalMaterial
         color={color}
-        metalness={0.17}
-        roughness={0.31}
-        clearcoat={0.88}
-        clearcoatRoughness={0.17}
+        metalness={0.06}
+        roughness={0.23}
+        clearcoat={0.82}
+        clearcoatRoughness={0.24}
+        transparent
+        opacity={0.57}
       />
     </RoundedBox>
   );
@@ -177,7 +179,7 @@ function Glint({ position, size, color }: RailProps) {
       <meshPhysicalMaterial
         color={color}
         emissive={color}
-        emissiveIntensity={0.12}
+        emissiveIntensity={0.035}
         roughness={0.23}
         clearcoat={0.92}
       />
