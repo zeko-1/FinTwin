@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 import { hasLocale } from "next-intl";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import type { ReactNode } from "react";
+import { IBM_Plex_Sans_Arabic, Inter, Plus_Jakarta_Sans } from "next/font/google";
 import { sessionCookieName } from "@/modules/auth/client";
 import {
   demoCookieName,
@@ -19,6 +20,25 @@ import { WorkspaceBackdrop } from "./_components/workspace-backdrop";
 import { LanguageSwitcher } from "./_components/language-switcher";
 import "../globals.css";
 import "../workspace-material.css";
+
+const plusJakarta = Plus_Jakarta_Sans({
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700", "800"],
+  variable: "--ft-font-latin",
+  display: "swap",
+});
+const inter = Inter({
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
+  variable: "--ft-font-numbers",
+  display: "swap",
+});
+const ibmPlexArabic = IBM_Plex_Sans_Arabic({
+  subsets: ["arabic"],
+  weight: ["400", "500", "600", "700"],
+  variable: "--ft-font-arabic",
+  display: "swap",
+});
 
 // Each document needs the nonce for its own CSP, so do not pre-render it.
 export const dynamic = "force-dynamic";
@@ -68,7 +88,9 @@ export default async function LocaleLayout({
 
   return (
     <html lang={locale} dir={directionFor(locale)} data-ft-theme={theme}>
-      <body className="min-h-screen bg-shell text-ink">
+      <body
+        className={`${plusJakarta.variable} ${inter.variable} ${ibmPlexArabic.variable} min-h-screen bg-shell text-ink`}
+      >
         <WorkspaceBackdrop />
         <header className="ft-shell-header">
           <div className="site-width ft-shell-inner ft-shell-bar">

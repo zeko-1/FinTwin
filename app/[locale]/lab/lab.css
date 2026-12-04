@@ -54,7 +54,7 @@
   gap: 0.65rem;
 }
 .lab-card h2 {
-  font-size: max(1rem, var(--ft-type-section, 1rem));
+  font-size: var(--ft-type-card, 1.125rem);
   font-weight: 730;
 }
 #lab-result-heading {
@@ -71,7 +71,7 @@
 .lab-panel > p,
 .lab-disclosure > p {
   color: var(--lab-muted);
-  font-size: min(var(--ft-type-body, 0.875rem), 0.875rem);
+  font-size: var(--ft-type-body, 1rem);
 }
 
 .lab-button,
@@ -501,6 +501,7 @@
   display: block;
   font-size: var(--ft-type-figure, clamp(1.02rem, 2vw, 1.36rem));
   font-variant-numeric: tabular-nums;
+  font-weight: 650;
   overflow-wrap: anywhere;
 }
 .lab-options {
@@ -918,7 +919,7 @@
   font-weight: 750;
 }
 .lab-next > p {
-  font-size: min(var(--ft-type-body, 0.875rem), 0.875rem);
+  font-size: var(--ft-type-body, 1rem);
 }
 .lab-next .lab-recommendation {
   padding: 0.55rem 0.75rem;

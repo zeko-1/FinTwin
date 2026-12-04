@@ -35,11 +35,12 @@
 :root {
   color-scheme: light;
   --ft-wordmark-font: "FinTwin Thmanyah", "FinTwin Inter", Inter, sans-serif;
-  --ft-type-title: clamp(1.28rem, 1.17rem + 0.38vw, 1.55rem);
-  --ft-type-section: 1.03rem;
-  --ft-type-body: 0.875rem;
-  --ft-type-caption: 0.8125rem;
-  --ft-type-figure: clamp(1.28rem, 1.09rem + 0.78vw, 1.88rem);
+  --ft-type-title: clamp(1.75rem, 1.45rem + 1vw, 2.25rem);
+  --ft-type-section: 1.25rem;
+  --ft-type-card: 1.125rem;
+  --ft-type-body: 1rem;
+  --ft-type-caption: 0.875rem;
+  --ft-type-figure: clamp(1.5rem, 1.25rem + 0.9vw, 2rem);
   --ft-shell-width: 72rem;
   --ft-header-top: clamp(0.85rem, 2.6vw, 2.05rem);
   --ft-radius-panel: 1.78rem;
@@ -167,12 +168,11 @@
 }
 
 body {
-  font-family: Manrope, system-ui, sans-serif;
+  font-family: var(--ft-font-latin), "Plus Jakarta Sans", system-ui, sans-serif;
 }
 
 [lang="ar"] body {
-  font-family:
-    "FinTwin Thmanyah", "Noto Sans Arabic", Manrope, system-ui, sans-serif;
+  font-family: var(--ft-font-arabic), "IBM Plex Sans Arabic", system-ui, sans-serif;
 }
 
 @media screen {
@@ -180,7 +180,6 @@ body {
     position: relative;
     isolation: isolate;
     font-size: var(--ft-type-body);
-    font-variant-numeric: tabular-nums;
     background-color: var(--ft-shell);
     color: var(--ft-ink);
   }
@@ -280,6 +279,15 @@ body {
   font-family: var(--ft-wordmark-font);
   font-weight: 700;
   letter-spacing: 0;
+}
+
+.ft-number,
+.dash-balance-amount,
+.dash-next-payment-amount,
+.lab-min strong {
+  font-family: var(--ft-font-numbers), Inter, sans-serif;
+  font-variant-numeric: tabular-nums;
+  font-weight: 650;
 }
 
 @supports (background-clip: text) {
