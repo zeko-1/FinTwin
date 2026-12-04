@@ -142,6 +142,157 @@ describe("Excel preview and snapshot confirmation", () => {
     expect(await storage.listSnapshots(demo.companyId)).toHaveLength(1);
   });
 
+  it("refreshes untouched balances and keeps workbook edits when another save changes the preview base", async () => {
+    const storage = createIndexedDbAdapter();
+    const store = getWorkspaceStore();
+    await storage.saveSnapshot(demo);
+    await loadLatest(store);
+    previewExcel(store, "fake.xlsx", [row(2), row(3)]);
+    editExcelRow(store, 2, "amount", "13.35");
+    editExcelRow(store, 2, "dueDate", "2025-04-27");
+    removeExcelRow(store, 3);
+    const updated = {
+      ...demo,
+      id: "newer-distributor",
+      parentSnapshotId: demo.id,
+      openingCash: 21_000_150,
+      reserve: 11_000_075,
+      asOfDate: "2025-04-20",
+      createdAt: "2025-04-20T12:00:00Z",
+      transactions: [
+        ...demo.transactions,
+        {
+          ...demo.transactions[0],
+          id: "concurrent-receipt",
+          label: row(2).values.label,
+          amount: 1335,
+          dueDate: "2025-04-27",
+          expectedDate: "2025-04-27",
+        },
+      ],
+    };
+    await storage.saveSnapshot(updated);
+
+    await saveExcel(store);
+    const { draft, excel, latest } = store.getState();
+    expect(await storage.listSnapshots(demo.companyId)).toEqual([
+      updated,
+      demo,
+    ]);
+    expect(latest).toEqual(updated);
+    expect(draft).toMatchObject({
+      openingCash: "210001.5",
+      reserve: "110000.75",
+      asOfDate: updated.asOfDate,
+    });
+    expect(excel).toMatchObject({
+      fileName: "fake.xlsx",
+      rebased: true,
+      editedFields: [],
+      rows: [{ number: 2, values: { amount: "13.35", dueDate: "2025-04-27" } }],
+    });
+    expect(reviewExcelRows(excel!.rows, draft!.asOfDate, latest)).toMatchObject(
+      [{ duplicate: true, window: "rolledForward" }],
+    );
+
+    await saveExcel(store);
+    const [saved, unchangedUpdated, unchangedDemo] =
+      await storage.listSnapshots(demo.companyId);
+    expect([unchangedUpdated, unchangedDemo]).toEqual([updated, demo]);
+    expect(saved).toMatchObject({
+      parentSnapshotId: updated.id,
+      openingCash: updated.openingCash,
+      reserve: updated.reserve,
+      asOfDate: updated.asOfDate,
+    });
+    expect(saved.transactions.slice(0, -1)).toEqual(updated.transactions);
+    expect(saved.transactions.at(-1)).toMatchObject({
+      amount: 1335,
+      dueDate: "2025-04-27",
+      source: "excel",
+    });
+  });
+
+  it("preserves intentional balance edits across repeated changes and rebases a reverted edit", async () => {
+    const storage = createIndexedDbAdapter();
+    const store = getWorkspaceStore();
+    await storage.saveSnapshot(demo);
+    await loadLatest(store);
+    previewExcel(store, "fake.xlsx", [row(2)]);
+    updateField(store, "reserve", "150000");
+    updateField(store, "openingCash", "1");
+    updateField(store, "openingCash", "200000");
+    expect(store.getState().excel?.editedFields).toEqual(["reserve"]);
+    const first = {
+      ...demo,
+      id: "newer-one",
+      parentSnapshotId: demo.id,
+      openingCash: 21_000_000,
+      reserve: 15_000_000,
+      asOfDate: "2025-04-01",
+      createdAt: "2025-04-01T12:00:00Z",
+    };
+    await storage.saveSnapshot(first);
+    await saveExcel(store);
+    expect(store.getState().excel?.rebased).toBe(true);
+    expect(store.getState().excel?.editedFields).toEqual(["reserve"]);
+    expect(await storage.listSnapshots(demo.companyId)).toEqual([first, demo]);
+
+    const second = {
+      ...first,
+      id: "newer-two",
+      parentSnapshotId: first.id,
+      openingCash: 22_000_000,
+      reserve: 16_000_000,
+      asOfDate: "2025-05-01",
+      createdAt: "2025-05-01T12:00:00Z",
+    };
+    await storage.saveSnapshot(second);
+    await saveExcel(store);
+    expect(await storage.listSnapshots(demo.companyId)).toEqual([
+      second,
+      first,
+      demo,
+    ]);
+    expect(store.getState().draft).toMatchObject({
+      openingCash: "220000",
+      reserve: "150000",
+      asOfDate: second.asOfDate,
+    });
+    editExcelRow(store, 2, "label", "Reviewed again");
+    expect(store.getState().excel?.rebased).toBe(true);
+    expect(store.getState().excel?.editedFields).toEqual(["reserve"]);
+
+    await saveExcel(store);
+    const [saved, ...unchanged] = await storage.listSnapshots(demo.companyId);
+    expect(unchanged).toEqual([second, first, demo]);
+    expect(saved).toMatchObject({
+      parentSnapshotId: second.id,
+      openingCash: second.openingCash,
+      reserve: 15_000_000,
+      asOfDate: second.asOfDate,
+    });
+    expect(saved.transactions.at(-1)?.label).toBe("Reviewed again");
+  });
+
+  it("uses a concurrently created first snapshot for untouched blank fields before validation", async () => {
+    const storage = createIndexedDbAdapter();
+    const store = getWorkspaceStore();
+    await loadLatest(store);
+    previewExcel(store, "fake.xlsx", [row(2)]);
+    await storage.saveSnapshot(demo);
+
+    await saveExcel(store);
+    expect(store.getState().excel?.rebased).toBe(true);
+    expect(store.getState().errors).toBeNull();
+    expect(await storage.listSnapshots(demo.companyId)).toEqual([demo]);
+
+    await saveExcel(store);
+    const [latest, original] = await storage.listSnapshots(demo.companyId);
+    expect(original).toEqual(demo);
+    expect(latest.parentSnapshotId).toBe(demo.id);
+  });
+
   it("reads an actual workbook and makes its confirmed movement available after reopening storage", async () => {
     const workbook = utils.book_new(
       utils.aoa_to_sheet([

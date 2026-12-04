@@ -8,6 +8,10 @@ import { createStore } from "zustand/vanilla";
 import type { AppLocale } from "@/app/locales";
 import { formatSar } from "@/modules/cash-engine/money";
 import { storageForSession } from "@/modules/storage";
+import {
+  packRunForWrite,
+  type RunPayload,
+} from "@/modules/storage/run-payload";
 import { WorkspaceSkeleton } from "../workspace-skeleton";
 import { DataIcon } from "../data/data-icon";
 import {
@@ -41,7 +45,9 @@ export function DashboardScreen({
   locale: AppLocale;
   justSaved: boolean;
   companyId?: string;
-  storage?: DashboardStorage;
+  storage?: Omit<DashboardStorage, "saveRun"> & {
+    saveRun?: (payload: RunPayload) => Promise<void>;
+  };
 }) {
   const t = useTranslations("dashboard");
   const shared = useTranslations("data");
@@ -51,10 +57,14 @@ export function DashboardScreen({
 
   useEffect(() => {
     let current = true;
-    loadDashboard(
-      storage ?? storageForSession({ mode: "demo" }),
-      companyId,
-    ).then(
+    const saveRun = storage?.saveRun;
+    const adapter: DashboardStorage = storage
+      ? {
+          ...storage,
+          ...(saveRun && { saveRun: (run) => saveRun(packRunForWrite(run)) }),
+        }
+      : storageForSession({ mode: "demo" });
+    loadDashboard(adapter, companyId).then(
       (data) => {
         if (current)
           setState(data ? { kind: "ready", data } : { kind: "empty" });

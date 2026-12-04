@@ -10,6 +10,7 @@ import {
   halalasSchema,
   timestampSchema,
 } from "@/modules/schemas/primitives";
+import { packRunForWrite, readRunPayload } from "./run-payload";
 
 // PostgreSQL accepts any syntactically valid UUID, irrespective of version.
 export const databaseUuidSchema = z.guid().transform((id) => id.toLowerCase());
@@ -64,7 +65,7 @@ const runWriteSchema = z.strictObject({
   scenario_id: databaseUuidSchema,
   snapshot_id: databaseUuidSchema,
   engine_version: runResultSchema.unwrap().shape.engineVersion,
-  result: runResultSchema,
+  result: z.unknown(),
 });
 const runReadSchema = runWriteSchema.extend({
   created_by: databaseUuidSchema.nullable(),
@@ -117,7 +118,8 @@ export function runFromRow(input: unknown): RunResult | null {
   const row = runReadSchema.safeParse(input);
   if (!row.success) return null;
   const value = row.data;
-  const run = value.result;
+  const run = readRunPayload(value.result);
+  if (!run) return null;
   const time = databaseTimestampSchema.safeParse(run.ranAt);
   if (
     run.id.toLowerCase() !== value.id ||
@@ -134,7 +136,8 @@ export function runFromRow(input: unknown): RunResult | null {
 
 export function runToRow(input: RunResult) {
   const run = forWrite(runResultSchema.safeParse(input));
-  return forWrite(
+  const result = packRunForWrite(run);
+  const row = forWrite(
     runWriteSchema.safeParse({
       id: run.id,
       company_id: run.companyId,
@@ -142,7 +145,8 @@ export function runToRow(input: RunResult) {
       snapshot_id: run.snapshotId,
       engine_version: run.engineVersion,
       created_at: run.ranAt,
-      result: run,
+      result,
     }),
   );
+  return { ...row, result };
 }

@@ -40,11 +40,17 @@ export const emptyDraft = (): Draft => ({
   rows: [],
 });
 
-export function fromSnapshot(snapshot: Snapshot): Draft {
+export function balanceFields(snapshot: Snapshot): Pick<Draft, DraftField> {
   return {
     openingCash: String(halalasToSar(snapshot.openingCash)),
     reserve: String(halalasToSar(snapshot.reserve)),
     asOfDate: snapshot.asOfDate,
+  };
+}
+
+export function fromSnapshot(snapshot: Snapshot): Draft {
+  return {
+    ...balanceFields(snapshot),
     rows: snapshot.transactions.map((row) => ({
       ...row,
       amount: String(halalasToSar(row.amount)),

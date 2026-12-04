@@ -7,8 +7,12 @@ import {
 } from "@/modules/auth/company-session";
 import { parseAuthLocale, type AuthLocale } from "@/modules/auth/config";
 import { recordAiNoticeAcceptance } from "@/modules/auth/profile";
-import { runResultSchema, scenarioSchema } from "@/modules/schemas";
+import { scenarioSchema } from "@/modules/schemas";
 import { isSavedScenario, storageForSession } from "@/modules/storage";
+import {
+  readRunPayload,
+  runPayloadCompanyId,
+} from "@/modules/storage/run-payload";
 import { saveLabDecision } from "./decision-save";
 
 const uuid = z.guid().transform((value) => value.toLowerCase());
@@ -68,10 +72,12 @@ export async function saveLabPreviewRun(
   companyId: string,
   input: unknown,
 ) {
-  const run = runResultSchema.safeParse(input).data;
-  if (!run || run.companyId !== companyId)
+  if (runPayloadCompanyId(input) !== companyId)
     throw new Error("invalid_lab_preview");
   const storage = await companyStorage(locale, companyId, true);
+  const run = readRunPayload(input);
+  if (!run || run.companyId !== companyId)
+    throw new Error("invalid_lab_preview");
   const scenario = await storage.getScenario(run.scenarioId);
   if (
     scenario?.kind !== "preview" ||
@@ -138,9 +144,11 @@ export async function appendLabRerun(
   companyId: string,
   input: unknown,
 ) {
-  const run = runResultSchema.safeParse(input).data;
-  if (!run || run.companyId !== companyId) throw new Error("invalid_lab_rerun");
+  if (runPayloadCompanyId(input) !== companyId)
+    throw new Error("invalid_lab_rerun");
   const storage = await companyStorage(locale, companyId, true);
+  const run = readRunPayload(input);
+  if (!run || run.companyId !== companyId) throw new Error("invalid_lab_rerun");
   const [scenario, [latest]] = await Promise.all([
     storage.getScenario(run.scenarioId),
     storage.listSnapshots(companyId),

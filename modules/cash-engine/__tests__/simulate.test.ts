@@ -243,6 +243,46 @@ describe("projection and scenario boundaries", () => {
     expect({ cash, overrides }).toEqual(before);
   });
 
+  it.each([
+    ["2025-12-09", "2026-01-20", 0],
+    [asOfDate, "2026-01-20", 0],
+    ["2026-01-20", asOfDate, 100],
+    ["2026-01-20", "2025-12-09", 100],
+  ])(
+    "does not move a one-time receipt across the opening balance date (%s to %s)",
+    (expectedDate, newExpectedDate, projectedReceipts) => {
+      const cash = snapshot({
+        openingCash: 1_000,
+        transactions: [movement("invoice", expectedDate)],
+      });
+      expect(simulate(cash).months[0].closing).toBe(1_000 + projectedReceipts);
+      expect(() =>
+        simulate(cash, {
+          lockedTransactionIds: [],
+          moveReceipts: [{ transactionId: "invoice", newExpectedDate }],
+        }),
+      ).toThrow("receipt_move_before_opening_date");
+    },
+  );
+
+  it("still shifts the projected start of a monthly receipt without adding a historic occurrence", () => {
+    const cash = snapshot({
+      transactions: [movement("ongoing", asOfDate, { recurrence: "monthly" })],
+    });
+    const tested = simulate(cash, {
+      lockedTransactionIds: [],
+      moveReceipts: [
+        { transactionId: "ongoing", newExpectedDate: "2026-02-01" },
+      ],
+    });
+    expect(simulate(cash).months.map(({ receipts }) => receipts)).toEqual([
+      100, 100, 100, 100, 100, 100,
+    ]);
+    expect(tested.months.map(({ receipts }) => receipts)).toEqual([
+      0, 100, 100, 100, 100, 100,
+    ]);
+  });
+
   it("rejects receipt overrides that target a locked or fixed movement", () => {
     const cash = snapshot({
       transactions: [

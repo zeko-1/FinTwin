@@ -82,7 +82,11 @@ export function makeReportDocument(
       color: reportColor.muted,
       lines: 2,
     });
-    text(value, x, 178, { size: 10.5, width: metaWidth });
+    text(value, x, 178, {
+      size: 10.5,
+      width: metaWidth,
+      fitSingleLine: true,
+    });
   });
   doc
     .setDrawColor(reportColor.brown)
@@ -109,6 +113,7 @@ export function makeReportDocument(
         size: 11,
         align: rtl ? "left" : "right",
         width: span * 0.41,
+        fitSingleLine: key !== "firstBreach",
       });
     });
   });
@@ -139,6 +144,7 @@ export function makeReportDocument(
       size: 10,
       width: innerWidth,
       color: reportColor.red,
+      fitSingleLine: true,
     });
     detailsY += 17;
   }

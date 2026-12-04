@@ -1,3 +1,4 @@
+import { canRescheduleReceiptDate } from "@/modules/cash-engine/months";
 import type { Scenario, Snapshot } from "@/modules/schemas";
 import type { StorageAdapter } from "@/modules/storage";
 import {
@@ -37,6 +38,16 @@ function reviewInputs(
           !row ||
           row.direction !== "receipt" ||
           row.flexibility === "fixed" ||
+          !canRescheduleReceiptDate(
+            latest.asOfDate,
+            row.expectedDate,
+            row.recurrence,
+          ) ||
+          !canRescheduleReceiptDate(
+            latest.asOfDate,
+            newExpectedDate,
+            row.recurrence,
+          ) ||
           lockedTransactionIds.includes(transactionId),
       };
     },

@@ -13,6 +13,15 @@ function calendarMonth(date: string): number {
   return Number(date.slice(0, 4)) * 12 + Number(date.slice(5, 7));
 }
 
+/** A one-time receipt cannot move into or out of the recorded opening cash. */
+export function canRescheduleReceiptDate(
+  asOfDate: string,
+  date: string,
+  recurrence: Transaction["recurrence"],
+) {
+  return recurrence === "monthly" || date > asOfDate;
+}
+
 /** Move an ISO date forward one calendar month, clamping to its last day. */
 export function nextCalendarMonth(date: string): string {
   const year = Number(date.slice(0, 4));

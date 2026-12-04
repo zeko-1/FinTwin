@@ -4,6 +4,7 @@ import type { ExcelColumn, ExcelRow } from "@/modules/inputs/excel-contract";
 import { snapshotSchema, type Snapshot } from "@/modules/schemas";
 import { storageForSession, type StorageAdapter } from "@/modules/storage";
 import {
+  balanceFields,
   blankRow,
   buildSnapshot,
   emptyDraft,
@@ -22,7 +23,6 @@ type Notice =
   | "canceled"
   | "cleared"
   | "invalid"
-  | "excelChanged"
   | "saveFailed"
   | "clearFailed";
 type Workspace = {
@@ -32,7 +32,12 @@ type Workspace = {
   confirmClear: boolean;
   latest: Snapshot | null;
   draft: Draft | null;
-  excel: { fileName: string; rows: ExcelRow[] } | null;
+  excel: {
+    fileName: string;
+    rows: ExcelRow[];
+    editedFields: DraftField[];
+    rebased: boolean;
+  } | null;
   openRow: string | null;
   errors: DraftErrors | null;
   notice: Notice | null;
@@ -106,17 +111,18 @@ export function previewExcel(
   fileName: string,
   rows: ExcelRow[],
 ) {
-  const { latest, draft, source, busy } = store.getState();
+  const { latest, draft, excel, busy } = store.getState();
   if (busy) return;
   store.setState({
     source: "excel",
-    excel: { fileName, rows },
+    excel: {
+      fileName,
+      rows,
+      editedFields: excel?.editedFields ?? [],
+      rebased: excel?.rebased ?? false,
+    },
     draft:
-      source === "excel" && draft
-        ? draft
-        : latest
-          ? fromSnapshot(latest)
-          : emptyDraft(),
+      excel && draft ? draft : latest ? fromSnapshot(latest) : emptyDraft(),
     errors: null,
     openRow: null,
     notice: null,
@@ -160,14 +166,23 @@ export function updateField(
   field: DraftField,
   value: string,
 ) {
-  const { draft, errors } = store.getState();
+  const { draft, errors, excel, latest } = store.getState();
   if (!draft) return;
-  if (errors) {
-    const fields = { ...errors.fields };
-    delete fields[field];
-    store.setState({ errors: { ...errors, fields } });
+  const fields = { ...errors?.fields };
+  delete fields[field];
+  let updatedExcel = excel;
+  if (excel) {
+    const inherited = latest ? balanceFields(latest)[field] : "";
+    const editedFields = excel.editedFields.filter((name) => name !== field);
+    if (value !== inherited) editedFields.push(field);
+    updatedExcel = { ...excel, editedFields };
   }
-  store.setState({ draft: { ...draft, [field]: value }, notice: null });
+  store.setState({
+    draft: { ...draft, [field]: value },
+    ...(errors ? { errors: { ...errors, fields } } : {}),
+    excel: updatedExcel,
+    notice: null,
+  });
 }
 
 export function addRow(store: WorkspaceStore) {
@@ -268,33 +283,40 @@ export async function saveExcel(store: WorkspaceStore, access = demoAccess) {
   if (!access.storage.saveSnapshot) return;
   const { draft, excel, latest, busy } = store.getState();
   if (!draft || !excel || busy) return;
-  const reviewed = reviewExcelRows(excel.rows, draft.asOfDate, latest);
-  const createdAt = new Date().toISOString();
-  const base = buildSnapshot(
-    { ...draft, rows: [] },
-    {
-      id: crypto.randomUUID(),
-      companyId: access.companyId,
-      createdAt,
-      ...(latest ? { parentSnapshotId: latest.id } : {}),
-    },
-  );
-  if (
-    !base.success ||
-    reviewed.length === 0 ||
-    reviewed.some(({ transaction }) => !transaction)
-  ) {
-    store.setState({
-      errors: base.success ? null : base.errors,
-      notice: "invalid",
-    });
-    return;
-  }
   store.setState({ busy: true, notice: null, errors: null });
   try {
     const [current] = await access.storage.listSnapshots(access.companyId);
     if (current?.id !== latest?.id) {
-      store.setState({ latest: current ?? null, notice: "excelChanged" });
+      const refreshed = current ? fromSnapshot(current) : emptyDraft();
+      for (const field of excel.editedFields) refreshed[field] = draft[field];
+      // Keep workbook edits, but make the user review the new base before appending.
+      store.setState({
+        latest: current ?? null,
+        draft: refreshed,
+        excel: { ...excel, rebased: true },
+      });
+      return;
+    }
+    const reviewed = reviewExcelRows(excel.rows, draft.asOfDate, latest);
+    const createdAt = new Date().toISOString();
+    const base = buildSnapshot(
+      { ...draft, rows: [] },
+      {
+        id: crypto.randomUUID(),
+        companyId: access.companyId,
+        createdAt,
+        ...(latest ? { parentSnapshotId: latest.id } : {}),
+      },
+    );
+    if (
+      !base.success ||
+      reviewed.length === 0 ||
+      reviewed.some(({ transaction }) => !transaction)
+    ) {
+      store.setState({
+        errors: base.success ? null : base.errors,
+        notice: "invalid",
+      });
       return;
     }
     const transactions = reviewed.flatMap(({ transaction }) =>

@@ -4,13 +4,23 @@ type FieldProps = {
   id: string;
   label: string;
   error?: string;
+  description?: string;
   icon?: ReactNode;
 };
+
+function describedBy({ id, error, description }: FieldProps) {
+  return (
+    [error && `${id}-error`, description && `${id}-description`]
+      .filter(Boolean)
+      .join(" ") || undefined
+  );
+}
 
 function Field({
   id,
   label,
   error,
+  description,
   icon,
   children,
 }: FieldProps & { children: ReactNode }) {
@@ -21,6 +31,7 @@ function Field({
         {label}
       </label>
       {children}
+      {description && <p id={`${id}-description`}>{description}</p>}
       {error && (
         <p id={`${id}-error`} className="data-field-error">
           {error}
@@ -55,7 +66,7 @@ export function TextField({
         dir={numeric || ltr ? "ltr" : undefined}
         autoComplete="off"
         aria-invalid={Boolean(props.error)}
-        aria-describedby={props.error ? `${props.id}-error` : undefined}
+        aria-describedby={describedBy(props)}
       />
     </Field>
   );
@@ -78,7 +89,7 @@ export function SelectField<Value extends string>({
         value={value}
         onChange={(event) => onChange(event.target.value as Value)}
         aria-invalid={Boolean(props.error)}
-        aria-describedby={props.error ? `${props.id}-error` : undefined}
+        aria-describedby={describedBy(props)}
       >
         {options.map((option) => (
           <option key={option.value} value={option.value}>

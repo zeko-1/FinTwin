@@ -46,7 +46,9 @@ export function ManualForm({
   const t = useTranslations("lab");
   const shared = useTranslations("data");
   const formRef = useRef<HTMLFormElement>(null);
-  const receipts = snapshot.transactions.filter(availableReceipt);
+  const receipts = snapshot.transactions.filter((row) =>
+    availableReceipt(row, snapshot.asOfDate),
+  );
   const selectedReceipt = receipts.find(({ id }) => id === draft.receiptId);
   const lockedCount = snapshot.transactions.filter(
     (row) => row.flexibility === "fixed" || draft.lockedIds.includes(row.id),

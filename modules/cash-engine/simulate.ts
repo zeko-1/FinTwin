@@ -5,7 +5,7 @@ import {
   type Snapshot,
   type Transaction,
 } from "@/modules/schemas";
-import { placeInWindow } from "./months";
+import { canRescheduleReceiptDate, placeInWindow } from "./months";
 
 type Movement = PlanResult["drivers"][number];
 type WindowFlag = PlanResult["windowFlags"][number];
@@ -13,6 +13,7 @@ type WindowFlag = PlanResult["windowFlags"][number];
 function applyReceiptMoves(
   transactions: Transaction[],
   overrides: ScenarioOverrides,
+  asOfDate: string,
 ) {
   const byId = new Map(
     transactions.map((transaction) => [transaction.id, transaction]),
@@ -33,6 +34,20 @@ function applyReceiptMoves(
       moved.has(transactionId)
     ) {
       throw new RangeError("invalid_receipt_move");
+    }
+    if (
+      !canRescheduleReceiptDate(
+        asOfDate,
+        transaction.expectedDate,
+        transaction.recurrence,
+      ) ||
+      !canRescheduleReceiptDate(
+        asOfDate,
+        newExpectedDate,
+        transaction.recurrence,
+      )
+    ) {
+      throw new RangeError("receipt_move_before_opening_date");
     }
     // Replace one date on the copy. The original schedule is never appended or edited.
     transaction.expectedDate = newExpectedDate;
@@ -59,7 +74,7 @@ function makeSchedule(snapshot: Snapshot, overrides: ScenarioOverrides) {
       ...transaction,
     })),
   };
-  applyReceiptMoves(copy.transactions, overrides);
+  applyReceiptMoves(copy.transactions, overrides, copy.asOfDate);
 
   const schedule = Array.from({ length: HORIZON_MONTHS }, (): Movement[] => []);
   const windowFlags: WindowFlag[] = [];

@@ -1,5 +1,6 @@
 import { DEMO_GROWTH_OVERRIDES } from "@/fixtures/saudi-distributor";
 import { halalasToSar, sarToHalalas } from "@/modules/cash-engine/money";
+import { canRescheduleReceiptDate } from "@/modules/cash-engine/months";
 import {
   HORIZON_MONTHS,
   scenarioOverridesSchema,
@@ -32,7 +33,15 @@ export type LabDraft = {
 export type DraftErrors = Partial<
   Record<
     string,
-    "amount" | "label" | "date" | "locked" | "range" | "empty" | "invalid"
+    | "amount"
+    | "label"
+    | "date"
+    | "receiptInOpeningBalance"
+    | "receiptDateAfterOpeningBalance"
+    | "locked"
+    | "range"
+    | "empty"
+    | "invalid"
   >
 >;
 
@@ -77,13 +86,17 @@ export function sampleDraft(snapshot: Snapshot): LabDraft {
   };
 }
 
-export function availableReceipt(row: Transaction) {
-  return row.direction === "receipt" && row.flexibility === "flexible";
+export function availableReceipt(row: Transaction, asOfDate: string) {
+  return (
+    row.direction === "receipt" &&
+    row.flexibility === "flexible" &&
+    canRescheduleReceiptDate(asOfDate, row.expectedDate, row.recurrence)
+  );
 }
 
 export function receiptFields(snapshot: Snapshot, id: string) {
   const receipt = snapshot.transactions.find(
-    (row) => row.id === id && availableReceipt(row),
+    (row) => row.id === id && availableReceipt(row, snapshot.asOfDate),
   );
   return {
     receiptId: receipt?.id ?? "",
@@ -118,18 +131,36 @@ export function parseDraft(
     }
     return { id: cost.id, label, amount };
   };
-  const receipt = snapshot.transactions.find(
-    (row) => row.id === draft.receiptId && availableReceipt(row),
-  );
-  const date = dateSchema.safeParse(draft.receiptDate.trim());
+  let moveReceipts: ScenarioOverrides["moveReceipts"];
   if (draft.receiptId) {
-    if (!receipt || locked.has(draft.receiptId)) errors.receipt = "locked";
+    const receipt = snapshot.transactions.find(
+      ({ id }) => id === draft.receiptId,
+    );
+    const date = dateSchema.safeParse(draft.receiptDate.trim());
+    if (
+      !receipt ||
+      receipt.direction !== "receipt" ||
+      locked.has(draft.receiptId)
+    )
+      errors.receipt = "locked";
+    else if (!availableReceipt(receipt, snapshot.asOfDate))
+      errors.receipt = "receiptInOpeningBalance";
     if (!date.success) errors.date = "date";
+    else if (receipt && !errors.receipt) {
+      if (
+        !canRescheduleReceiptDate(
+          snapshot.asOfDate,
+          date.data,
+          receipt.recurrence,
+        )
+      )
+        errors.date = "receiptDateAfterOpeningBalance";
+      else if (receipt.expectedDate !== date.data)
+        moveReceipts = [
+          { transactionId: receipt.id, newExpectedDate: date.data },
+        ];
+    }
   }
-  const moveReceipts =
-    receipt && date.success && receipt.expectedDate !== date.data
-      ? [{ transactionId: receipt.id, newExpectedDate: date.data }]
-      : undefined;
   const recurringCosts = draft.hires.map((hire) => {
     locked.add(hire.id);
     return { ...checkCost(hire), startMonth: hire.month };

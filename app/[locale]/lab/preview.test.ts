@@ -101,6 +101,46 @@ describe("lab input and private previews", () => {
     });
   });
 
+  it("does not prefill an already booked one-time receipt or let a new date cross the opening balance", () => {
+    const invoice = snapshot.transactions[0];
+    const booked = {
+      ...snapshot,
+      transactions: [{ ...invoice, expectedDate: snapshot.asOfDate }],
+    };
+    expect(receiptFields(booked, invoice.id)).toEqual({
+      receiptId: "",
+      receiptDate: "",
+    });
+    expect(
+      parseDraft(
+        { ...blankDraft(), receiptId: invoice.id, receiptDate: "2025-04-01" },
+        booked,
+      ),
+    ).toEqual({ errors: { receipt: "receiptInOpeningBalance" } });
+    expect(
+      parseDraft(
+        {
+          ...blankDraft(),
+          receiptId: invoice.id,
+          receiptDate: snapshot.asOfDate,
+        },
+        snapshot,
+      ),
+    ).toEqual({ errors: { date: "receiptDateAfterOpeningBalance" } });
+    expect(
+      parseDraft(
+        { ...blankDraft(), receiptId: invoice.id, receiptDate: "2025-04-01" },
+        snapshot,
+      ),
+    ).toMatchObject({
+      overrides: {
+        moveReceipts: [
+          { transactionId: invoice.id, newExpectedDate: "2025-04-01" },
+        ],
+      },
+    });
+  });
+
   it("persists and reads the golden result, without mutating the snapshot or exposing a saved decision", async () => {
     const storage = createIndexedDbAdapter();
     await storage.saveSnapshot(snapshot);

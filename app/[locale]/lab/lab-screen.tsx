@@ -9,6 +9,10 @@ import { formatSar, halalasToSar } from "@/modules/cash-engine/money";
 import { LabComparison } from "@/modules/cash-lab/comparison";
 import type { Snapshot } from "@/modules/schemas";
 import { storageForSession, type StorageAdapter } from "@/modules/storage";
+import {
+  packRunForWrite,
+  type RunPayload,
+} from "@/modules/storage/run-payload";
 import { monthLabel } from "../dashboard/labels";
 import {
   emptyCostDraft,
@@ -39,7 +43,10 @@ type Load =
 
 export type SignedLabAccess = {
   companyId: string;
-  storage: LabPreviewStorage & Pick<StorageAdapter, "listSnapshots">;
+  storage: Omit<LabPreviewStorage, "saveRun"> &
+    Pick<StorageAdapter, "listSnapshots"> & {
+      saveRun: (payload: RunPayload) => Promise<void>;
+    };
   aiNoticeAccepted: boolean;
   acceptAiNotice: () => Promise<boolean>;
   saveDecision: (
@@ -166,7 +173,13 @@ export function LabScreen({
     }
     store.setState({ busy: true, errors: {}, failed: false });
     try {
-      const stored = await runLabPreview(storage, snapshot, result.overrides);
+      const adapter: LabPreviewStorage = access
+        ? {
+            ...access.storage,
+            saveRun: (run) => access.storage.saveRun(packRunForWrite(run)),
+          }
+        : demoStorage;
+      const stored = await runLabPreview(adapter, snapshot, result.overrides);
       if (store.getState().snapshotId !== snapshot.id) return;
       store.setState({
         run: stored,

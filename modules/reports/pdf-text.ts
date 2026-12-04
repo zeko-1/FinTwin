@@ -53,12 +53,14 @@ export function pdfText(doc: jsPDF, rtl: boolean) {
       color = reportColor.ink,
       width = 520,
       lines = 1,
+      fitSingleLine = false,
       align = rtl ? "right" : "left",
     }: {
       size?: number;
       color?: string;
       width?: number;
       lines?: number;
+      fitSingleLine?: boolean;
       align?: "left" | "right" | "center";
     } = {},
   ) => {
@@ -67,7 +69,18 @@ export function pdfText(doc: jsPDF, rtl: boolean) {
     doc.setFont(arabic ? "ReportArabic" : "ReportLatin");
     doc.setFontSize(size);
     doc.setTextColor(color);
-    const wrapped = doc.splitTextToSize(text, width) as string[];
+    // A monetary value cannot lose a digit or its currency to an ellipsis.
+    // Measure with the embedded font and shrink only when the exact value needs it.
+    if (fitSingleLine) {
+      const measured = doc.getTextWidth(text);
+      if (measured > width) {
+        size = Math.floor(((size * width) / measured) * 10) / 10;
+        doc.setFontSize(size);
+      }
+    }
+    const wrapped = fitSingleLine
+      ? [text]
+      : (doc.splitTextToSize(text, width) as string[]);
     if (wrapped.length > lines) {
       let last = Array.from(wrapped[lines - 1]);
       while (doc.getTextWidth(`${last.join("")}…`) > width && last.length)

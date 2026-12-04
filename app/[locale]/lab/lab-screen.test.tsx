@@ -14,6 +14,7 @@ import { LabComparison } from "@/modules/cash-lab/comparison";
 import { comparisonView } from "@/modules/cash-lab/comparison-view";
 import { runScenario } from "@/modules/cash-engine";
 import type { RunResult, Snapshot } from "@/modules/schemas";
+import { readRunPayload } from "@/modules/storage/run-payload";
 import { blankDraft } from "./draft";
 import { LabScreen, type SignedLabAccess } from "./lab-screen";
 import { ManualForm } from "./manual-form";
@@ -174,7 +175,9 @@ it.each(["amount", "result"] as const)(
       storage: {
         listSnapshots: vi.fn(async () => [company]),
         saveScenario: vi.fn(async () => {}),
-        saveRun: vi.fn(async (run) => {
+        saveRun: vi.fn(async (payload) => {
+          const run = readRunPayload(payload);
+          if (!run) throw new Error("Invalid result payload");
           saved.set(run.id, run);
         }),
         getRun: vi.fn(async (id) => saved.get(id) ?? null),

@@ -309,6 +309,8 @@ A confirmed Cash Lab preview in demo mode appends a private scenario and its run
 
 The signed-in Cash Lab uses the same preview and save lifecycle with company-scoped Server Actions. It marks previews using `scenario_kind` and includes them in Saved Decisions only once `saved_at` is set. Any member may read saved reports for the selected company. Only owners and editors may save or rerun. The browser computes a rerun using the reviewed latest snapshot and appends a new run under the same scenario. The PDF and printable view load the original snapshot named by the selected run, never the current snapshot or another company's data.
 
+Signed-in writes can encode large runs in a versioned format that shares repeated movement and date-flag details across plans. The server validates the decoded `RunResult` after checking company scope, and Supabase reads accept both encodings. This preserves existing stored results and the exported JSON format without changing the request or database size limits.
+
 ### 8.2 Modes
 - **Demo mode** (no login): IndexedDB, fictional demo company only, data stays in the browser, no sync. A visible "Try the demo" path from the login page. Reviewers must never be forced to sign up.
 - The demo adapter lists the latest records first. Invalid stored records return `null` on single reads and are omitted from lists without being changed. A demo export contains the company ID, snapshots, scenarios, and runs. A corrupt record indexed under the requested company rejects the export instead of returning an incomplete bundle.

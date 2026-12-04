@@ -181,4 +181,44 @@ describe("saved decisions in the browser", () => {
     });
     expect(await listDecisionHistory(storage, scenario.id)).toEqual([first]);
   });
+
+  it.each([
+    ["2025-06-20", "2025-06-20"],
+    ["2025-08-20", "2025-09-20"],
+  ])(
+    "keeps a saved result and blocks rerunning a one-time receipt outside the updated opening balance (%s, %s)",
+    async (asOfDate, expectedDate) => {
+      const storage = createIndexedDbAdapter();
+      await storage.saveSnapshot(original);
+      const first = await runLabPreview(storage, original, {
+        lockedTransactionIds: [],
+        moveReceipts: [
+          {
+            transactionId: DEMO_DELAYED_RECEIPT_ID,
+            newExpectedDate: "2025-08-20",
+          },
+        ],
+      });
+      const { scenario } = await saveLabDecision(storage, first.id);
+      const latest = {
+        ...original,
+        id: "moved-opening-date",
+        parentSnapshotId: original.id,
+        asOfDate,
+        createdAt: asOfDate + "T12:00:00Z",
+        transactions: original.transactions.map((row) =>
+          row.id === DEMO_DELAYED_RECEIPT_ID ? { ...row, expectedDate } : row,
+        ),
+      };
+      await storage.saveSnapshot(latest);
+      const write = vi.spyOn(storage, "saveRun");
+      const rerun = await rerunSavedDecision(storage, scenario.id, latest.id);
+      expect(rerun).toMatchObject({
+        kind: "review",
+        review: { blocked: true, moves: [{ blocked: true }] },
+      });
+      expect(write).not.toHaveBeenCalled();
+      expect(await listDecisionHistory(storage, scenario.id)).toEqual([first]);
+    },
+  );
 });

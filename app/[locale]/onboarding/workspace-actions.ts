@@ -4,12 +4,12 @@ import { z } from "zod";
 import { listCompanies } from "@/modules/auth/company";
 import { companySession } from "@/modules/auth/company-session";
 import { parseAuthLocale, type AuthLocale } from "@/modules/auth/config";
-import {
-  runResultSchema,
-  scenarioSchema,
-  snapshotSchema,
-} from "@/modules/schemas";
+import { scenarioSchema, snapshotSchema } from "@/modules/schemas";
 import { storageForSession } from "@/modules/storage";
+import {
+  readRunPayload,
+  runPayloadCompanyId,
+} from "@/modules/storage/run-payload";
 
 const databaseId = z.guid();
 
@@ -88,10 +88,12 @@ export async function saveCompanyBaselineRun(
   companyId: string,
   untrusted: unknown,
 ) {
-  const run = runResultSchema.safeParse(untrusted).data;
-  if (!run || run.companyId !== companyId)
+  if (runPayloadCompanyId(untrusted) !== companyId)
     throw new Error("company_workspace_invalid");
   const storage = await scopedStorage(locale, companyId, true);
+  const run = readRunPayload(untrusted);
+  if (!run || run.companyId !== companyId)
+    throw new Error("company_workspace_invalid");
   const scenario = await storage.getScenario(run.scenarioId);
   if (scenario?.kind !== "baseline" || scenario.snapshotId !== run.snapshotId)
     throw new Error("company_workspace_invalid");

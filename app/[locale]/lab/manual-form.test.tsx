@@ -23,6 +23,7 @@ function render(
   locale: "en" | "ar",
   draft: LabDraft,
   errors: DraftErrors = {},
+  sourceSnapshot = snapshot,
 ) {
   return renderToStaticMarkup(
     <NextIntlClientProvider
@@ -31,7 +32,8 @@ function render(
       messages={locale === "ar" ? ar : en}
     >
       <ManualForm
-        {...{ locale, snapshot, draft, errors }}
+        {...{ locale, draft, errors }}
+        snapshot={sourceSnapshot}
         busy={false}
         confirmed={false}
         onEdit={vi.fn()}
@@ -79,7 +81,9 @@ describe("Cash Lab manual input categories", () => {
   );
 
   it("shows the draft date, hiring count, purchase month and lock summary before expansion", () => {
-    const receipt = snapshot.transactions.find(availableReceipt);
+    const receipt = snapshot.transactions.find((row) =>
+      availableReceipt(row, snapshot.asOfDate),
+    );
     if (!receipt) throw new Error("The demo fixture needs a movable receipt");
     const draft = {
       ...sampleDraft(snapshot),
@@ -93,6 +97,43 @@ describe("Cash Lab manual input categories", () => {
     expect(html).toContain(`Month ${draft.purchase?.month}`);
     expect(html).toMatch(/lab-category-brief[^<]*[0-9]+ locked items?/);
   });
+
+  it.each(["en", "ar"] as const)(
+    "only offers projected one-time receipts or ongoing schedules and explains an invalid date in %s",
+    (locale) => {
+      const fixture = snapshot.transactions[0];
+      const sourceSnapshot = {
+        ...snapshot,
+        transactions: [
+          { ...fixture, id: "booked-invoice", expectedDate: snapshot.asOfDate },
+          {
+            ...fixture,
+            id: "monthly-invoice",
+            expectedDate: snapshot.asOfDate,
+            recurrence: "monthly" as const,
+          },
+          fixture,
+        ],
+      };
+      const html = render(
+        locale,
+        {
+          ...blankDraft(),
+          receiptId: fixture.id,
+          receiptDate: snapshot.asOfDate,
+        },
+        { date: "receiptDateAfterOpeningBalance" },
+        sourceSnapshot,
+      );
+      expect(html).not.toContain('value="booked-invoice"');
+      expect(html).toContain('value="monthly-invoice"');
+      expect(html).toContain(`value="${fixture.id}"`);
+      expect(html).toContain(
+        (locale === "ar" ? ar : en).lab.errors.receiptDateAfterOpeningBalance,
+      );
+      expect(html).toContain('aria-invalid="true"');
+    },
+  );
 
   it("offers one local purchase amount target or the add purchase button", () => {
     const empty = render("ar", blankDraft());

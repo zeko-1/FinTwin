@@ -7,6 +7,10 @@ import { useEffect, useState } from "react";
 import type { AppLocale } from "@/app/locales";
 import { formatSar } from "@/modules/cash-engine/money";
 import { storageForSession } from "@/modules/storage";
+import {
+  packRunForWrite,
+  type RunPayload,
+} from "@/modules/storage/run-payload";
 import { monthLabel } from "../dashboard/labels";
 import { decisionHref } from "../decisions/history";
 import { RecordDate } from "../decisions/record-date";
@@ -19,12 +23,14 @@ export function RerunScreen({
   id,
   locale,
   companyId,
-  storage = demoStorage,
+  storage,
 }: {
   id: string | null;
   locale: AppLocale;
   companyId?: string;
-  storage?: RerunStorage;
+  storage?: Omit<RerunStorage, "saveRun"> & {
+    saveRun: (payload: RunPayload) => Promise<void>;
+  };
 }) {
   const t = useTranslations("decisions");
   const data = useTranslations("data");
@@ -41,7 +47,7 @@ export function RerunScreen({
   useEffect(() => {
     let current = true;
     const request = id
-      ? prepareRerun(storage, id, companyId)
+      ? prepareRerun(storage ?? demoStorage, id, companyId)
       : Promise.resolve(null);
     request.then(
       (result) => {
@@ -107,8 +113,14 @@ export function RerunScreen({
     if (status === "working" || blocked) return;
     setStatus("working");
     try {
+      const adapter: RerunStorage = storage
+        ? {
+            ...storage,
+            saveRun: (run) => storage.saveRun(packRunForWrite(run)),
+          }
+        : demoStorage;
       const result = await rerunSavedDecision(
-        storage,
+        adapter,
         scenario.id,
         latest.id,
         companyId,

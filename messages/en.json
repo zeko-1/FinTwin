@@ -372,7 +372,8 @@
       "canceled": "Draft edits canceled. Saved data has not changed.",
       "cleared": "FinTwin demo data was cleared from this browser.",
       "invalid": "Review the marked fields before saving.",
-      "excelChanged": "The current snapshot changed in another tab. Review the updated movements and warnings before confirming again.",
+      "excelChanged": "The saved snapshot changed. We kept your edits and refreshed the balance fields you didn't edit. Review the values, movements, and warnings before confirming again.",
+      "excelEditKept": "Your edit will be saved when you confirm.",
       "saveFailed": "Data could not be saved. Your draft is still here.",
       "clearFailed": "Data could not be cleared.",
       "loadFailed": "Could not read local data from this browser."
@@ -425,6 +426,8 @@
     "updated": "Last updated",
     "snapshotSaved": "Data saved on",
     "windowFlags": "Rolled or excluded movements",
+    "firstDueDate": "First scheduled due date",
+    "firstExpectedDate": "Expected start of recurrence",
     "sources": {
       "demo": "Sample data",
       "excel": "Excel file",
@@ -581,6 +584,8 @@
       "amount": "Enter a positive amount using digits 0–9 and up to two decimal places.",
       "label": "Enter an item name.",
       "date": "Enter a valid date in YYYY-MM-DD format.",
+      "receiptInOpeningBalance": "This one-time receipt is already included in the opening balance. Choose another receipt.",
+      "receiptDateAfterOpeningBalance": "Choose a date after the opening balance date for this one-time receipt.",
       "locked": "This receipt is locked. Unlock it or choose a different receipt.",
       "range": "The first permitted month cannot be after the last permitted month.",
       "empty": "Move a receipt or add a cost or purchase before running the test.",

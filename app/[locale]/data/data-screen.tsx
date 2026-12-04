@@ -85,10 +85,7 @@ export function DataScreen({
     );
 
   const warning =
-    notice === "invalid" ||
-    notice === "saveFailed" ||
-    notice === "clearFailed" ||
-    notice === "excelChanged";
+    notice === "invalid" || notice === "saveFailed" || notice === "clearFailed";
   const excelRows =
     excel && draft ? reviewExcelRows(excel.rows, draft.asOfDate, latest) : null;
   return (
@@ -165,6 +162,16 @@ export function DataScreen({
           {t(`notices.${notice}`)}
         </p>
       )}
+      {excel?.rebased && (
+        <p
+          id="excel-rebase-notice"
+          className="data-notice data-notice-warning"
+          role="alert"
+          tabIndex={-1}
+        >
+          {t("notices.excelChanged")}
+        </p>
+      )}
 
       {draft ? (
         <form
@@ -175,11 +182,15 @@ export function DataScreen({
             void (
               excel ? saveExcel(store, access) : saveDraft(store, access)
             ).then(() => {
-              const outcome = store.getState().notice;
-              if (outcome === "saved")
+              const after = store.getState();
+              if (after.notice === "saved")
                 router.push(`/${locale}/dashboard?saved=1`);
-              if (outcome === "invalid") {
-                const validation = store.getState().errors;
+              if (after.excel?.rebased && after.latest?.id !== latest?.id)
+                requestAnimationFrame(() =>
+                  document.getElementById("excel-rebase-notice")?.focus(),
+                );
+              if (after.notice === "invalid") {
+                const validation = after.errors;
                 const firstBad =
                   validation && !Object.keys(validation.fields).length
                     ? Object.keys(validation.rows)[0]
@@ -213,6 +224,11 @@ export function DataScreen({
                     value={draft[field]}
                     error={
                       errors?.fields[field] ? t(`errors.${field}`) : undefined
+                    }
+                    description={
+                      excel?.rebased && excel.editedFields.includes(field)
+                        ? t("notices.excelEditKept")
+                        : undefined
                     }
                     onChange={(value) => updateField(store, field, value)}
                     numeric={field !== "asOfDate"}

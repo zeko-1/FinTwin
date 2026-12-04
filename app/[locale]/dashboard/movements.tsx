@@ -3,6 +3,7 @@ import { displayTransactionLabel } from "@/fixtures/demo-label";
 import { useTranslations } from "next-intl";
 import type { AppLocale } from "@/app/locales";
 import { formatSar } from "@/modules/cash-engine/money";
+import { canRescheduleReceiptDate } from "@/modules/cash-engine/months";
 import type { PlanResult, Snapshot, Transaction } from "@/modules/schemas";
 import { monthLabel } from "./labels";
 
@@ -85,13 +86,21 @@ export function Movements({
                     <dd>{money(row.amount)}</dd>
                   </div>
                   <div>
-                    <dt>{shared("fields.dueDate")}</dt>
+                    <dt>
+                      {row.recurrence === "monthly"
+                        ? t("firstDueDate")
+                        : shared("fields.dueDate")}
+                    </dt>
                     <dd>
                       <DateText value={row.dueDate} />
                     </dd>
                   </div>
                   <div>
-                    <dt>{shared("columns.date")}</dt>
+                    <dt>
+                      {row.recurrence === "monthly"
+                        ? t("firstExpectedDate")
+                        : shared("columns.date")}
+                    </dt>
                     <dd>
                       <DateText value={row.expectedDate} />
                     </dd>
@@ -117,6 +126,11 @@ export function Movements({
                 </dl>
                 {row.direction === "receipt" &&
                   row.flexibility === "flexible" &&
+                  canRescheduleReceiptDate(
+                    snapshot.asOfDate,
+                    row.expectedDate,
+                    row.recurrence,
+                  ) &&
                   allowComparison && (
                     <Link
                       className="dash-receipt-link"
