@@ -424,6 +424,71 @@ body:has(.ft-workspace) {
   box-shadow: 0 10px 44px rgb(var(--ft-shadow-rgb) / 17%);
 }
 
+/* Reveal the committed stage, not the navigation, backdrop, or loading cards. */
+@media (prefers-reduced-motion: no-preference) {
+  .ft-workspace:not(.ft-workspace-pending)
+    > .ft-stage:is(.dash-content, .data-content):not(
+      :has(.ft-skeleton)
+    )::after {
+    position: absolute;
+    z-index: 6;
+    inset: 0;
+    border-radius: inherit;
+    background: rgb(var(--ft-stage-rgb));
+    pointer-events: none;
+    content: "";
+    animation: ft-workspace-arrival 740ms ease-out both;
+  }
+
+  .ft-workspace
+    > .ft-stage:is(.dash-content, .data-content)
+    :is(
+      .dash-intro > *,
+      .data-intro > *,
+      .dash-balance-overview,
+      .dash-balance-breakdown,
+      .dash-section-heading,
+      .dash-quick-overview > h2,
+      .data-sources,
+      .data-summary,
+      .lab-twin-composer-heading,
+      .lab-manual > summary,
+      .dec-list > h2,
+      .dec-summary > h2
+    ) {
+    animation: ft-workspace-content 600ms ease-out var(--ft-arrival-delay, 0ms)
+      backwards;
+  }
+
+  .ft-workspace
+    :is(.dash-balance-breakdown, .data-summary, .lab-manual > summary) {
+    --ft-arrival-delay: 95ms;
+  }
+
+  .ft-workspace:not(.ft-workspace-pending)
+    > .ft-stage:is(.dash-content, .data-content):has(:focus-visible)::after {
+    visibility: hidden;
+  }
+}
+
+@keyframes ft-workspace-arrival {
+  from {
+    opacity: 0.56;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes ft-workspace-content {
+  from {
+    opacity: 0.48;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
 .ft-workspace ::selection,
 .ft-auth-page ::selection {
   background: var(--ft-selection);
