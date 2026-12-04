@@ -185,12 +185,11 @@ body {
   }
 
   .ft-backdrop {
-    position: absolute;
+    position: fixed;
     inset: 0;
     z-index: -1;
     pointer-events: none;
     overflow: hidden;
-    min-block-size: 100vh;
     background: radial-gradient(
       ellipse at 65% 24%,
       var(--ft-film-blue),

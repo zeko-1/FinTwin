@@ -10,6 +10,16 @@
   padding: 0;
 }
 
+.lab-manual .lab-form-body {
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+}
+
+.lab-manual .lab-form-body > .lab-category {
+  align-self: start;
+  inline-size: 100%;
+}
+
 .lab-manual > .lab-form {
   padding: 0.85rem clamp(0.9rem, 2vw, 1.2rem);
   border-block-start: 1px solid var(--lab-border);
@@ -29,7 +39,7 @@
 }
 
 .lab-category:not([open]) > summary {
-  min-block-size: 100%;
+  min-block-size: 2.75rem;
 }
 
 .lab-manual > summary {
@@ -176,21 +186,23 @@
 }
 
 @media (min-width: 55rem) {
-  .lab-manual .lab-form-body {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    align-items: stretch;
-  }
-
-  .lab-manual .lab-form-body > .lab-category {
-    align-self: stretch;
-  }
-
   .lab-manual .lab-category .lab-fields {
     grid-template-columns: minmax(0, 1fr);
   }
   .lab-manual .lab-form-body > :is(.lab-heading-row, .lab-submit) {
     grid-column: 1 / -1;
   }
+}
+
+.lab-manual .lab-submit {
+  inline-size: 100%;
+}
+
+.lab-manual .lab-submit > .lab-button {
+  inline-size: 100%;
+  min-block-size: 3.5rem;
+  font-size: var(--ft-type-section, 1.125rem);
+  font-weight: 700;
 }
 
 @media (forced-colors: active) {

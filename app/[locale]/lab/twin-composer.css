@@ -21,9 +21,9 @@
 }
 
 .lab-twin-form .lab-voice-control {
-  --lab-voice-art-width: clamp(8.8rem, 18vw, 11.75rem);
+  --lab-voice-art-width: clamp(6rem, 10vw, 7.5rem);
   --lab-voice-art-start: 0.13rem;
-  --lab-voice-inline-padding: 0.62rem;
+  --lab-voice-inline-padding: 0.45rem;
   grid-area: control;
   justify-self: center;
   align-self: center;
@@ -102,12 +102,12 @@
 @container lab-twin (min-width: 42rem) {
   .lab-twin-form .lab-voice-composer {
     grid-template-areas: "fields control" "fields status";
-    grid-template-columns: minmax(0, 1fr) clamp(11rem, 20vw, 15rem);
+    grid-template-columns: minmax(0, 1fr) minmax(8.75rem, 10rem);
     align-items: center;
     column-gap: clamp(1rem, 2vw, 1.5rem);
   }
   .lab-twin-form .lab-voice-control {
-    --lab-voice-art-width: clamp(8.2rem, 14vw, 10.6rem);
+    --lab-voice-art-width: clamp(6rem, 8vw, 7.5rem);
   }
 
   .lab-twin-form .lab-twin-request textarea {

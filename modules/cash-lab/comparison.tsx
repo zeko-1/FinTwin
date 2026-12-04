@@ -161,7 +161,13 @@ export function LabComparison({
                     month: candidate.movableMonth,
                   })}
                 </strong>
-                <span>
+                <span
+                  data-recommended={
+                    candidate.movableMonth === run.recommended?.movableMonth
+                      ? "true"
+                      : undefined
+                  }
+                >
                   {t(
                     candidate.movableMonth === run.recommended?.movableMonth
                       ? "lab.result.recommended"

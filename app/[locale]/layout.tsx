@@ -87,9 +87,10 @@ export default async function LocaleLayout({
     hasServerSessionCookie(jar.getAll(), sessionCookieName);
 
   return (
-    <html lang={locale} dir={directionFor(locale)} data-ft-theme={theme}>
+    <html lang={locale} dir={directionFor(locale)} data-ft-theme={theme} suppressHydrationWarning>
       <body
         className={`${plusJakarta.variable} ${inter.variable} ${ibmPlexArabic.variable} min-h-screen bg-shell text-ink`}
+        suppressHydrationWarning
       >
         <WorkspaceBackdrop />
         <header className="ft-shell-header">

@@ -29,3 +29,17 @@ export function shortMonthLabel(
     timeZone: "UTC",
   }).format(monthDate(asOf, offset));
 }
+
+export function shortMonthYearLabel(
+  asOf: string,
+  offset: number,
+  locale: AppLocale,
+) {
+  return new Intl.DateTimeFormat(locale, {
+    month: "short",
+    year: "numeric",
+    calendar: "gregory",
+    numberingSystem: "latn",
+    timeZone: "UTC",
+  }).format(monthDate(asOf, offset));
+}
