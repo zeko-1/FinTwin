@@ -43,7 +43,10 @@ export default async function DecisionsPage({ params }: Props) {
   const paths = authPaths(locale);
   if (workspace.mode === "unavailable")
     return (
-      <main className="site-width space-y-3 ps-5 pe-5 py-10">
+      <main
+        className="site-width space-y-3 ps-5 pe-5 py-10"
+        data-workspace-surface="decisions"
+      >
         <h1 className="text-[length:var(--ft-type-title)] font-semibold">
           {t("title")}
         </h1>
@@ -55,7 +58,10 @@ export default async function DecisionsPage({ params }: Props) {
     );
   const signed = workspace.mode === "signed-in" ? workspace : null;
   return (
-    <main className="site-width ft-workspace dash-workspace lab-workspace">
+    <main
+      className="site-width ft-workspace dash-workspace lab-workspace"
+      data-workspace-surface="decisions"
+    >
       <div className="dash-content ft-stage">
         <div className="dash-intro">
           <div>

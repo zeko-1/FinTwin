@@ -39,7 +39,15 @@ export async function generateMetadata({
   if (!hasLocale(routing.locales, locale)) notFound();
 
   const t = await getTranslations({ locale, namespace: "home" });
-  return { title: t("brand"), description: t("description") };
+  const brand = t("brand");
+  return {
+    // Keep one tab title even on routes that provide a localized page title.
+    title: { default: brand, template: brand },
+    description: t("description"),
+    icons: {
+      icon: { url: "/fin-tab.png?v=2", type: "image/png", sizes: "64x64" },
+    },
+  };
 }
 
 export default async function LocaleLayout({

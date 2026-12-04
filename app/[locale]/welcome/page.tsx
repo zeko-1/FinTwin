@@ -8,14 +8,6 @@ import "./landing.css";
 
 type Props = { params: Promise<{ locale: string }> };
 
-export async function generateMetadata({ params }: Props) {
-  const { locale } = await params;
-  if (!hasLocale(routing.locales, locale)) notFound();
-  return {
-    title: locale === "ar" ? "FinTwin — مختبر السيولة" : "FinTwin — Cash Lab",
-  };
-}
-
 export default async function Welcome({ params }: Props) {
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) notFound();

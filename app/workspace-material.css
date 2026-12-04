@@ -332,10 +332,38 @@ body:has(.ft-workspace) {
   min-block-size: 14rem;
 }
 .ft-skeleton--data .ft-skeleton-grid {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.75rem;
 }
-.ft-skeleton--data .ft-skeleton-grid .ft-skeleton-block {
-  min-block-size: 5.25rem;
+.ft-skeleton--data
+  :is([data-slot="sample"], [data-slot="excel"], [data-slot="manual"]) {
+  min-block-size: 6.5rem;
+}
+@media (min-width: 48rem) {
+  .ft-skeleton--data .ft-skeleton-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@media (min-width: 55rem) {
+  .ft-skeleton--data
+    :is([data-slot="sample"], [data-slot="excel"], [data-slot="manual"]) {
+    align-content: center;
+    gap: 0.35rem;
+    min-block-size: 3.1rem;
+    padding: 0.35rem 0.7rem;
+  }
+  .ft-skeleton--data
+    :is([data-slot="sample"], [data-slot="excel"], [data-slot="manual"])
+    span:last-child {
+    display: none;
+  }
+}
+@media (min-width: 60rem) and (max-height: 820px) {
+  .ft-skeleton--data
+    :is([data-slot="sample"], [data-slot="excel"], [data-slot="manual"]) {
+    min-block-size: 2.45rem;
+    gap: 0.25rem;
+  }
 }
 .ft-skeleton--lab .ft-skeleton-grid {
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -424,68 +452,58 @@ body:has(.ft-workspace) {
   box-shadow: 0 10px 44px rgb(var(--ft-shadow-rgb) / 17%);
 }
 
-/* Reveal the committed stage, not the navigation, backdrop, or loading cards. */
-@media (prefers-reduced-motion: no-preference) {
-  .ft-workspace:not(.ft-workspace-pending)
-    > .ft-stage:is(.dash-content, .data-content):not(
-      :has(.ft-skeleton)
-    )::after {
+/* One arrival veil per committed route. Keep the backdrop and dock steady. */
+.ft-route-veil {
+  display: none;
+}
+
+@media screen and (prefers-reduced-motion: no-preference) {
+  .ft-route-layer:has(> .ft-route-veil) {
+    position: relative;
+  }
+
+  .ft-route-layer > .ft-route-veil[data-reveal="true"] {
+    display: block;
     position: absolute;
-    z-index: 6;
-    inset: 0;
-    border-radius: inherit;
+    z-index: 8;
+    inset-block: 0;
+    inset-inline: 1rem;
+    inline-size: min(
+      calc(
+        100% - 2rem - var(--ft-rail-gutter, 0px) -
+          var(--ft-opposite-gutter, 0px)
+      ),
+      var(--ft-shell-width)
+    );
+    margin-inline: auto;
+    /* The desktop rail sits on the physical left in both languages. */
+    transform: translateX(
+      calc((var(--ft-rail-gutter, 0px) - var(--ft-opposite-gutter, 0px)) / 2)
+    );
+    border-radius: var(--ft-radius-panel);
     background: rgb(var(--ft-stage-rgb));
     pointer-events: none;
-    content: "";
-    animation: ft-workspace-arrival 740ms ease-out both;
+    mask-image: linear-gradient(
+      90deg,
+      transparent,
+      #000 4%,
+      #000 96%,
+      transparent
+    );
+    animation: ft-route-arrival 780ms ease-out both;
   }
 
-  .ft-workspace
-    > .ft-stage:is(.dash-content, .data-content)
-    :is(
-      .dash-intro > *,
-      .data-intro > *,
-      .dash-balance-overview,
-      .dash-balance-breakdown,
-      .dash-section-heading,
-      .dash-quick-overview > h2,
-      .data-sources,
-      .data-summary,
-      .lab-twin-composer-heading,
-      .lab-manual > summary,
-      .dec-list > h2,
-      .dec-summary > h2
-    ) {
-    animation: ft-workspace-content 600ms ease-out var(--ft-arrival-delay, 0ms)
-      backwards;
-  }
-
-  .ft-workspace
-    :is(.dash-balance-breakdown, .data-summary, .lab-manual > summary) {
-    --ft-arrival-delay: 95ms;
-  }
-
-  .ft-workspace:not(.ft-workspace-pending)
-    > .ft-stage:is(.dash-content, .data-content):has(:focus-visible)::after {
+  .ft-route-layer:has(:focus-visible) > .ft-route-veil {
     visibility: hidden;
   }
 }
 
-@keyframes ft-workspace-arrival {
+@keyframes ft-route-arrival {
   from {
-    opacity: 0.56;
+    opacity: 0.67;
   }
   to {
     opacity: 0;
-  }
-}
-
-@keyframes ft-workspace-content {
-  from {
-    opacity: 0.48;
-  }
-  to {
-    opacity: 1;
   }
 }
 

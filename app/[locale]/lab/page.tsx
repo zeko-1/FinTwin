@@ -58,7 +58,10 @@ export default async function LabPage({ params, searchParams }: Props) {
   const paths = authPaths(locale);
   if (workspace.mode === "unavailable")
     return (
-      <main className="site-width dash-content space-y-4 px-5 py-10">
+      <main
+        className="site-width dash-content space-y-4 px-5 py-10"
+        data-workspace-surface="lab"
+      >
         <h1>{t("title")}</h1>
         <p role="alert">{onboarding("companyUnavailable")}</p>
         <Link href={paths.login}>{onboarding("openAccount")}</Link>
@@ -68,7 +71,10 @@ export default async function LabPage({ params, searchParams }: Props) {
   const receipt = idSchema.safeParse(query.receipt);
   const rerun = idSchema.safeParse(query.rerun);
   return (
-    <main className="site-width ft-workspace dash-workspace lab-workspace">
+    <main
+      className="site-width ft-workspace dash-workspace lab-workspace"
+      data-workspace-surface="lab"
+    >
       <div className="dash-content ft-stage">
         <div className="dash-intro">
           <div>

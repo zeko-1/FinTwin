@@ -2,14 +2,14 @@ export const TANK_WIDTH = 2.68;
 export const TANK_DEPTH = 1.72;
 export const TANK_BOTTOM = 0.48;
 export const TANK_TOP = 2.7;
-export const TANK_YAW = -Math.PI / 10;
+export const TANK_YAW = -Math.PI / 9.4;
 export const TANK_CENTER = 1.8;
 export const WATER_BASE = 0.53;
 export const WATER_H = 2.01;
 
 export const STAGE_WIDTH = 10.9;
 export const STAGE_HEIGHT = 4.02;
-export const CAMERA_POSITION = [0, 3.19, 10] as const;
+export const CAMERA_POSITION = [0, 3.45, 10] as const;
 export const CAMERA_TARGET_Y = 1.47;
 
 export function tankSceneZoom(width: number, height: number) {

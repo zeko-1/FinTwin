@@ -45,7 +45,10 @@ export default async function DataPage({
   const paths = authPaths(locale);
   if (workspace.mode === "unavailable")
     return (
-      <main className="site-width data-content space-y-4 px-5 py-10">
+      <main
+        className="site-width data-content space-y-4 px-5 py-10"
+        data-workspace-surface="data"
+      >
         <h1>{t("title")}</h1>
         <p role="alert">{onboarding("companyUnavailable")}</p>
         <Link href={paths.login}>{onboarding("openAccount")}</Link>
@@ -56,7 +59,10 @@ export default async function DataPage({
     workspace.mode === "signed-in" && workspace.role === "viewer";
 
   return (
-    <main className="site-width ft-workspace data-workspace">
+    <main
+      className="site-width ft-workspace data-workspace"
+      data-workspace-surface="data"
+    >
       <div className="data-content ft-stage">
         <div className="data-intro">
           <div>

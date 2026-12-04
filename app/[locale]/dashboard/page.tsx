@@ -46,7 +46,10 @@ export default async function DashboardPage({ params, searchParams }: Props) {
   const paths = authPaths(locale);
   if (workspace.mode === "unavailable")
     return (
-      <main className="site-width dash-content space-y-4 px-5 py-10">
+      <main
+        className="site-width dash-content space-y-4 px-5 py-10"
+        data-workspace-surface="dashboard"
+      >
         <h1>{t("title")}</h1>
         <p role="alert">{onboarding("companyUnavailable")}</p>
         <Link href={paths.login}>{onboarding("openAccount")}</Link>
@@ -57,7 +60,10 @@ export default async function DashboardPage({ params, searchParams }: Props) {
     workspace.mode === "signed-in" && workspace.role === "viewer";
 
   return (
-    <main className="site-width ft-workspace dash-workspace">
+    <main
+      className="site-width ft-workspace dash-workspace"
+      data-workspace-surface="dashboard"
+    >
       <div className="dash-content ft-stage">
         <div className="dash-intro">
           <div>

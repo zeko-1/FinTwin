@@ -552,7 +552,7 @@
     var(--lab-stage-mint)
   );
   --lab-stage-grid: color-mix(in srgb, var(--lab-stage-muted) 34%, transparent);
-  --lab-reserve: #8b5a26;
+  --lab-reserve: var(--lab-tank-reserve, #8b5a26);
   --lab-stage-rim: var(--ft-glass-outline, rgb(255 255 255 / 75%));
   --lab-stage-fill: color-mix(
     in srgb,
@@ -573,7 +573,7 @@
 }
 
 :root[data-ft-theme="dark"] .lab-stage {
-  --lab-reserve: #d7a77c;
+  --lab-reserve: var(--lab-tank-reserve, #d7a77c);
 }
 .lab-stage .lab-min-title {
   color: var(--lab-stage-muted);
@@ -658,17 +658,9 @@
   min-block-size: 16rem;
   max-block-size: 29rem;
   background:
-    radial-gradient(
-      ellipse at 50% 98%,
-      color-mix(in srgb, var(--lab-stage-tested-line) 21%, transparent),
-      transparent 69%
-    ),
-    var(--lab-stage-sheen), var(--lab-stage-fill);
+    var(--lab-tank-sheen, var(--lab-stage-sheen)), var(--lab-stage-fill);
   border: 1px solid var(--lab-stage-rim);
-  box-shadow:
-    inset 0 1px 0 var(--lab-stage-rim),
-    inset 0 -0.65rem 1.2rem
-      color-mix(in srgb, var(--lab-stage-tested-line) 10%, transparent);
+  box-shadow: inset 0 1px 0 var(--lab-stage-rim);
   border-radius: calc(var(--lab-radius) - 0.28rem);
   overflow: hidden;
   margin-block-start: 0.36rem;
@@ -713,6 +705,49 @@
   .lab-stage:has(.lab-tank-stage) .lab-stage-visual {
     grid-row: 2;
     margin-block-end: 0.45rem;
+  }
+}
+@media (min-width: 768px) {
+  /* Use the shell's glass palette with neon accents only for the 3D scene. */
+  .lab-stage:where(:has(> .lab-stage-visual > .lab-tank-stage)) {
+    --lab-stage-blue: var(--ft-danger);
+    --lab-stage-mint: var(--ft-brand-ink);
+    --lab-stage-tested-line: #c44d56;
+    --lab-stage-alternative-line: #007b91;
+    --lab-tank-reserve: #785704;
+    --lab-tank-wall: color-mix(
+      in srgb,
+      var(--ft-accent) 66%,
+      var(--ft-glass-surface)
+    );
+    --lab-tank-floor: color-mix(in srgb, var(--ft-accent) 57%, var(--ft-shell));
+    --lab-tank-sheen:
+      radial-gradient(
+        ellipse at 50% 27%,
+        var(--lab-tank-wall),
+        transparent 75%
+      ),
+      linear-gradient(180deg, var(--lab-stage-fill) 46%, var(--lab-tank-floor));
+  }
+
+  :root[data-ft-theme="dark"]
+    .lab-stage:where(:has(> .lab-stage-visual > .lab-tank-stage)) {
+    --lab-stage-tested-line: #ff957f;
+    --lab-stage-alternative-line: #67edff;
+    --lab-tank-reserve: #ffc225;
+  }
+
+  .lab-stage:where(:has(> .lab-stage-visual > .lab-tank-stage)) .lab-min {
+    background: color-mix(
+      in srgb,
+      var(--lab-stage-series-line) 9%,
+      var(--lab-stage-fill)
+    );
+    border-color: color-mix(
+      in srgb,
+      var(--lab-stage-series-line) 27%,
+      var(--lab-stage-rim)
+    );
   }
 }
 .lab-timeline-toolbar {
@@ -1063,6 +1098,7 @@
     --lab-stage-sheen: none;
   }
 
+  .lab-stage:has(> .lab-stage-visual > .lab-tank-stage),
   .lab-tank-stage {
     background: var(--lab-stage-fill);
   }

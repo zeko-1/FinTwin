@@ -20,6 +20,22 @@ describe("Cash Lab scene appearance", () => {
     expect(readTankAppearance()).toBe("light");
   });
 
+  it("changes the scene materials without changing the neon comparison cues", () => {
+    const { light, dark } = tankPalette;
+    for (const material of ["floor", "pedestal", "cap", "glass"] as const) {
+      expect(light[material]).not.toBe(dark[material]);
+    }
+    for (const cue of [
+      "tested",
+      "alternative",
+      "inlet",
+      "outlet",
+      "reserve",
+    ] as const) {
+      expect(light[cue]).toEqual(dark[cue]);
+    }
+  });
+
   it("subscribes to the shell theme attribute and disconnects when the scene unmounts", () => {
     const root = { dataset: { ftTheme: "dark" } };
     const observe = vi.fn();

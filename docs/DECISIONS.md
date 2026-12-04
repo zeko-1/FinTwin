@@ -267,6 +267,11 @@ Purpose: record anything that deviates from, or is not covered by, `PRD.md`, `AR
 
 - Use the supplied translucent reference for Fin's saturated pink and cyan glass, bright reflections and dark eyes. Blend the thinner parts of its body over the actual page and keep the reflective rim denser. The asymmetric outline and pointer ripples stay animated. Reserve the art space during WebGL startup and reveal the first complete 3D frame without flashing the SVG. The SVG appears only when the renderer is unavailable or fails. Both renderers honor reduced motion and leave the native speech button independent.
 
+### D-046: Neon glass studio for the Cash Lab tanks
+
+- Apply the latest Cash Lab image to the 3D comparison only. Keep the clear beveled vessels, coral tested liquid, cyan alternative liquid, gold reserve and glowing pipes. The follow-up replaces the reference's brown studio with the app's own light sage glass or dark forest glass, including the 3D stage floor and lighting. Keep the surrounding app and 2D fallback palette unchanged.
+- Do not copy the reference labels or balances. Keep the equal scale, fixed camera, projected amounts, accessible HTML labels, controls, reduced-motion behavior and 2D fallback.
+
 ## Pending human decisions (record the answer here)
 
 - **Production data region:** pending selection before creating the project. Sydney (`ap-southeast-2`) is approved for fictional tests only.

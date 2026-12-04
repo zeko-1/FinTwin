@@ -6,7 +6,11 @@ import { describe, expect, it, vi } from "vitest";
 import ar from "@/messages/ar.json";
 import en from "@/messages/en.json";
 import { AppearanceControls } from "./appearance-controls";
-import { WorkspaceFlow, WorkspaceNavigation } from "./workspace-navigation";
+import {
+  revealCommittedPage,
+  WorkspaceFlow,
+  WorkspaceNavigation,
+} from "./workspace-navigation";
 
 const location = vi.hoisted(() => ({ pathname: "" }));
 
@@ -38,6 +42,77 @@ it("keeps one dock fixed across workspace routes and clears the safe area", () =
     {
       position: "fixed",
       bottom: expect.stringContaining("safe-area-inset-bottom"),
+    },
+  ]);
+});
+
+it("reveals the new page once loading clears without intercepting navigation", () => {
+  let ready = false;
+  let hasMain = false;
+  let notify: () => void = () => {};
+  const disconnect = vi.fn();
+  const observe = vi.fn();
+  const layer = {
+    querySelector: (selector: string) =>
+      selector === "main" ? hasMain : !ready,
+  };
+  const veil = { parentElement: layer, dataset: {} } as unknown as HTMLElement;
+  vi.stubGlobal(
+    "MutationObserver",
+    class {
+      constructor(callback: () => void) {
+        notify = callback;
+      }
+      observe = observe;
+      disconnect = disconnect;
+    },
+  );
+
+  try {
+    const dispose = revealCommittedPage(veil);
+    expect(veil.dataset).not.toHaveProperty("reveal");
+    expect(observe).toHaveBeenCalledOnce();
+    hasMain = true;
+    notify();
+    expect(veil.dataset).not.toHaveProperty("reveal");
+    ready = true;
+    notify();
+    expect(veil.dataset.reveal).toBe("true");
+    expect(disconnect).toHaveBeenCalledOnce();
+    dispose?.();
+  } finally {
+    vi.unstubAllGlobals();
+  }
+});
+
+it("uses only a non-blocking veil when motion is allowed on screen", () => {
+  const css = parse(
+    readFileSync(new URL("../workspace-material.css", import.meta.url), "utf8"),
+  );
+  const reveals: Array<{
+    media: string | undefined;
+    properties: Record<string, string>;
+  }> = [];
+  css.walkRules(
+    '.ft-route-layer > .ft-route-veil[data-reveal="true"]',
+    (rule) => {
+      const properties: Record<string, string> = {};
+      rule.walkDecls(({ prop, value }) => {
+        properties[prop] = value;
+      });
+      reveals.push({
+        media: rule.parent?.type === "atrule" ? rule.parent.params : undefined,
+        properties,
+      });
+    },
+  );
+  expect(reveals).toEqual([
+    {
+      media: "screen and (prefers-reduced-motion: no-preference)",
+      properties: expect.objectContaining({
+        "pointer-events": "none",
+        animation: "ft-route-arrival 780ms ease-out both",
+      }),
     },
   ]);
 });
@@ -101,6 +176,7 @@ describe.each(["ar", "en"] as const)("Liquid Glass shell (%s)", (locale) => {
     expect(html).toContain(
       '<div class="ft-route-layer"><div>Workspace content</div></div>',
     );
+    expect(html).not.toContain("ft-route-veil");
     expect(html.match(/<nav\b/gu)).toHaveLength(2);
     const anchors = html.match(/<a\b[^>]*>/gu) ?? [];
     const active = anchors.filter((tag) => tag.includes('data-active="true"'));
@@ -111,7 +187,32 @@ describe.each(["ar", "en"] as const)("Liquid Glass shell (%s)", (locale) => {
     }
   });
 
-  it.each(["login", "decisions/print"])("omits the docks on %s", (route) => {
+  it.each(["login", "welcome", "decisions/print"])(
+    "leaves the existing experience untouched on %s",
+    (route) => {
+      location.pathname = `/${locale}/${route}`;
+      const html = renderToStaticMarkup(
+        <WorkspaceFlow
+          locale={locale}
+          label={copy.data.navigation.title}
+          labels={labels}
+        >
+          <div>Page content</div>
+        </WorkspaceFlow>,
+      );
+      expect(html).toContain("Page content");
+      expect(html).not.toContain("ft-workspace-nav");
+      expect(html).not.toContain("ft-route-veil");
+    },
+  );
+
+  it.each([
+    "onboarding",
+    "settings",
+    "settings/invite",
+    "legal/privacy",
+    "legal/terms",
+  ])("uses the same reveal without adding docks on %s", (route) => {
     location.pathname = `/${locale}/${route}`;
     const html = renderToStaticMarkup(
       <WorkspaceFlow
@@ -119,10 +220,10 @@ describe.each(["ar", "en"] as const)("Liquid Glass shell (%s)", (locale) => {
         label={copy.data.navigation.title}
         labels={labels}
       >
-        <div>Page content</div>
+        <main>Page content</main>
       </WorkspaceFlow>,
     );
-    expect(html).toContain("Page content");
+    expect(html).toContain('class="ft-route-veil" aria-hidden="true"');
     expect(html).not.toContain("ft-workspace-nav");
   });
 

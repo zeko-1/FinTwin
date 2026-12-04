@@ -2,9 +2,18 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import type { CSSProperties, ReactNode } from "react";
+import {
+  useLayoutEffect,
+  useRef,
+  type CSSProperties,
+  type ReactNode,
+} from "react";
 import type { AppLocale } from "../locales";
 import { DataIcon } from "./data/data-icon";
+import {
+  pendingWorkspaceContent,
+  watchWorkspaceArrival,
+} from "./workspace-arrival";
 
 const links = [
   { id: "dashboard", icon: "chart" },
@@ -21,20 +30,92 @@ type NavigationProps = {
   accountLabel?: string;
 };
 
+export function revealCommittedPage(veil: HTMLElement) {
+  const layer = veil.parentElement;
+  if (!layer) return;
+
+  const reveal = () => {
+    if (
+      !layer.querySelector("main") ||
+      layer.querySelector(".ft-workspace-pending, .ft-skeleton")
+    )
+      return;
+    // Only the decorative node changes. The route, links and focus are already
+    // committed and remain usable even while the veil is fading.
+    veil.dataset.reveal = "true";
+    observer.disconnect();
+  };
+  const observer = new MutationObserver(reveal);
+  observer.observe(layer, {
+    childList: true,
+    subtree: true,
+    attributes: true,
+    attributeFilter: ["class"],
+  });
+  reveal();
+  return () => observer.disconnect();
+}
+
 export function WorkspaceFlow({
   children,
   ...props
 }: NavigationProps & { children: ReactNode }) {
   const path = usePathname();
   const [, first, route, ...rest] = path.split("/");
+  const previousPath = useRef(path);
+  const veil = useRef<HTMLSpanElement>(null);
+  const layer = useRef<HTMLDivElement>(null);
   const current = links.find(({ id }) => route === id)?.id;
   const showsDocks =
     first === props.locale &&
     !rest.filter(Boolean).length &&
     (!route || Boolean(current));
+  const workspaceSurface = showsDocks ? current : undefined;
+  // Workspace cards reveal their own content. Welcome, sign-in and print
+  // also keep their existing treatments instead of adding a second veil.
+  const sharedReveal =
+    !workspaceSurface &&
+    route !== "welcome" &&
+    route !== "login" &&
+    !(route === "decisions" && rest[0] === "print");
+
+  useLayoutEffect(() => {
+    const changed = previousPath.current !== path;
+    previousPath.current = path;
+    if (
+      workspaceSurface &&
+      layer.current &&
+      (changed || layer.current.querySelector(pendingWorkspaceContent))
+    )
+      return watchWorkspaceArrival(layer.current, workspaceSurface);
+
+    // Do not dim already-visible markup on initial hydration or replay on a
+    // same-path filter, form result, theme toggle or router refresh.
+    if (
+      changed &&
+      veil.current &&
+      !window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    )
+      return revealCommittedPage(veil.current);
+  }, [path, workspaceSurface]);
+
   return (
     <>
-      <div className="ft-route-layer">{children}</div>
+      <div className="ft-route-layer" ref={layer}>
+        {children}
+        {sharedReveal && (
+          <span
+            key={path}
+            ref={veil}
+            className="ft-route-veil"
+            aria-hidden="true"
+            onAnimationEnd={(event) => {
+              if (event.animationName === "ft-route-arrival")
+                delete event.currentTarget.dataset.reveal;
+            }}
+          />
+        )}
+      </div>
       {showsDocks && (
         <>
           <WorkspaceNavigation {...props} current={current} />

@@ -1,18 +1,26 @@
 "use client";
 
 import { useFrame, type ThreeEvent } from "@react-three/fiber";
-import { useEffect, useMemo, useRef } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import {
+  Color,
   CylinderGeometry,
   Matrix4,
   Plane,
   Ray,
   Vector3,
   type Group,
+  type InstancedMesh,
   type LineLoop,
   type Mesh,
   type PlaneGeometry,
 } from "three";
+import {
+  createPointerRipple,
+  pointerWaveHeight,
+  removeSettledRipples,
+  type TankRipple,
+} from "./tank-ripple";
 import {
   TANK_BOTTOM,
   TANK_DEPTH,
@@ -21,13 +29,13 @@ import {
   WATER_BASE,
   WATER_H,
 } from "./tank-scene-layout";
+import { waterSurface, waterVertex, waterWalls } from "./tank-water-light";
 
 const WIDTH = TANK_WIDTH - 0.11;
 const DEPTH = TANK_DEPTH - 0.11;
 const HALF_WIDTH = WIDTH / 2;
 const HALF_DEPTH = DEPTH / 2;
-const BUBBLES = 12;
-const RIPPLE_SECONDS = 1.1;
+const BUBBLES = 22;
 const MENISCUS = new Float32Array([
   -HALF_WIDTH,
   0,
@@ -59,11 +67,25 @@ export function TankLiquid({
   const volume = useRef<Mesh>(null);
   const surface = useRef<Mesh<PlaneGeometry>>(null);
   const meniscus = useRef<LineLoop>(null);
-  const feedback = useRef<Group>(null);
+  const feedback = useRef<InstancedMesh>(null);
   const level = useRef(target);
   const elapsed = useRef(0);
-  const wave = useRef({ x: 0, z: 0, age: RIPPLE_SECONDS });
+  const ripples = useRef<TankRipple[]>([]);
   const surfaceState = useRef({ height: -1, moving: false });
+  const [uniforms] = useState(() => ({
+    tint: { value: new Color(color) },
+    edgeTint: { value: new Color(highlight) },
+    time: { value: 0 },
+  }));
+  const bubbleMatrix = useMemo(() => new Matrix4(), []);
+  const rimColor = useMemo(
+    () => new Color(highlight).lerp(new Color("#fff4e8"), 0.28),
+    [highlight],
+  );
+  useLayoutEffect(() => {
+    uniforms.tint.value.set(color);
+    uniforms.edgeTint.value.set(highlight);
+  }, [color, highlight, uniforms]);
   const cursor = useMemo(
     () => ({
       inverse: new Matrix4(),
@@ -89,7 +111,6 @@ export function TankLiquid({
     const edge = meniscus.current;
     if (!body || !top || !edge) return;
     const step = Math.min(delta, 0.06);
-    const ripple = wave.current;
     level.current =
       reducedMotion || Math.abs(target - level.current) < 0.001
         ? target
@@ -105,10 +126,11 @@ export function TankLiquid({
     edge.position.y = WATER_BASE + height + lift + 0.002;
     if (moving) {
       elapsed.current += step;
-      ripple.age += step;
+      removeSettledRipples(ripples.current, elapsed.current);
     } else {
-      ripple.age = RIPPLE_SECONDS;
+      ripples.current.length = 0;
     }
+    uniforms.time.value = reducedMotion ? 0 : elapsed.current;
 
     if (
       wet &&
@@ -116,11 +138,10 @@ export function TankLiquid({
         surfaceState.current.moving ||
         surfaceState.current.height !== height)
     ) {
-      const active = moving && ripple.age < RIPPLE_SECONDS;
+      const active = moving && ripples.current.length > 0;
       const positions = top.geometry.attributes.position;
       const time = elapsed.current;
-      const idleAmplitude = Math.min(0.017, height * 0.13);
-      const pointerAmplitude = Math.min(0.052, height * 0.21);
+      const idleAmplitude = Math.min(0.023, height * 0.13);
       const headroom = Math.max(0, TANK_TOP - top.position.y - 0.045);
       for (let i = 0; i < positions.count; i++) {
         const x = positions.getX(i);
@@ -136,15 +157,9 @@ export function TankLiquid({
             (0.62 * Math.sin(x * 5.1 + z * 2.8 - time * 2.25) +
               0.38 * Math.sin(z * 7.7 - x * 1.8 + time * 1.65))
           : 0;
-        let pulse = 0;
-        if (active) {
-          const distance = Math.hypot(x - ripple.x, z - ripple.z);
-          pulse =
-            pointerAmplitude *
-            Math.sin(distance * 11 - ripple.age * 20) *
-            Math.exp(-ripple.age * 4.4 - distance * 1.4) *
-            Math.min(1, ripple.age / 0.055);
-        }
+        const pulse = active
+          ? pointerWaveHeight(ripples.current, x, z, time, height)
+          : 0;
         positions.setZ(i, Math.min(headroom, lip + middle * (idle + pulse)));
       }
       positions.needsUpdate = true;
@@ -153,22 +168,26 @@ export function TankLiquid({
     surfaceState.current.height = height;
     surfaceState.current.moving = moving;
 
-    if (!feedback.current) return;
-    feedback.current.visible = moving && height > 0.09;
-    if (!feedback.current.visible) return;
-    feedback.current.children.forEach((bubble, i) => {
+    const bubbles = feedback.current;
+    if (!bubbles) return;
+    bubbles.visible = moving && height > 0.09;
+    if (!bubbles.visible) return;
+    for (let i = 0; i < BUBBLES; i++) {
       const phase =
         (elapsed.current * (0.18 + (i % 3) * 0.045) + i / BUBBLES) % 1;
-      bubble.position.set(
-        (((i * 0.37) % 1) - 0.5) * WIDTH * 0.55 +
-          0.045 * Math.sin(elapsed.current * 1.3 + i),
-        WATER_BASE + (0.04 + phase * 0.9) * height,
-        (((i * 0.23) % 1) - 0.5) * DEPTH * 0.66,
-      );
-      bubble.scale.setScalar(
-        (0.6 + (i % 4) * 0.18) * Math.min(1, 10 * phase, 10 * (1 - phase)),
-      );
-    });
+      const radius =
+        (0.37 + (i % 5) * 0.18) * Math.min(1, 10 * phase, 10 * (1 - phase));
+      bubbleMatrix
+        .makeScale(radius, radius, radius)
+        .setPosition(
+          (((i * 0.37) % 1) - 0.5) * WIDTH * 0.53 +
+            0.048 * Math.sin(elapsed.current * 1.45 + i),
+          WATER_BASE + (0.05 + phase * 0.87) * height,
+          (((i * 0.23) % 1) - 0.5) * DEPTH * 0.68,
+        );
+      bubbles.setMatrixAt(i, bubbleMatrix);
+    }
+    bubbles.instanceMatrix.needsUpdate = true;
   });
 
   function move(event: ThreeEvent<PointerEvent>) {
@@ -182,31 +201,25 @@ export function TankLiquid({
     const point =
       cursor.ray.intersectPlane(cursor.plane, cursor.intersection) ??
       cursor.intersection.copy(event.point).applyMatrix4(cursor.inverse);
+    // Keep the impact just inside the pinned glass edges even if the pointer
+    // approaches from above or over the front face instead of the water cap.
     const x = Math.max(
-      -HALF_WIDTH + 0.03,
-      Math.min(HALF_WIDTH - 0.03, point.x),
+      -HALF_WIDTH * 0.84,
+      Math.min(HALF_WIDTH * 0.84, point.x),
     );
-    const z = Math.max(
-      -HALF_DEPTH + 0.03,
-      Math.min(HALF_DEPTH - 0.03, point.z),
-    );
-    const ripple = wave.current;
-    if (ripple.age < 0.12 && Math.hypot(x - ripple.x, z - ripple.z) < 0.06)
-      return;
-    wave.current = { x, z, age: 0 };
+    const z = Math.max(-HALF_DEPTH * 0.8, Math.min(HALF_DEPTH * 0.8, point.z));
+    createPointerRipple(ripples.current, { x, z, startedAt: elapsed.current });
   }
 
   return (
     <group ref={liquid}>
       <mesh ref={volume} geometry={walls} visible={false} renderOrder={2}>
-        <meshPhysicalMaterial
-          color={color}
-          roughness={0.22}
-          metalness={0.02}
-          clearcoat={0.62}
-          clearcoatRoughness={0.21}
+        <shaderMaterial
+          uniforms={uniforms}
+          vertexShader={waterVertex}
+          fragmentShader={waterWalls}
+          toneMapped={false}
           transparent
-          opacity={0.57}
           depthWrite={false}
         />
       </mesh>
@@ -217,14 +230,12 @@ export function TankLiquid({
         renderOrder={3}
       >
         <planeGeometry args={[WIDTH, DEPTH, 30, 20]} />
-        <meshPhysicalMaterial
-          color={highlight}
-          roughness={0.17}
-          metalness={0.02}
-          clearcoat={0.92}
-          clearcoatRoughness={0.13}
+        <shaderMaterial
+          uniforms={uniforms}
+          vertexShader={waterVertex}
+          fragmentShader={waterSurface}
+          toneMapped={false}
           transparent
-          opacity={0.78}
           depthWrite={false}
         />
       </mesh>
@@ -233,29 +244,41 @@ export function TankLiquid({
           <bufferAttribute attach="attributes-position" args={[MENISCUS, 3]} />
         </bufferGeometry>
         <lineBasicMaterial
-          color={highlight}
+          color={rimColor}
           transparent
-          opacity={0.66}
+          toneMapped={false}
+          opacity={0.87}
           depthWrite={false}
         />
       </lineLoop>
       {!reducedMotion && (
-        <group ref={feedback} visible={false}>
-          {Array.from({ length: BUBBLES }, (_, i) => (
-            <mesh key={i} renderOrder={4}>
-              <sphereGeometry args={[0.024, 8, 6]} />
-              <meshBasicMaterial
-                color={highlight}
-                transparent
-                opacity={i % 3 ? 0.55 : 0.82}
-                depthWrite={false}
-              />
-            </mesh>
-          ))}
-        </group>
+        <instancedMesh
+          ref={feedback}
+          args={[undefined, undefined, BUBBLES]}
+          visible={false}
+          frustumCulled={false}
+          renderOrder={4}
+        >
+          <sphereGeometry args={[0.025, 9, 7]} />
+          <meshPhysicalMaterial
+            color={highlight}
+            roughness={0.16}
+            metalness={0.2}
+            clearcoat={1}
+            emissive={highlight}
+            emissiveIntensity={0.29}
+            transparent
+            opacity={0.67}
+            depthWrite={false}
+          />
+        </instancedMesh>
       )}
       {!reducedMotion && (
-        <mesh position-y={(TANK_TOP + TANK_BOTTOM) / 2} onPointerMove={move}>
+        <mesh
+          position-y={(TANK_TOP + TANK_BOTTOM) / 2}
+          onPointerOver={move}
+          onPointerMove={move}
+        >
           <boxGeometry
             args={[TANK_WIDTH, TANK_TOP - TANK_BOTTOM, TANK_DEPTH]}
           />
