@@ -80,6 +80,56 @@ body:has(.ft-auth-page) > :is(.ft-shell-header, .ft-backdrop) {
   opacity: 1;
 }
 
+/* Reveal the new page in place without delaying links or stopping the film. */
+@media (prefers-reduced-motion: no-preference) {
+  .ft-auth-page::after {
+    position: absolute;
+    z-index: 5;
+    inset: 0;
+    border-radius: inherit;
+    background: var(--auth-arrival-tone, #000);
+    pointer-events: none;
+    content: "";
+    animation: ft-auth-arrival 780ms ease-out both;
+  }
+
+  .ft-auth-page
+    :is(.ft-auth-wordmark, .ft-auth-nav, .ft-auth-media-copy, .ft-auth-card) {
+    animation: ft-auth-content 660ms ease-out var(--auth-arrival-delay, 0ms)
+      backwards;
+  }
+
+  .ft-auth-page :is(.ft-auth-media-copy, .ft-auth-card) {
+    --auth-arrival-delay: 65ms;
+  }
+
+  .ft-auth-page .ft-auth-card--demo {
+    --auth-arrival-delay: 125ms;
+  }
+
+  .ft-auth-page:has(:focus-visible)::after {
+    visibility: hidden;
+  }
+}
+
+@keyframes ft-auth-arrival {
+  from {
+    opacity: 0.67;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes ft-auth-content {
+  from {
+    opacity: 0.32;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
 .ft-auth-media::after {
   z-index: -1;
   background:
@@ -508,6 +558,7 @@ body:has(.ft-auth-page) > :is(.ft-shell-header, .ft-backdrop) {
   --auth-warm: #17352d;
   --auth-muted: #3c594d;
   --auth-edge: rgb(51 80 63 / 18%);
+  --auth-arrival-tone: #e2ded4;
   background: #e5e2da;
   color-scheme: light;
 }
