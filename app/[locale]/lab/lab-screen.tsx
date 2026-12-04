@@ -180,7 +180,9 @@ export function LabScreen({
           null,
       });
       requestAnimationFrame(() => {
-        const heading = document.getElementById("lab-result-heading");
+        const heading =
+          document.getElementById("lab-next-heading") ??
+          document.getElementById("lab-result-heading");
         heading?.focus({ preventScroll: true });
         heading?.scrollIntoView({ block: "start" });
       });
@@ -290,13 +292,17 @@ export function LabScreen({
           {t("runFailed")}
         </p>
       )}
-      {run && typeof reserve === "number" && (
+      {run && typeof reserve === "number" ? (
         <div className="lab-run" key={run.id}>
           {dirty && (
             <p className="lab-run-notice" role="status">
               {t("previousRun")}
             </p>
           )}
+          <LabResultSummary
+            {...{ locale, run, money, allowRemoteExplanation }}
+            signedIn={!!access}
+          />
           <LabComparison
             run={run}
             month={month}
@@ -313,7 +319,9 @@ export function LabScreen({
             chooseMonth={(value) =>
               store.setState({ month: value, comparisonMode: "month" })
             }
-            chooseMinimum={() => store.setState({ comparisonMode: "minimum" })}
+            chooseMinimum={() =>
+              store.setState({ comparisonMode: "minimum" })
+            }
             chooseAlternative={(value) =>
               store.setState({ alternative: value })
             }
@@ -326,15 +334,15 @@ export function LabScreen({
                 : undefined
             }
           />
-          <LabResultSummary
-            {...{ locale, run, money, allowRemoteExplanation }}
-            signedIn={!!access}
-          />
           <SaveDecision
             locale={locale}
             runId={run.id}
             saveAction={access?.saveDecision}
           />
+        </div>
+      ) : (
+        <div className="lab-card lab-empty-results" role="status">
+          <h2>{t("result.runToSeeResult")}</h2>
         </div>
       )}
     </div>

@@ -24,7 +24,7 @@ export function LabResultSummary({
   return (
     <div className="lab-summary-grid">
       <NextStepCard
-        presentation="compact"
+        presentation="card"
         {...{ run, money, allowRemoteExplanation }}
       />
       <details className="lab-card lab-summary-card">

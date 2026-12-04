@@ -28,6 +28,10 @@
   list-style: none;
 }
 
+.lab-category:not([open]) > summary {
+  min-block-size: 100%;
+}
+
 .lab-manual > summary {
   padding: 0.75rem clamp(0.95rem, 2vw, 1.45rem);
   font-size: var(--ft-type-section, 1rem);
@@ -119,7 +123,15 @@
 @media (min-width: 55rem) {
   .lab-manual .lab-form-body {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    align-items: start;
+    align-items: stretch;
+  }
+
+  .lab-manual .lab-form-body > .lab-category {
+    align-self: stretch;
+  }
+
+  .lab-manual .lab-category .lab-fields {
+    grid-template-columns: minmax(0, 1fr);
   }
   .lab-manual .lab-form-body > :is(.lab-heading-row, .lab-submit) {
     grid-column: 1 / -1;

@@ -31,7 +31,7 @@ const run = runScenario(
   { id: "summary-run", ranAt: snapshot.createdAt, confirmedByUser: true },
 );
 
-describe.each(["ar", "en"] as const)("compact Lab result (%s)", (locale) => {
+describe.each(["ar", "en"] as const)("Lab result (%s)", (locale) => {
   const messages = locale === "ar" ? ar : en;
   const money = (halalas: number) => formatSar(halalas, locale);
   const render = (child: ReactNode) =>
@@ -41,7 +41,7 @@ describe.each(["ar", "en"] as const)("compact Lab result (%s)", (locale) => {
       </NextIntlClientProvider>,
     );
 
-  it("puts the actual recommendation and report preview in two closed disclosures", () => {
+  it("shows the recommendation and keeps the report in a closed disclosure", () => {
     const html = render(
       <LabResultSummary
         {...{ run, locale, money }}
@@ -49,22 +49,19 @@ describe.each(["ar", "en"] as const)("compact Lab result (%s)", (locale) => {
         allowRemoteExplanation
       />,
     );
-    const summaries = Array.from(
-      html.matchAll(
-        /<details class="lab-card lab-summary-card"([^>]*)><summary class="lab-summary-toggle">([\s\S]*?)<\/summary>/gu,
-      ),
-      ([, attributes, summary]) => ({ attributes, summary }),
+    const reportSummary = html.match(
+      /<details class="lab-card lab-summary-card"([^>]*)><summary class="lab-summary-toggle">([\s\S]*?)<\/summary>/u,
     );
-    expect(summaries).toHaveLength(2);
-    expect(
-      summaries.every(({ attributes }) => !attributes.includes("open")),
-    ).toBe(true);
-    expect(summaries[0].summary).toContain(messages.lab.next.title);
-    expect(summaries[0].summary).toContain(
+    expect(reportSummary).not.toBeNull();
+    expect(reportSummary?.[1]).not.toContain("open");
+    expect(html).toContain(
+      `<h2 id="lab-next-heading">${messages.lab.next.title}</h2>`,
+    );
+    expect(html).toContain(
       messages.decision.defer.headline.replace("{purchaseMonth}", "3"),
     );
-    expect(summaries[1].summary).toContain(messages.report.title);
-    expect(summaries[1].summary).toContain(messages.report.summary);
+    expect(reportSummary?.[2]).toContain(messages.report.title);
+    expect(reportSummary?.[2]).toContain(messages.report.summary);
     for (const detail of [
       messages.lab.next.tradeOff,
       messages.lab.next.verify,
@@ -75,9 +72,7 @@ describe.each(["ar", "en"] as const)("compact Lab result (%s)", (locale) => {
       money(10_800_000),
       messages.report.download,
     ]) {
-      expect(summaries.every(({ summary }) => !summary.includes(detail))).toBe(
-        true,
-      );
+      expect(reportSummary?.[2]).not.toContain(detail);
       expect(html).toContain(detail);
     }
     expect(html).not.toContain(messages.report.saveToDownload);

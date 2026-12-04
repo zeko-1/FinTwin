@@ -607,6 +607,7 @@
       "invalid": "Review the scenario inputs before running."
     },
     "result": {
+      "runToSeeResult": "Run a test to see the result here.",
       "title": "Plan comparison",
       "chartLabel": "Chart of projected month-end balances",
       "loadingTanks": "Preparing the tanks…",
