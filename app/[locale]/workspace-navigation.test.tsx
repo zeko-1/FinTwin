@@ -2,11 +2,18 @@ import { createRequire } from "node:module";
 import { readFileSync } from "node:fs";
 import { parse } from "postcss";
 import type { ReactNode } from "react";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import ar from "@/messages/ar.json";
 import en from "@/messages/en.json";
 import { AppearanceControls } from "./appearance-controls";
-import { WorkspaceNavigation } from "./workspace-navigation";
+import { WorkspaceFlow, WorkspaceNavigation } from "./workspace-navigation";
+
+const location = vi.hoisted(() => ({ pathname: "" }));
+
+vi.mock("next/navigation", async (load) => ({
+  ...(await load<typeof import("next/navigation")>()),
+  usePathname: () => location.pathname,
+}));
 
 const require = createRequire(import.meta.url);
 const { renderToStaticMarkup } = require("react-dom/server") as {
@@ -74,16 +81,16 @@ describe.each(["ar", "en"] as const)("Liquid Glass shell (%s)", (locale) => {
     },
   );
 
-  it("uses the same routes and pending selection for the icon-only rail", () => {
+  it("marks the current pathname in both the dock and icon-only rail", () => {
+    location.pathname = `/${locale}/data`;
     const html = renderToStaticMarkup(
-      <WorkspaceNavigation
+      <WorkspaceFlow
         locale={locale}
-        current="data"
-        active="lab"
         label={copy.data.navigation.title}
         labels={labels}
-        vertical
-      />,
+      >
+        <div>Workspace content</div>
+      </WorkspaceFlow>,
     );
     expect(html).toContain("ft-workspace-nav--vertical");
     expect(html).toContain(
@@ -91,13 +98,32 @@ describe.each(["ar", "en"] as const)("Liquid Glass shell (%s)", (locale) => {
         ? 'aria-label="التنقل الجانبي"'
         : 'aria-label="Side navigation"',
     );
+    expect(html).toContain(
+      '<div class="ft-route-layer"><div>Workspace content</div></div>',
+    );
+    expect(html.match(/<nav\b/gu)).toHaveLength(2);
     const anchors = html.match(/<a\b[^>]*>/gu) ?? [];
-    expect(
-      anchors.find((tag) => tag.includes(`href="/${locale}/data"`)),
-    ).toContain('aria-current="page"');
-    expect(
-      anchors.find((tag) => tag.includes(`href="/${locale}/lab"`)),
-    ).toContain('data-active="true"');
+    const active = anchors.filter((tag) => tag.includes('data-active="true"'));
+    expect(active).toHaveLength(2);
+    for (const tag of active) {
+      expect(tag).toContain(`href="/${locale}/data"`);
+      expect(tag).toContain('aria-current="page"');
+    }
+  });
+
+  it.each(["login", "decisions/print"])("omits the docks on %s", (route) => {
+    location.pathname = `/${locale}/${route}`;
+    const html = renderToStaticMarkup(
+      <WorkspaceFlow
+        locale={locale}
+        label={copy.data.navigation.title}
+        labels={labels}
+      >
+        <div>Page content</div>
+      </WorkspaceFlow>,
+    );
+    expect(html).toContain("Page content");
+    expect(html).not.toContain("ft-workspace-nav");
   });
 
   it.each([false, true])(

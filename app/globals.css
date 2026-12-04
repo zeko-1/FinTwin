@@ -242,23 +242,11 @@ body {
   box-shadow: var(--ft-stage-shadow);
   -webkit-backdrop-filter: var(--ft-glass-filter);
   backdrop-filter: var(--ft-glass-filter);
-  animation: ft-stage-in 460ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .ft-stage .ft-glass {
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
-}
-
-@keyframes ft-stage-in {
-  from {
-    opacity: 0;
-    translate: 0 0.65rem;
-  }
-  to {
-    opacity: 1;
-    translate: 0 0;
-  }
 }
 
 .ft-shell-header {
@@ -701,9 +689,6 @@ body:has(> .ft-workspace-nav) {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .ft-stage {
-    animation: none;
-  }
   .ft-backdrop,
   .ft-shell-control,
   .ft-nav-pill,

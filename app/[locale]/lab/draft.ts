@@ -36,6 +36,10 @@ export type DraftErrors = Partial<
   >
 >;
 
+export function emptyCostDraft(): CostDraft {
+  return { id: crypto.randomUUID(), label: "", amount: "", month: 1 };
+}
+
 export function blankDraft(): LabDraft {
   return {
     receiptId: "",

@@ -10,7 +10,12 @@ import { LabComparison } from "@/modules/cash-lab/comparison";
 import type { Snapshot } from "@/modules/schemas";
 import { storageForSession, type StorageAdapter } from "@/modules/storage";
 import { monthLabel } from "../dashboard/labels";
-import { parseDraft, receiptFields, type LabDraft } from "./draft";
+import {
+  emptyCostDraft,
+  parseDraft,
+  receiptFields,
+  type LabDraft,
+} from "./draft";
 import { WorkspaceSkeleton } from "../workspace-skeleton";
 import { ManualForm, openManualPanel } from "./manual-form";
 import {
@@ -20,7 +25,7 @@ import {
 } from "./preview";
 import { LabResultSummary } from "./result-summary";
 import { SaveDecision } from "./save-decision";
-import { TwinPanel } from "./twin-panel";
+import { openTwinPurchaseAmount, TwinPanel } from "./twin-panel";
 import {
   createLabWorkspace,
   editDraft,
@@ -190,6 +195,39 @@ export function LabScreen({
     void runConfirmedDraft(store.getState().draft);
   }
 
+  function comparePurchaseDates(origin: "amount" | "result") {
+    const active = store.getState();
+    if (active.busy || active.snapshotId !== snapshot.id) return;
+    const outcome = active.twin.outcome;
+    if (
+      origin === "amount" &&
+      (outcome.kind !== "clarification" || outcome.reason !== "amount")
+    )
+      return;
+    if (
+      origin === "result" &&
+      (!run || active.run !== run || active.dirty || !active.draft.purchase)
+    )
+      return;
+    if (!active.draft.movable || !active.draft.purchase)
+      editDraft(store, {
+        ...active.draft,
+        purchase: active.draft.purchase ?? emptyCostDraft(),
+        movable: true,
+      });
+    openManualPanel("purchase");
+    requestAnimationFrame(() => {
+      if (store.getState().snapshotId !== snapshot.id) return;
+      const range = origin === "result" && document.getElementById("lab-from");
+      if (!range) {
+        openTwinPurchaseAmount();
+        return;
+      }
+      range.focus({ preventScroll: true });
+      range.scrollIntoView({ block: "nearest" });
+    });
+  }
+
   function reviewPurchase(value: number) {
     const active = store.getState();
     if (
@@ -218,6 +256,7 @@ export function LabScreen({
     <div className="lab-flow">
       <TwinPanel
         {...{ locale, snapshot, store, busy, money }}
+        onComparePurchase={() => comparePurchaseDates("amount")}
         notice={
           access
             ? {
@@ -280,6 +319,11 @@ export function LabScreen({
             }
             reviewAlternative={
               !dirty && !busy && draft.movable ? reviewPurchase : undefined
+            }
+            comparePurchaseDates={
+              !dirty && !busy && draft.purchase && !draft.movable
+                ? () => comparePurchaseDates("result")
+                : undefined
             }
           />
           <LabResultSummary

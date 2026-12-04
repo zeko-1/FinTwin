@@ -37,6 +37,8 @@ Open the [English sign-in page](http://127.0.0.1:3031/en/login) or the [Arabic s
 3. To use the Cash Twin instead, set `GEMINI_API_KEY` as described below. In **Ask the Cash Twin**, select **Earliest suitable month** to fill the request with an example. If your browser supports speech recognition and you grant microphone access, you can also select **Talk to Fin** to dictate the request. Review the text, select **Review request**, then **Confirm and run**.
 4. Select **Save decision** to open the comparison in **Saved Decisions**, then select **Download PDF report**. If the download doesn't start, choose **Open printable report** and use **Print or save PDF**. You can return to the same saved decision after refreshing in the same browser.
 
+To test Excel import instead of loading sample data, use the [fictional distributor workbook](fixtures/FinTwin-Demo-Madar-Distribution.xlsx) with a fresh demo workspace. Enter a balance date of `2025-03-31`, a starting balance of SAR 200,000, and a reserve of SAR 100,000 in Company Data, then review and confirm the import. Import adds transactions to the current snapshot, so use this file in place of **Try sample data**.
+
 ### Expected results
 
 The example starts with SAR 200,000 in cash and a reserve of SAR 100,000. The tested plan buys SAR 50,000 of equipment in month 1 and adds two hires at SAR 8,000 per person per month. The SAR 90,000 customer payment is counted once, in month 3 instead of month 1.

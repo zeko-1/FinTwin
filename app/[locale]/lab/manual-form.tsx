@@ -5,6 +5,7 @@ import { monthLabel } from "../dashboard/labels";
 import type { Snapshot } from "@/modules/schemas";
 import {
   availableReceipt,
+  emptyCostDraft,
   MONTHS,
   receiptFields,
   sampleDraft,
@@ -61,12 +62,6 @@ export function ManualForm({
   }, [errors]);
 
   const edit = (change: Partial<LabDraft>) => onEdit({ ...draft, ...change });
-  const emptyCost = (): CostDraft => ({
-    id: crypto.randomUUID(),
-    label: "",
-    amount: "",
-    month: 1,
-  });
   const displayMonth = (month: number) =>
     t("monthOption", {
       number: month,
@@ -280,7 +275,7 @@ export function ManualForm({
           <button
             className="lab-button lab-secondary"
             type="button"
-            onClick={() => edit({ hires: [...draft.hires, emptyCost()] })}
+            onClick={() => edit({ hires: [...draft.hires, emptyCostDraft()] })}
           >
             {t("form.addHire")}
           </button>
@@ -355,7 +350,7 @@ export function ManualForm({
               className="lab-button lab-secondary"
               type="button"
               data-lab-add-purchase=""
-              onClick={() => edit({ purchase: emptyCost() })}
+              onClick={() => edit({ purchase: emptyCostDraft() })}
             >
               {t("form.addPurchase")}
             </button>

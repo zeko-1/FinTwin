@@ -6,7 +6,6 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { directionFor, routing } from "@/app/locales";
 import { authPaths } from "@/modules/auth/config";
 import { getLoginState } from "@/modules/auth/next-server";
-import { DemoEntryForm } from "./demo-entry-form";
 import { AuthFilm } from "./auth-film";
 import {
   acceptTestTerms,
@@ -105,9 +104,13 @@ export default async function LoginPage({ params, searchParams }: Props) {
     <main className="ft-auth-page" dir="ltr">
       <AuthFilm />
       <aside className="ft-auth-media" dir={direction}>
-        <a className="ft-auth-wordmark" dir="ltr" href={`/${locale}/welcome`}>
+        <Link
+          className="ft-auth-wordmark"
+          dir="ltr"
+          href={`/${locale}/welcome`}
+        >
           <span className="ft-auth-wordmark-text">{home("brand")}</span>
-        </a>
+        </Link>
         <div className="ft-auth-media-copy">
           <p className="ft-auth-media-title">{t("previewHeadline")}</p>
           <p className="ft-auth-media-caption">{t("previewCaption")}</p>
@@ -115,7 +118,7 @@ export default async function LoginPage({ params, searchParams }: Props) {
       </aside>
       <div className="ft-auth-side" dir={direction}>
         <nav className="ft-auth-nav" aria-label={t("previewNavigation")}>
-          <a className="ft-auth-home" href={`/${locale}/welcome`}>
+          <Link className="ft-auth-home" href={`/${locale}/welcome`}>
             <svg viewBox="0 0 16 16" fill="none" aria-hidden="true">
               <path
                 d="m10 4-4 4 4 4"
@@ -126,14 +129,14 @@ export default async function LoginPage({ params, searchParams }: Props) {
               />
             </svg>
             {t("previewHome")}
-          </a>
-          <a
+          </Link>
+          <Link
             href={`/${alternate}/login${signingUp ? "?mode=signup" : ""}`}
             lang={alternate}
             hrefLang={alternate}
           >
             {home("switchLabel")}
-          </a>
+          </Link>
         </nav>
         <div className="ft-auth-grid">
           <section className="ft-auth-card" aria-labelledby="auth-title">
@@ -409,7 +412,10 @@ export default async function LoginPage({ params, searchParams }: Props) {
               <p id="auth-demo-note" className="ft-auth-caption">
                 {t("demoAccessNote")}
               </p>
-              <DemoEntryForm action={tryDemo.bind(null, locale)}>
+              <form
+                className="ft-auth-demo-action"
+                action={tryDemo.bind(null, locale)}
+              >
                 <button
                   type="submit"
                   className={primary}
@@ -417,7 +423,7 @@ export default async function LoginPage({ params, searchParams }: Props) {
                 >
                   {t("tryDemo")}
                 </button>
-              </DemoEntryForm>
+              </form>
             </section>
           )}
         </div>

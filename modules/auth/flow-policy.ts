@@ -50,3 +50,15 @@ export function serverAuthCookie(name: string, base: string) {
   const suffix = name.startsWith(base) ? name.slice(base.length) : "invalid";
   return /^(?:-code-verifier)?(?:\.\d+)?$/u.test(suffix);
 }
+
+export function hasServerSessionCookie(
+  cookies: readonly { name: string; value: string }[],
+  base: string,
+) {
+  return cookies.some(
+    ({ name, value }) =>
+      Boolean(value) &&
+      serverAuthCookie(name, base) &&
+      !name.startsWith(`${base}-code-verifier`),
+  );
+}

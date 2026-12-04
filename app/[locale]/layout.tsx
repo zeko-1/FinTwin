@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { cookies } from "next/headers";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { hasLocale } from "next-intl";
 import { getTranslations, setRequestLocale } from "next-intl/server";
@@ -8,7 +9,7 @@ import { sessionCookieName } from "@/modules/auth/client";
 import {
   demoCookieName,
   demoCookieValue,
-  serverAuthCookie,
+  hasServerSessionCookie,
 } from "@/modules/auth/flow-policy";
 import { WorkspaceFlow } from "./workspace-navigation";
 import { directionFor, routing } from "../locales";
@@ -63,14 +64,7 @@ export default async function LocaleLayout({
     jar.get("ft-workspace-theme")?.value === "light" ? "light" : "dark";
   const hasAccount =
     jar.get(demoCookieName)?.value !== demoCookieValue &&
-    jar
-      .getAll()
-      .some(
-        ({ name, value }) =>
-          Boolean(value) &&
-          !name.includes("-code-verifier") &&
-          serverAuthCookie(name, sessionCookieName),
-      );
+    hasServerSessionCookie(jar.getAll(), sessionCookieName);
 
   return (
     <html lang={locale} dir={directionFor(locale)} data-ft-theme={theme}>
@@ -88,14 +82,14 @@ export default async function LocaleLayout({
                 lightLabel={appearance("light")}
               />
               <LanguageSwitcher locale={locale} label={t("switchLabel")} />
-              <a
+              <Link
                 className="ft-shell-control ft-glass ft-home-control"
                 href={`/${locale}/welcome`}
                 dir={directionFor(locale)}
               >
                 <DataIcon name="home" />
                 <span>{locale === "ar" ? "الرئيسية" : "Home"}</span>
-              </a>
+              </Link>
             </div>
           </div>
         </header>

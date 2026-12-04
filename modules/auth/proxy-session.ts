@@ -11,8 +11,8 @@ import {
   demoCookieValue,
   demoWorkspacePath,
   emailCookieName,
+  hasServerSessionCookie,
   privateCookie,
-  serverAuthCookie,
 } from "./flow-policy";
 import { getVerifiedUser } from "./identity";
 
@@ -145,9 +145,7 @@ export async function applyAuthProxy(
 
   const user =
     client &&
-    request.cookies
-      .getAll()
-      .some(({ name }) => serverAuthCookie(name, sessionCookieName))
+    hasServerSessionCookie(request.cookies.getAll(), sessionCookieName)
       ? await getVerifiedUser(client)
       : null;
   if (signedInRoute && !user) return finish(goToLogin());

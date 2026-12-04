@@ -189,6 +189,19 @@ describe("authentication proxy", () => {
     expect(getVerifiedUser).not.toHaveBeenCalled();
   });
 
+  it("does not treat empty cookies or pending PKCE challenges as an account session", async () => {
+    const response = await request("/en/dashboard", {
+      headers: {
+        cookie: "fintwin-session=; fintwin-session-code-verifier.0=fixture",
+      },
+    });
+    expect(response.status).toBe(303);
+    expect(response.headers.get("location")).toBe(
+      `${config.appOrigin}/en/login`,
+    );
+    expect(getVerifiedUser).not.toHaveBeenCalled();
+  });
+
   it("stores an email challenge for explicit confirmation and strips query parameters", async () => {
     const response = await request(
       `/ar/login?token_hash=${emailHash}&type=email&next=https://elsewhere.example.invalid`,

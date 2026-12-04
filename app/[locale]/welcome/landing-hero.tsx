@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import type { AppLocale } from "@/app/locales";
 
@@ -90,16 +91,6 @@ function HeroFilm({ onSettled }: { onSettled: () => void }) {
     <div
       className="hero-visual absolute inset-0 overflow-hidden"
       aria-hidden="true"
-      data-ready={frame !== "waiting"}
-      data-poster={frame === "still"}
-      onTransitionEnd={(event) => {
-        if (
-          event.target === event.currentTarget &&
-          event.propertyName === "opacity" &&
-          frame !== "waiting"
-        )
-          onSettled();
-      }}
     >
       <Image
         className="hero-poster object-cover"
@@ -107,12 +98,17 @@ function HeroFilm({ onSettled }: { onSettled: () => void }) {
         alt=""
         fill
         sizes="100vw"
+        loading="eager"
         unoptimized
       />
       <video
         ref={player}
         className="hero-video absolute inset-0 size-full object-cover"
         data-ready={frame === "moving"}
+        onTransitionEnd={(event) => {
+          if (event.propertyName === "opacity" && frame === "moving")
+            onSettled();
+        }}
         loop
         muted
         playsInline
@@ -153,9 +149,9 @@ export function LandingHero({
           className="site-header flex items-center justify-between gap-4"
           dir="ltr"
         >
-          <a className="brand" href={`/${locale}/welcome`} dir="ltr">
+          <Link className="brand" href={`/${locale}/welcome`} dir="ltr">
             <span className="brand-text">FinTwin</span>
-          </a>
+          </Link>
           <div className="site-header-actions">
             <button
               className="hero-theme"
@@ -180,14 +176,14 @@ export function LandingHero({
                 )}
               </svg>
             </button>
-            <a
+            <Link
               className="language-link"
               href={`/${nextLocale}/welcome`}
               lang={nextLocale}
               hrefLang={nextLocale}
             >
               {label.language}
-            </a>
+            </Link>
           </div>
         </header>
         <section className="hero-center grid flex-1 place-content-center text-center">
@@ -201,7 +197,7 @@ export function LandingHero({
             </span>
           </h1>
           <div className="hero-actions flex flex-wrap items-center justify-center gap-x-5 gap-y-2">
-            <a
+            <Link
               className="hero-cta group inline-flex items-center justify-center gap-2.5 rounded-full px-6 py-3 text-sm font-semibold md:px-8 md:py-4"
               href={`${login}#auth-demo-title`}
             >
@@ -220,10 +216,10 @@ export function LandingHero({
               >
                 <path d="M3 10h13m-5-5 5 5-5 5" />
               </svg>
-            </a>
-            <a className="login-link text-sm font-medium" href={login}>
+            </Link>
+            <Link className="login-link text-sm font-medium" href={login}>
               {label.login}
-            </a>
+            </Link>
           </div>
         </section>
       </div>

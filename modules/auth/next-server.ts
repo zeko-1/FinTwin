@@ -8,6 +8,7 @@ import {
   demoCookieValue,
   emailCookieName,
   emailTokenSchema,
+  hasServerSessionCookie,
   privateCookie,
   serverAuthCookie,
 } from "./flow-policy";
@@ -76,7 +77,9 @@ export async function getLoginState(locale: AuthLocale): Promise<LoginState> {
   const store = await authStore();
   if (!store)
     return { state: "signed-out", configured: false, pendingEmail: false };
-  const user = await getVerifiedUser(store.client);
+  const user = hasServerSessionCookie(store.jar.getAll(), sessionCookieName)
+    ? await getVerifiedUser(store.client)
+    : null;
   if (!user) {
     return {
       state: "signed-out",

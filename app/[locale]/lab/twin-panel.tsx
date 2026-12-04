@@ -128,6 +128,7 @@ export function TwinPanel({
   busy,
   money,
   onConfirm,
+  onComparePurchase,
   notice,
 }: {
   locale: AppLocale;
@@ -136,6 +137,7 @@ export function TwinPanel({
   busy: boolean;
   money: (halalas: number) => string;
   onConfirm: (draft: LabDraft) => void;
+  onComparePurchase: () => void;
   notice?: TwinNotice;
 }) {
   const t = useTranslations("lab.twin");
@@ -366,6 +368,16 @@ export function TwinPanel({
                   className="lab-button lab-primary"
                   type="button"
                   aria-controls="lab-manual-purchase"
+                  disabled={busy}
+                  onClick={onComparePurchase}
+                >
+                  {t("amountManual.comparePurchase")}
+                </button>
+                <button
+                  className="lab-button lab-secondary"
+                  type="button"
+                  aria-controls="lab-manual-purchase"
+                  disabled={busy}
                   onClick={openTwinPurchaseAmount}
                 >
                   {t("amountManual.openPurchase")}

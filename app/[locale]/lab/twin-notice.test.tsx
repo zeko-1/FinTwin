@@ -72,6 +72,7 @@ function render(
         busy={busy}
         money={(value) => formatSar(value, locale)}
         onConfirm={vi.fn()}
+        onComparePurchase={vi.fn()}
         notice={notice}
       />
     </NextIntlClientProvider>,
@@ -196,6 +197,7 @@ describe.each(["ar", "en"] as const)("Cash Twin consent (%s)", (locale) => {
     expect(html).toContain(copy.amountManual.title);
     expect(html).toContain(copy.amountManual.description);
     expect(html).toContain(copy.amountManual.openPurchase);
+    expect(html).toContain(copy.amountManual.comparePurchase);
     expect(html).toMatch(
       /<button\b[^>]*type="button"[^>]*aria-controls="lab-manual-purchase"/u,
     );

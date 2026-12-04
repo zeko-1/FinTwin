@@ -11,11 +11,16 @@ import {
   DEMO_GROWTH_OVERRIDES,
 } from "@/fixtures/saudi-distributor";
 import { LabComparison } from "@/modules/cash-lab/comparison";
+import { comparisonView } from "@/modules/cash-lab/comparison-view";
 import { runScenario } from "@/modules/cash-engine";
-import type { Snapshot } from "@/modules/schemas";
-import { LabScreen } from "./lab-screen";
+import type { RunResult, Snapshot } from "@/modules/schemas";
+import { blankDraft } from "./draft";
+import { LabScreen, type SignedLabAccess } from "./lab-screen";
+import { ManualForm } from "./manual-form";
 import { LabResultSummary } from "./result-summary";
 import { SaveDecision } from "./save-decision";
+import { startTwinContext } from "./twin-flow";
+import { TwinPanel } from "./twin-panel";
 import * as workspace from "./workspace";
 
 const fixture = vi.hoisted(() => ({
@@ -70,9 +75,9 @@ function findContainer(
   }
 }
 
-function comparisonForCurrentRun() {
+function comparisonForCurrentRun(access?: SignedLabAccess) {
   const runBlock = findContainer(
-    LabScreen({ locale: "ar", receiptId: null }),
+    LabScreen({ locale: "ar", receiptId: null, access }),
     "lab-run",
   );
   if (!runBlock) throw new Error("Expected the stored Lab comparison");
@@ -92,7 +97,10 @@ function comparisonForCurrentRun() {
   return comparison.props;
 }
 
-afterEach(() => vi.restoreAllMocks());
+afterEach(() => {
+  vi.unstubAllGlobals();
+  vi.restoreAllMocks();
+});
 
 it("keeps one result summary and one save action across repeated purchase month activations", () => {
   fixture.snapshot = snapshot;
@@ -144,3 +152,175 @@ it("keeps one result summary and one save action across repeated purchase month 
     expect(comparisonForCurrentRun().optionMonth).toBe(month);
   }
 });
+
+it.each(["amount", "result"] as const)(
+  "opens a signed-in purchase comparison from %s without running until the reviewed draft is confirmed",
+  async (origin) => {
+    const company = {
+      ...snapshot,
+      id: "22222222-3333-4444-8555-666666666666",
+      companyId: "11111111-2222-4333-8444-555555555555",
+    };
+    fixture.snapshot = company;
+    const saved = new Map<string, RunResult>();
+    const access: SignedLabAccess = {
+      companyId: company.companyId,
+      aiNoticeAccepted: true,
+      acceptAiNotice: vi.fn(async () => true),
+      saveDecision: vi.fn(async () => ({
+        scenarioId: "unused",
+        runId: "unused",
+      })),
+      storage: {
+        listSnapshots: vi.fn(async () => [company]),
+        saveScenario: vi.fn(async () => {}),
+        saveRun: vi.fn(async (run) => {
+          saved.set(run.id, run);
+        }),
+        getRun: vi.fn(async (id) => saved.get(id) ?? null),
+      },
+    };
+    const store = workspace.createLabWorkspace();
+    vi.spyOn(workspace, "createLabWorkspace").mockReturnValue(store);
+    const purchase = {
+      id: "equipment",
+      label: "Equipment",
+      amount: "50000",
+      month: 1,
+    };
+    const hire = { id: "hire-1", label: "Hire", amount: "8000", month: 1 };
+    const draft = {
+      ...blankDraft(),
+      hires: [hire],
+      lockedIds: ["collection-delayed"],
+      purchase: origin === "result" ? purchase : null,
+    };
+    const fixed =
+      origin === "result"
+        ? runScenario(
+            company,
+            {
+              id: "fixed-purchase",
+              companyId: company.companyId,
+              snapshotId: company.id,
+              name: "Fixed purchase",
+              createdAt: company.createdAt,
+              overrides: {
+                oneTimeCosts: [
+                  {
+                    id: purchase.id,
+                    label: purchase.label,
+                    amount: 5_000_000,
+                    month: 1,
+                  },
+                ],
+                lockedTransactionIds: [purchase.id],
+              },
+            },
+            {
+              id: "fixed-result",
+              ranAt: company.createdAt,
+              confirmedByUser: true,
+            },
+          )
+        : null;
+    const opening = workspace.newWorkspace(company.id);
+    store.setState({
+      ...opening,
+      draft,
+      confirmed: true,
+      run: fixed,
+      twin:
+        origin === "amount"
+          ? {
+              ...opening.twin,
+              outcome: {
+                kind: "clarification",
+                reason: "amount",
+                context: startTwinContext(company, draft),
+              },
+            }
+          : opening.twin,
+    });
+    const input = { focus: vi.fn(), scrollIntoView: vi.fn() };
+    const panel = { open: false, querySelector: () => input };
+    const manual = { open: false, querySelector: () => panel };
+    vi.stubGlobal("document", {
+      querySelector: () => manual,
+      getElementById: (id: string) => (id === "lab-from" ? input : null),
+    });
+    const frames: (() => void)[] = [];
+    vi.stubGlobal("requestAnimationFrame", (callback: () => void) =>
+      frames.push(callback),
+    );
+    const screen = () => LabScreen({ locale: "ar", receiptId: null, access });
+
+    if (origin === "amount") {
+      const twin = elementChildren(screen().props.children).find(
+        (element) => element.type === TwinPanel,
+      );
+      if (!isValidElement<ComponentProps<typeof TwinPanel>>(twin))
+        throw new Error("Missing Twin panel");
+      twin.props.onComparePurchase();
+    } else {
+      if (!fixed) throw new Error("Missing fixed result");
+      expect(comparisonView(fixed, 1, null, "minimum")?.compared).toBeNull();
+      const rerun = comparisonForCurrentRun(access).comparePurchaseDates;
+      expect(rerun).toBeTypeOf("function");
+      rerun?.();
+    }
+    frames.shift()?.();
+    expect(manual.open && panel.open).toBe(true);
+    expect(input.focus).toHaveBeenCalledOnce();
+    expect(store.getState()).toMatchObject({
+      run: fixed,
+      confirmed: false,
+      dirty: origin === "result",
+      draft: {
+        movable: true,
+        hires: [hire],
+        lockedIds: ["collection-delayed"],
+      },
+    });
+    const draftedPurchase = store.getState().draft.purchase;
+    expect(draftedPurchase).toMatchObject(
+      origin === "amount" ? { amount: "", label: "" } : purchase,
+    );
+    if (!draftedPurchase) throw new Error("Missing purchase draft");
+    expect(access.storage.saveScenario).not.toHaveBeenCalled();
+
+    const form = elementChildren(screen().props.children).find(
+      (element) => element.type === ManualForm,
+    );
+    if (!isValidElement<ComponentProps<typeof ManualForm>>(form))
+      throw new Error("Missing manual form");
+    const submit = () =>
+      form.props.onRun({ preventDefault: () => {} } as unknown as Parameters<
+        typeof form.props.onRun
+      >[0]);
+    form.props.onEdit({
+      ...store.getState().draft,
+      purchase: {
+        ...draftedPurchase,
+        label: purchase.label,
+        amount: purchase.amount,
+      },
+    });
+    submit();
+    expect(access.storage.saveRun).not.toHaveBeenCalled();
+    form.props.onConfirm(true);
+    submit();
+    await vi.waitFor(() =>
+      expect(store.getState().run?.options).toHaveLength(5),
+    );
+    const run = store.getState().run;
+    if (!run) throw new Error("Missing stored comparison");
+    expect(run.options.map(({ movableMonth }) => movableMonth)).toEqual([
+      2, 3, 4, 5, 6,
+    ]);
+    expect(comparisonView(run, 1, null, "minimum")?.compared).not.toBeNull();
+    expect(access.storage.saveScenario).toHaveBeenCalledOnce();
+    expect(access.storage.saveRun).toHaveBeenCalledOnce();
+    expect(access.saveDecision).not.toHaveBeenCalled();
+  },
+);

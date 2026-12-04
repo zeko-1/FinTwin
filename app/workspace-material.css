@@ -18,7 +18,6 @@
   --ft-cta-edge: rgb(35 43 40 / 14%);
   --ft-cta-main: rgb(217 230 221 / 63%);
   --ft-cta-hover: rgb(228 233 224 / 71%);
-  --ft-stage-veil: #e8e6df;
   --ft-selection: rgb(46 79 67 / 17%);
 }
 :root[data-ft-theme="dark"] {
@@ -26,7 +25,6 @@
   --ft-cta-edge: rgb(232 235 231 / 13%);
   --ft-cta-main: rgb(44 67 57 / 64%);
   --ft-cta-hover: rgb(58 66 61 / 68%);
-  --ft-stage-veil: #141816;
   --ft-stage-rgb: 18 24 22;
   --ft-selection: rgb(219 230 221 / 22%);
 }
@@ -191,10 +189,6 @@ body:has(.ft-workspace) {
 }
 [data-ft-theme] .dash-months button[aria-pressed="true"] {
   background-color: var(--ft-cta-main);
-}
-
-.ft-stage {
-  animation: none;
 }
 
 [data-ft-theme]
@@ -444,26 +438,6 @@ body:has(.ft-workspace) {
   user-select: none;
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  .ft-workspace > .ft-stage::after {
-    position: absolute;
-    z-index: 8;
-    inset: 0;
-    border-radius: inherit;
-    background-color: var(--ft-stage-veil);
-    opacity: 0;
-    pointer-events: none;
-    content: "";
-    transition: opacity 235ms ease-in-out;
-  }
-
-  .ft-route-layer[data-route-motion="leaving"]
-    .ft-workspace
-    > .ft-stage::after {
-    opacity: 0.15;
-  }
-}
-
 .ft-shell-bar {
   inline-size: min(100%, calc(var(--ft-shell-width) - 2rem));
   padding: 0.38rem clamp(0.52rem, 1.3vw, 1rem);
@@ -573,32 +547,6 @@ body:has(.ft-workspace) {
   }
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  html::after {
-    position: fixed;
-    z-index: 90;
-    inset: 0;
-    background: #e4e1d8;
-    opacity: 0;
-    pointer-events: none;
-    content: "";
-    transition: opacity 380ms ease-in-out;
-  }
-
-  html[data-ft-theme="dark"]::after {
-    background: #0c1411;
-  }
-
-  html[data-ft-demo-transition="covering"]::after {
-    opacity: 1;
-  }
-
-  html[data-ft-demo-transition="revealing"]::after {
-    opacity: 0;
-    transition-duration: 860ms;
-  }
-}
-
 :root {
   --ft-workspace-top-gap: 0.5rem;
 }
@@ -681,82 +629,5 @@ body:has(.ft-workspace) {
     details
     > summary:focus-visible::before {
     border-color: Highlight;
-  }
-}
-
-/* Reveal lightweight content, not the glass panel, WebGL canvas, or video. A
-   loading placeholder and the final glass surface never fade over each other. */
-@media (prefers-reduced-motion: no-preference) {
-  .ft-stage > :is(.dash-intro, .data-intro) > *,
-  .dash-balance > :is(.dash-balance-overview, .dash-balance-breakdown),
-  :is(.dash-forecast, .dash-risk, .dash-upcoming) > .dash-section-heading,
-  .dash-risk > p,
-  .dash-upcoming > .dash-month-detail,
-  .dash-quick-overview > h2,
-  .dash-quick-links > li,
-  .data-content
-    :is(
-      .data-sources,
-      .data-summary,
-      .data-section-head,
-      .data-rows,
-      .data-form-actions,
-      .data-footer,
-      .data-notice
-    ),
-  .lab-twin-composer-heading,
-  .lab-voice-fields,
-  .lab-manual > summary,
-  .dec-list > :is(h2, ul),
-  .dec-summary > h2,
-  .ft-stage
-    > :is(.dash-state, .lab-state):not(:has(.ft-skeleton))
-    > :is(h2, p, a, button) {
-    animation: ft-content-appear 610ms ease-out var(--ft-content-delay, 35ms)
-      backwards;
-  }
-
-  .dash-balance-overview,
-  .data-sources,
-  .lab-twin-composer-heading,
-  .dec-list > h2 {
-    --ft-content-delay: 110ms;
-  }
-
-  .dash-balance-breakdown,
-  .dash-forecast > .dash-section-heading,
-  .dash-risk > p,
-  .data-summary,
-  .lab-voice-fields,
-  .dec-list > ul {
-    --ft-content-delay: 185ms;
-  }
-
-  .dash-upcoming > :is(.dash-section-heading, .dash-month-detail),
-  .dash-quick-overview > h2,
-  .data-content :is(.data-section-head, .data-rows),
-  .lab-manual > summary {
-    --ft-content-delay: 250ms;
-  }
-
-  .dash-quick-links > li,
-  .data-content :is(.data-form-actions, .data-footer) {
-    --ft-content-delay: 310ms;
-  }
-
-  .dash-quick-links > li:nth-child(2) {
-    --ft-content-delay: 350ms;
-  }
-  .dash-quick-links > li:nth-child(3) {
-    --ft-content-delay: 390ms;
-  }
-}
-
-@keyframes ft-content-appear {
-  from {
-    opacity: 0.54;
-  }
-  to {
-    opacity: 1;
   }
 }

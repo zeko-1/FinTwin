@@ -15,7 +15,7 @@ import {
 } from "./actions";
 
 const fake = vi.hoisted(() => {
-  const jar = { get: vi.fn(), set: vi.fn() };
+  const jar = { get: vi.fn(), getAll: vi.fn(), set: vi.fn() };
   const client = {
     auth: {
       signInWithPassword: vi.fn(),
@@ -94,6 +94,7 @@ describe("localized login actions", () => {
     vi.resetAllMocks();
     fake.headers.mockResolvedValue(new Headers({ origin: appOrigin }));
     fake.cookies.mockResolvedValue(fake.jar);
+    fake.jar.getAll.mockReturnValue([]);
     fake.redirect.mockImplementation((destination: string) => {
       throw Object.assign(new Error("Test redirect"), { destination });
     });
@@ -370,6 +371,9 @@ describe("localized login actions", () => {
   });
 
   it("clears local credentials after sign-out fails and enters the fictional demo without Auth", async () => {
+    fake.jar.getAll.mockReturnValueOnce([
+      { name: "fintwin-session.0", value: "fixture" },
+    ]);
     fake.client.auth.signOut.mockRejectedValue(
       new Error("fixture provider unavailable"),
     );
@@ -395,6 +399,24 @@ describe("localized login actions", () => {
         secure: true,
         sameSite: "lax",
       },
+    );
+  });
+
+  it("opens the demo without waiting for the auth provider when there is no account session", async () => {
+    fake.jar.getAll.mockReturnValue([
+      { name: "fintwin-session", value: "" },
+      { name: "fintwin-session-code-verifier.0", value: "fixture" },
+    ]);
+    fake.authStore.mockImplementation(() => new Promise(() => {}));
+
+    await goesTo(tryDemo("en"), "/en/dashboard");
+
+    expect(fake.authStore).not.toHaveBeenCalled();
+    expect(fake.forgetAuthCookies).toHaveBeenCalledOnce();
+    expect(fake.jar.set).toHaveBeenCalledWith(
+      demoCookieName,
+      demoCookieValue,
+      expect.objectContaining({ httpOnly: true, sameSite: "lax" }),
     );
   });
 });

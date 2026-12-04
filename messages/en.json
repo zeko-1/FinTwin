@@ -522,8 +522,9 @@
       },
       "amountManual": {
         "title": "Set the purchase amount in the form",
-        "description": "Fin uses the amount in the purchase form. Enter or edit it there, then ask Fin to change the timing without repeating the amount.",
-        "openPurchase": "Open purchase amount"
+        "description": "Enter the amount in the form. To compare purchase dates, review the allowed months before running the simulation.",
+        "openPurchase": "Open purchase form",
+        "comparePurchase": "Enter amount and compare dates"
       },
       "errors": {
         "bad_request": "Review the request or use the manual controls.",
@@ -606,6 +607,7 @@
       "fails": "Below the reserve",
       "passesHint": "This alternative meets the reserve at every month-end.",
       "noAlternatives": "No alternative dates were tested because this plan has no movable purchase.",
+      "comparePurchaseDates": "Compare purchase dates",
       "monthValues": "{date}, tested plan {tested}, alternative {alternative}, cash reserve {reserve}",
       "reserveMonths": "Months below the reserve",
       "reserveFirst": "{plan} · First month: {month}",

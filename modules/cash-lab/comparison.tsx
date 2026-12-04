@@ -20,6 +20,7 @@ type Props = {
   chooseMinimum: () => void;
   chooseAlternative: (month: number) => void;
   reviewAlternative?: (month: number) => void;
+  comparePurchaseDates?: () => void;
 };
 
 export function LabComparison({
@@ -35,6 +36,7 @@ export function LabComparison({
   chooseMinimum,
   chooseAlternative,
   reviewAlternative,
+  comparePurchaseDates,
 }: Props) {
   const t = useTranslations();
   const [playing, setPlaying] = useState(false);
@@ -199,6 +201,18 @@ export function LabComparison({
             </div>
           )}
         </>
+      ) : comparePurchaseDates ? (
+        <div className="lab-option-strip">
+          <p className="lab-option-reason">{t("lab.result.noAlternatives")}</p>
+          <button
+            type="button"
+            className="lab-button lab-option-review"
+            aria-controls="lab-manual-purchase"
+            onClick={comparePurchaseDates}
+          >
+            {t("lab.result.comparePurchaseDates")}
+          </button>
+        </div>
       ) : (
         <p className="lab-option-reason">{t("lab.result.noAlternatives")}</p>
       )}

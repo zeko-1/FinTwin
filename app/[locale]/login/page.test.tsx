@@ -1,5 +1,10 @@
 import { createRequire } from "node:module";
-import type { ReactElement } from "react";
+import {
+  Children,
+  isValidElement,
+  type ReactElement,
+  type ReactNode,
+} from "react";
 import { createTranslator } from "next-intl";
 import { describe, expect, it, vi } from "vitest";
 import type { AppLocale } from "@/app/locales";
@@ -8,10 +13,11 @@ import en from "@/messages/en.json";
 import type { getLoginState } from "@/modules/auth/next-server";
 import LoginPage from "./page";
 
-const { readLogin, translate, setLocale } = vi.hoisted(() => ({
+const { readLogin, translate, setLocale, openDemo } = vi.hoisted(() => ({
   readLogin: vi.fn<typeof getLoginState>(),
   translate: vi.fn(),
   setLocale: vi.fn(),
+  openDemo: vi.fn(),
 }));
 
 vi.mock("@/modules/auth/next-server", () => ({ getLoginState: readLogin }));
@@ -25,7 +31,7 @@ vi.mock("./actions", () => ({
   signInWithPassword: vi.fn(),
   signOut: vi.fn(),
   signUpWithPassword: vi.fn(),
-  tryDemo: vi.fn(),
+  tryDemo: openDemo,
 }));
 
 const { renderToStaticMarkup } = createRequire(import.meta.url)(
@@ -34,7 +40,7 @@ const { renderToStaticMarkup } = createRequire(import.meta.url)(
 const messages = { ar, en };
 type LoginState = Awaited<ReturnType<typeof getLoginState>>;
 
-async function renderLogin(
+async function makeLoginPage(
   locale: AppLocale,
   state: LoginState,
   searchParams: Record<string, string> = {},
@@ -50,11 +56,58 @@ async function renderLogin(
   });
   expect(setLocale).toHaveBeenLastCalledWith(locale);
   expect(readLogin).toHaveBeenLastCalledWith(locale);
-  return renderToStaticMarkup(page);
+  return page;
+}
+
+async function renderLogin(
+  locale: AppLocale,
+  state: LoginState,
+  searchParams: Record<string, string> = {},
+) {
+  return renderToStaticMarkup(await makeLoginPage(locale, state, searchParams));
+}
+
+type DemoFormProps = {
+  className?: string;
+  children?: ReactNode;
+  action?: (data: FormData) => unknown;
+  onSubmit?: unknown;
+};
+
+function findDemoForm(
+  node: ReactNode,
+): ReactElement<DemoFormProps> | undefined {
+  for (const child of Children.toArray(node)) {
+    if (!isValidElement<DemoFormProps>(child)) continue;
+    if (
+      child.type === "form" &&
+      child.props.className === "ft-auth-demo-action"
+    )
+      return child;
+    const match = findDemoForm(child.props.children);
+    if (match) return match;
+  }
 }
 
 describe.each(["ar", "en"] as const)("login UI in %s", (locale) => {
   const copy = messages[locale].auth;
+
+  it("submits the demo form directly to its localized server action", async () => {
+    const page = await makeLoginPage(locale, {
+      state: "signed-out",
+      configured: false,
+      pendingEmail: false,
+    });
+    const form = findDemoForm(page);
+    const action = form?.props.action;
+    if (!form || !action) throw new Error("Missing the demo form action");
+    expect(form.props.onSubmit).toBeUndefined();
+    expect(renderToStaticMarkup(form)).toMatch(/<button\b[^>]*type="submit"/u);
+    const payload = new FormData();
+    openDemo.mockClear();
+    await action(payload);
+    expect(openDemo).toHaveBeenCalledExactlyOnceWith(locale, payload);
+  });
 
   it("offers guests password sign-in, a signup link, and the demo", async () => {
     const html = await renderLogin(
@@ -115,6 +168,9 @@ describe.each(["ar", "en"] as const)("login UI in %s", (locale) => {
     expect(html).toContain(`href="/${locale}/login"`);
     expect(html).toContain(copy.goToSignIn);
     expect(html).toContain(copy.tryDemo);
+    expect(html).toContain(
+      `href="/${locale === "ar" ? "en" : "ar"}/login?mode=signup"`,
+    );
     expect(html).not.toContain("synthetic-password-marker");
     const password = html.match(/<input\b[^>]*\bname="password"[^>]*>/)?.[0];
     const confirmation = html.match(

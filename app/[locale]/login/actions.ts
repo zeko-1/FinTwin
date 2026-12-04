@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { z } from "zod";
+import { sessionCookieName } from "@/modules/auth/client";
 import {
   authPaths,
   parseAuthLocale,
@@ -18,6 +19,7 @@ import {
   demoCookieValue,
   emailCookieName,
   emailTokenSchema,
+  hasServerSessionCookie,
   privateCookie,
 } from "@/modules/auth/flow-policy";
 import { getVerifiedUser } from "@/modules/auth/identity";
@@ -161,7 +163,10 @@ export async function confirmEmail(rawLocale: AuthLocale) {
 }
 
 async function endLocalSession() {
-  const store = await authStore(true);
+  const jar = await cookies();
+  const store = hasServerSessionCookie(jar.getAll(), sessionCookieName)
+    ? await authStore(true)
+    : null;
   if (store && (await mayUseAuthOrigin(store.config.appOrigin))) {
     try {
       await store.client.auth.signOut({ scope: "local" });

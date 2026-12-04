@@ -67,18 +67,13 @@ body:has(.ft-auth-page) > :is(.ft-shell-header, .ft-backdrop) {
 .ft-auth-film {
   z-index: -2;
   background: url("/fin-palette-poster.jpg") center / cover no-repeat;
-  opacity: 0;
-  transition: opacity 1.25s ease-in-out;
-}
-
-.ft-auth-film:is([data-frame="video"], [data-frame="still"]) {
-  opacity: 1;
 }
 
 .ft-auth-film video {
   opacity: 0;
   object-fit: cover;
   object-position: center;
+  transition: opacity 700ms ease-out;
 }
 
 .ft-auth-film[data-frame="video"] video {
@@ -251,57 +246,6 @@ body:has(.ft-auth-page) > :is(.ft-shell-header, .ft-backdrop) {
     rgb(213 222 214 / 12%),
     rgb(37 51 45 / 20%)
   );
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  body:has(.ft-auth-page)::after {
-    position: fixed;
-    z-index: 20;
-    inset: 0;
-    background: #000;
-    opacity: 0;
-    pointer-events: none;
-    content: "";
-    animation: ft-auth-clear-black 900ms ease-in-out 110ms backwards;
-  }
-
-  .ft-auth-wordmark {
-    animation: ft-auth-enter 780ms ease-in-out 220ms backwards;
-  }
-
-  .ft-auth-nav {
-    animation: ft-auth-enter 780ms ease-in-out 320ms backwards;
-  }
-
-  .ft-auth-media-copy {
-    animation: ft-auth-enter 850ms ease-in-out 350ms backwards;
-  }
-
-  .ft-auth-card {
-    animation: ft-auth-enter 850ms ease-in-out 480ms backwards;
-  }
-
-  .ft-auth-card--demo {
-    animation-delay: 650ms;
-  }
-}
-
-@keyframes ft-auth-clear-black {
-  from {
-    opacity: 1;
-  }
-  to {
-    opacity: 0;
-  }
-}
-
-@keyframes ft-auth-enter {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
-  }
 }
 
 .ft-auth-title {
@@ -544,11 +488,6 @@ body:has(.ft-auth-page) > :is(.ft-shell-header, .ft-backdrop) {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .ft-auth-film {
-    opacity: 1;
-    transition: none;
-  }
-
   .ft-auth-film video {
     display: none;
   }
