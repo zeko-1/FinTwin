@@ -81,7 +81,7 @@ describe.each(["ar", "en"] as const)("Liquid Glass shell (%s)", (locale) => {
     },
   );
 
-  it("marks the current pathname in both the dock and icon-only rail", () => {
+  it("marks the current pathname in the single bottom dock", () => {
     location.pathname = `/${locale}/data`;
     const html = renderToStaticMarkup(
       <WorkspaceFlow
@@ -92,19 +92,15 @@ describe.each(["ar", "en"] as const)("Liquid Glass shell (%s)", (locale) => {
         <div>Workspace content</div>
       </WorkspaceFlow>,
     );
-    expect(html).toContain("ft-workspace-nav--vertical");
-    expect(html).toContain(
-      locale === "ar"
-        ? 'aria-label="التنقل الجانبي"'
-        : 'aria-label="Side navigation"',
-    );
+    expect(html).not.toContain("ft-workspace-nav--vertical");
+    expect(html).toContain(`aria-label="${copy.data.navigation.title}"`);
     expect(html).toContain(
       '<div class="ft-route-layer"><div>Workspace content</div></div>',
     );
-    expect(html.match(/<nav\b/gu)).toHaveLength(2);
+    expect(html.match(/<nav\b/gu)).toHaveLength(1);
     const anchors = html.match(/<a\b[^>]*>/gu) ?? [];
     const active = anchors.filter((tag) => tag.includes('data-active="true"'));
-    expect(active).toHaveLength(2);
+    expect(active).toHaveLength(1);
     for (const tag of active) {
       expect(tag).toContain(`href="/${locale}/data"`);
       expect(tag).toContain('aria-current="page"');

@@ -5,15 +5,15 @@ import { usePathname } from "next/navigation";
 import type { CSSProperties, ReactNode } from "react";
 import type { AppLocale } from "../locales";
 import { DataIcon } from "./data/data-icon";
+import { rememberWorkspaceRoute, type WorkspaceTab } from "./route-memory";
 
 const links = [
   { id: "dashboard", icon: "chart" },
   { id: "lab", icon: "lab" },
   { id: "decisions", icon: "bookmark" },
   { id: "data", icon: "layers" },
-] as const;
+] as const satisfies readonly { id: WorkspaceTab; icon: string }[];
 
-type WorkspaceTab = (typeof links)[number]["id"];
 type NavigationProps = {
   locale: AppLocale;
   label: string;
@@ -35,12 +35,7 @@ export function WorkspaceFlow({
   return (
     <>
       <div className="ft-route-layer">{children}</div>
-      {showsDocks && (
-        <>
-          <WorkspaceNavigation {...props} current={current} />
-          <WorkspaceNavigation {...props} current={current} vertical />
-        </>
-      )}
+      {showsDocks && <WorkspaceNavigation {...props} current={current} />}
     </>
   );
 }
@@ -51,10 +46,8 @@ export function WorkspaceNavigation({
   label,
   labels,
   accountLabel,
-  vertical = false,
 }: NavigationProps & {
   current?: WorkspaceTab;
-  vertical?: boolean;
 }) {
   const currentIndex = links.findIndex(({ id }) => id === current);
   const style = {
@@ -63,17 +56,7 @@ export function WorkspaceNavigation({
   } as CSSProperties;
 
   return (
-    <nav
-      className={`ft-workspace-nav ft-glass${vertical ? " ft-workspace-nav--vertical" : ""}`}
-      style={style}
-      aria-label={
-        vertical
-          ? locale === "ar"
-            ? "التنقل الجانبي"
-            : "Side navigation"
-          : label
-      }
-    >
+    <nav className="ft-workspace-nav ft-glass" style={style} aria-label={label}>
       <span
         className="ft-nav-pill"
         aria-hidden="true"
@@ -86,6 +69,7 @@ export function WorkspaceNavigation({
           title={labels[id]}
           aria-current={current === id ? "page" : undefined}
           data-active={current === id ? "true" : undefined}
+          onClick={() => rememberWorkspaceRoute(locale, id)}
         >
           <DataIcon name={icon} />
           <span>{labels[id]}</span>

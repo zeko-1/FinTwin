@@ -161,11 +161,32 @@
 }
 
 .dash-balance-amount {
-  margin-block: 0.4rem 0.3rem;
+  margin-block: 0.4rem 0.1rem;
   font-size: clamp(1.84rem, 1.25rem + 1.55vw, 2.86rem);
   line-height: 1.3;
   font-weight: 750;
   font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.dash-headroom-status {
+  font-size: 0.84rem;
+  font-weight: 700;
+}
+
+.dash-headroom-status[data-status="above"] {
+  color: var(--dash-positive);
+}
+.dash-headroom-status[data-status="below"] {
+  color: var(--dash-red);
+}
+.dash-headroom-status[data-status="at"] {
+  color: var(--dash-muted);
+}
+
+.dash-headroom-detail {
+  color: var(--dash-muted);
+  font-size: var(--ft-type-caption);
   overflow-wrap: anywhere;
 }
 
@@ -208,29 +229,71 @@
   color: var(--dash-red);
 }
 
-.dash-quick-links {
+.dash-quick-overview {
   display: grid;
-  margin-block-start: 0.42rem;
+  align-content: start;
 }
 
-.dash-quick-links li + li {
-  border-block-start: 1px solid var(--dash-border);
+.dash-next-payment {
+  display: grid;
+  gap: 0.16rem;
+  margin-block: 0.45rem 0.55rem;
+  padding-block-end: 0.55rem;
+  border-block-end: 1px solid var(--dash-border);
 }
 
-.dash-quick-links a {
+.dash-next-payment-amount {
+  font-size: 1.35rem;
+  font-weight: 750;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.dash-next-payment-meta {
+  display: grid;
+  gap: 0.08rem;
+  color: var(--dash-muted);
+  font-size: 0.78rem;
+  overflow-wrap: anywhere;
+}
+
+.dash-inline-action {
+  justify-self: start;
+  min-block-size: 2rem;
+  margin-block-start: 0.3rem;
+  padding-inline: 0.68rem;
+  border: 1px solid var(--dash-border);
+  border-radius: 999px;
+  background: var(--ft-field, #f4faff);
+  color: var(--dash-brand-ink);
+  font-size: 0.76rem;
+  font-weight: 650;
+}
+
+.dash-inline-action:hover {
+  border-color: var(--dash-brand);
+}
+
+.dash-continue {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
   gap: 0.54rem;
-  min-block-size: 2.95rem;
+  min-block-size: 2.6rem;
   padding: 0.27rem 0.3rem;
   border-radius: 0.65rem;
   color: var(--dash-ink);
+  font-size: 0.8rem;
+  font-weight: 600;
   transition: background-color 160ms ease;
 }
 
-.dash-quick-links a:hover {
+.dash-continue:hover {
   background-color: color-mix(in srgb, var(--dash-ink) 6%, transparent);
+}
+
+.dash-continue-copy {
+  overflow-wrap: anywhere;
 }
 
 .dash-quick-icon {
@@ -247,15 +310,6 @@
   block-size: 0.9rem;
 }
 
-.dash-quick-copy {
-  display: grid;
-  min-inline-size: 0;
-}
-.dash-quick-copy small {
-  color: var(--dash-muted);
-  font-size: 0.72rem;
-  overflow-wrap: anywhere;
-}
 .dash-quick-arrow {
   inline-size: 0.95rem;
   block-size: 0.95rem;
@@ -271,6 +325,68 @@
 }
 .dash-state > * + * {
   margin-block-start: 0.6rem;
+}
+.dash-steps {
+  display: grid;
+  gap: 0.45rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.dash-empty .dash-steps {
+  margin-block-start: 1rem;
+}
+.dash-steps a {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.55rem 0.65rem;
+  border: 1px solid var(--dash-border);
+  border-radius: 0.85rem;
+  background: var(--ft-glass-inset, #edf8ff);
+  color: var(--dash-ink);
+}
+.dash-steps a:hover {
+  border-color: var(--dash-brand);
+}
+.dash-steps a[aria-current="step"] {
+  border-color: color-mix(in srgb, var(--dash-blue) 60%, var(--dash-border));
+  background: color-mix(in srgb, var(--dash-blue) 12%, var(--dash-point));
+  box-shadow: inset 0 0 0 1px
+    color-mix(in srgb, var(--dash-blue) 30%, transparent);
+}
+.dash-step-number {
+  display: grid;
+  place-items: center;
+  inline-size: 1.7rem;
+  block-size: 1.7rem;
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 750;
+}
+.dash-step-copy {
+  display: grid;
+  gap: 0.08rem;
+  min-inline-size: 0;
+}
+.dash-step-copy strong {
+  font-size: 0.83rem;
+}
+.dash-step-copy small {
+  color: var(--dash-muted);
+  font-size: 0.74rem;
+  overflow-wrap: anywhere;
+}
+.dash-step-current {
+  padding: 0.1rem 0.45rem;
+  border-radius: 999px;
+  background: var(--ft-action, #195fae);
+  color: var(--ft-action-ink, #fff);
+  font-size: 0.66rem;
+  font-weight: 700;
+  white-space: nowrap;
 }
 .dash-button {
   border: 1px solid var(--ft-action, #195fae);
@@ -288,7 +404,7 @@
     var(--ft-action-ink, #fff)
   );
 }
-.dash-months button:hover {
+.dash-months button:hover:not([aria-pressed="true"]) {
   border-color: var(--dash-brand);
 }
 
@@ -385,16 +501,26 @@
   font-weight: 650;
 }
 .dash-months {
-  display: grid;
-  grid-template-columns: repeat(6, minmax(0, 1fr));
+  display: flex;
+  flex-wrap: wrap;
   gap: 0.35rem;
 }
 .dash-months button {
   min-inline-size: 0;
+  min-block-size: 2.15rem;
+  padding-inline: 0.72rem;
   border: 1px solid var(--dash-border);
+  border-radius: 999px;
   background: var(--ft-field, #f4faff);
-  font-size: 0.85rem;
+  color: var(--dash-ink);
+  font-size: 0.78rem;
   font-weight: 650;
+}
+.dash-months button[aria-pressed="true"] {
+  border-color: color-mix(in srgb, var(--dash-blue) 62%, var(--dash-border));
+  background: color-mix(in srgb, var(--dash-blue) 16%, var(--dash-point));
+  box-shadow: inset 0 0 0 1px
+    color-mix(in srgb, var(--dash-blue) 34%, transparent);
 }
 
 .dash-disclosure {
@@ -461,6 +587,34 @@
   font-weight: 720;
   font-variant-numeric: tabular-nums;
 }
+.dash-movement-groups {
+  display: grid;
+  gap: 0.65rem;
+  margin-block-start: 0.45rem;
+}
+.dash-movement-group-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.2rem 0.5rem;
+}
+.dash-movement-group-head h3 {
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+.dash-movement-subtotal {
+  display: flex;
+  align-items: baseline;
+  gap: 0.4rem;
+  color: var(--dash-muted);
+  font-size: 0.74rem;
+}
+.dash-movement-subtotal bdi {
+  color: var(--dash-ink);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
 .dash-movements > li {
   border-block-start: 1px solid var(--dash-border);
 }
@@ -485,12 +639,16 @@
 .dash-movements summary > span:last-child {
   align-items: end;
 }
-.dash-movements summary strong::before {
-  content: "+";
-  margin-inline-end: 0.3rem;
+.dash-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
 }
-.dash-movements details[open] summary strong::before {
-  content: "−";
+.dash-status-dot {
+  inline-size: 0.4rem;
+  block-size: 0.4rem;
+  border-radius: 50%;
+  background: currentColor;
 }
 .dash-status-assumed {
   background: color-mix(in srgb, var(--dash-coral) 12%, var(--dash-point));
@@ -553,9 +711,6 @@
 @media (max-width: 599px) {
   .dash-balance-breakdown {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  .dash-months {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
 
@@ -873,9 +1028,6 @@
     row-gap: 0.27rem;
   }
 
-  .dash-balance-overview {
-    display: contents;
-  }
   .dash-balance :is(h2, .dash-balance-amount, .dash-balance-breakdown) {
     grid-column: 1 / -1;
   }
@@ -886,11 +1038,17 @@
     grid-row: 2;
     margin-block: 0.08rem 0;
   }
-  .dash-balance time {
+  .dash-balance .dash-headroom-status {
     grid-column: 1;
     grid-row: 3;
     align-self: center;
     font-size: 0.73rem;
+  }
+  .dash-balance .dash-headroom-detail {
+    grid-column: 1 / -1;
+    grid-row: 4;
+    font-size: 0.72rem;
+    line-height: 1.4;
   }
   .dash-balance .dash-lab-cta {
     grid-column: 2;
@@ -899,7 +1057,7 @@
     padding-inline: 0.65rem;
   }
   .dash-balance-breakdown {
-    grid-row: 4;
+    grid-row: 5;
   }
   .dash-balance-breakdown :is(dt, span) {
     font-size: 0.72rem;
@@ -912,35 +1070,5 @@
     margin-block-start: 0.18rem;
     font-size: 0.82rem;
     line-height: 1.45;
-  }
-
-  .dash-quick-links {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 0.25rem;
-    margin-block-start: 0.35rem;
-  }
-
-  .dash-quick-links li + li {
-    border: 0;
-  }
-
-  .dash-quick-links a {
-    grid-template-columns: minmax(0, 1fr);
-    justify-items: center;
-    align-content: center;
-    gap: 0.21rem;
-    min-block-size: 3.2rem;
-    padding: 0.23rem 0.16rem;
-    font-size: 0.72rem;
-    text-align: center;
-  }
-
-  .dash-quick-links :is(small, .dash-quick-arrow) {
-    display: none;
-  }
-
-  .dash-quick-icon {
-    inline-size: 1.4rem;
-    block-size: 1.4rem;
   }
 }
