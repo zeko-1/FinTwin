@@ -1,14 +1,30 @@
-# FinTwin | Cash Lab
+# FinTwin
 
-FinTwin is a cash planning simulator for small and medium-sized businesses. It helps you test the timing of equipment purchases, hiring, and customer payments. It compares six projected month-end balances against a cash reserve and produces a shareable PDF with the recommended next step and the assumptions behind it.
+**Test the decision before you spend.**
 
-The app supports Saudi riyals (SAR), with Arabic as the default right-to-left interface and English as an option. FinTwin does not move money or connect to bank accounts.
+![FinTwin's Arabic landing page inviting users to try the demo](docs/screenshots/landing.webp)
+
+## About FinTwin
+
+FinTwin helps Saudi small and medium-sized businesses see what a purchase, a new hire, or a late customer payment could mean for their cash. It projects the next six month-end balances and shows when a plan would dip below the reserve you set.
+
+Start with sample data, enter transactions by hand, or import an Excel workbook. The dashboard shows your baseline. In Cash Lab, you can test a different plan and see the earliest month a purchase can be made without breaching your reserve. Save the comparison and export a PDF with the recommendation and the assumptions it depends on.
+
+The interface opens in Arabic with a right-to-left layout, with English also available. Amounts are in Saudi riyals (SAR). The demo needs no account, and FinTwin does not connect to banks or move money.
 
 > **Project status** — Use fictional data only. Launching the product or using real company data requires completing the [security checklist](docs/SECURITY.md#15-launch-checklist-signed-in-product) and obtaining the project owner's approval.
 
-![Design reference for Company Data, Dashboard, Cash Lab, and Saved Decisions](docs/design/FinTwin_UI.png)
+## Inside the app
 
-_The approved design board is a visual reference. The expected demo figures are listed below._
+These screenshots come from the running Arabic demo and use fictional company data. Select an image to view it at full size.
+
+| Company Data                                                                                                                          | Dashboard                                                                                                                                             |
+| ------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [![Manual entry, Excel upload, and the transaction table](docs/screenshots/company-data.webp)](docs/screenshots/company-data.webp)    | [![A six-month cash forecast, reserve threshold, and upcoming transactions](docs/screenshots/dashboard.webp)](docs/screenshots/dashboard.webp)        |
+| Review balances and transactions before confirming your data.                                                                         | Follow the baseline forecast and see which receipts and payments drive it.                                                                            |
+| **Cash Lab**                                                                                                                          | **Saved Decisions**                                                                                                                                   |
+| [![3D cash tanks compare the tested purchase with buying in month 3](docs/screenshots/cash-lab.webp)](docs/screenshots/cash-lab.webp) | [![A saved purchase comparison with a recommendation and PDF download](docs/screenshots/saved-decisions.webp)](docs/screenshots/saved-decisions.webp) |
+| Compare the tested plan with the first purchase month that protects the reserve.                                                      | Reopen a decision, check its assumptions, or download the PDF.                                                                                        |
 
 ## Run locally
 
@@ -26,9 +42,9 @@ npm ci
 npm run dev -- --hostname 127.0.0.1 --port 3031
 ```
 
-Open the [English sign-in page](http://127.0.0.1:3031/en/login) or the [Arabic sign-in page](http://127.0.0.1:3031/ar/login). If PowerShell blocks `npm.ps1`, use `npm.cmd` instead of `npm`.
+Open the [Arabic landing page](http://127.0.0.1:3031/ar/welcome) or the [English landing page](http://127.0.0.1:3031/en/welcome). If PowerShell blocks `npm.ps1`, use `npm.cmd` instead of `npm`.
 
-**The demo doesn't need an account, an `.env.local` file, or Docker.** Select **Open the demo** to enter the demo workspace. The email and password on the demo card are fictional display values and don't sign you in to Supabase.
+**The demo doesn't need an account, an `.env.local` file, or Docker.** Select **Try the demo**, then **Open the demo** to enter the demo workspace. The email and password on the demo card are fictional display values and don't sign you in to Supabase.
 
 ## Walk through the demo
 
@@ -113,5 +129,5 @@ FinTwin uses **Next.js, React, TypeScript, and Tailwind CSS**. The cash engine i
 - [Coding-agent instructions](docs/AGENTS.md). Read these before making changes to the project.
 - [Product requirements](docs/PRD.md) and [signed-in workspace additions](docs/PRD_ADDITIONS.md)
 - [Architecture](docs/ARCHITECTURE.md) and [security requirements](docs/SECURITY.md)
-- [UI and interaction spec](docs/design/FinTwin_UI_INTERACTION_SPEC.md) and [design reference](docs/design/FinTwin_UI.png)
+- [UI and interaction spec](docs/design/FinTwin_UI_INTERACTION_SPEC.md)
 - [Operations guide](docs/OPERATIONS.md), [task status](docs/TASKS.md), and [decision log](docs/DECISIONS.md)
