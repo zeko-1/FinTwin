@@ -109,7 +109,9 @@ export default async function LoginPage({ params, searchParams }: Props) {
           dir="ltr"
           href={`/${locale}/welcome`}
         >
-          <span className="ft-auth-wordmark-text">{home("brand")}</span>
+          <span className="ft-auth-wordmark-text ft-wordmark-lettering">
+            {home("brand")}
+          </span>
         </Link>
         <div className="ft-auth-media-copy">
           <p className="ft-auth-media-title">{t("previewHeadline")}</p>
