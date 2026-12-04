@@ -121,6 +121,8 @@ export default async function LocaleLayout({
           locale={locale}
           accountLabel={hasAccount ? onboarding("openAccount") : undefined}
           label={data("navigation.title")}
+          collapseSidebarLabel={data("navigation.collapseSidebar")}
+          expandSidebarLabel={data("navigation.expandSidebar")}
           labels={{
             dashboard: data("navigation.dashboard"),
             lab: data("navigation.lab"),

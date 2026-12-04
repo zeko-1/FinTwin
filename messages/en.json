@@ -243,7 +243,9 @@
       "lab": "Cash Lab",
       "dashboard": "Dashboard",
       "title": "FinTwin navigation",
-      "home": "Home"
+      "home": "Home",
+      "collapseSidebar": "Collapse sidebar",
+      "expandSidebar": "Expand sidebar"
     },
     "sources": {
       "demo": "Load the distributor example and review it before saving.",

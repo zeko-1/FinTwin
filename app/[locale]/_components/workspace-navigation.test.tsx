@@ -20,7 +20,7 @@ const { renderToStaticMarkup } = require("react-dom/server") as {
   renderToStaticMarkup: (node: ReactNode) => string;
 };
 
-it("keeps one dock fixed across workspace routes and clears the safe area", () => {
+it("adapts one navigation between a mobile dock and desktop sidebar", () => {
   const css = parse(
     readFileSync(new URL("../../globals.css", import.meta.url), "utf8"),
   );
@@ -34,12 +34,16 @@ it("keeps one dock fixed across workspace routes and clears the safe area", () =
     if (position)
       positions.push({ position, bottom: properties.get("inset-block-end") });
   });
-  expect(positions).toEqual([
-    {
-      position: "fixed",
-      bottom: expect.stringContaining("safe-area-inset-bottom"),
-    },
-  ]);
+  expect(positions).toContainEqual({
+    position: "fixed",
+    bottom: expect.stringContaining("safe-area-inset-bottom"),
+  });
+  expect(css.toString()).toContain("@media (min-width: 48rem)");
+  expect(css.toString()).toContain("--ft-sidebar-width: 4.5rem");
+  expect(css.toString()).toContain("--ft-sidebar-width: 15rem");
+  expect(css.toString()).toContain("inline-size: var(--ft-sidebar-width)");
+  expect(css.toString()).toContain("inset-block: 0");
+  expect(css.toString()).not.toContain("ft-workspace-nav--vertical");
 });
 
 describe.each(["ar", "en"] as const)("Liquid Glass shell (%s)", (locale) => {
@@ -61,9 +65,16 @@ describe.each(["ar", "en"] as const)("Liquid Glass shell (%s)", (locale) => {
           label={copy.data.navigation.title}
           labels={labels}
           accountLabel={signedIn ? copy.onboarding.openAccount : undefined}
+          collapseSidebarLabel={copy.data.navigation.collapseSidebar}
+          expandSidebarLabel={copy.data.navigation.expandSidebar}
         />,
       );
       expect(html).toContain(`aria-label="${copy.data.navigation.title}"`);
+      expect(html).toContain('aria-expanded="false"');
+      expect(html).toContain('aria-controls="ft-workspace-links"');
+      expect(html).toContain(
+        `aria-label="${copy.data.navigation.expandSidebar}"`,
+      );
       expect(html.match(/aria-current="page"/gu)).toHaveLength(1);
       const links = html.match(/<a\b[^>]*>[\s\S]*?<\/a>/gu) ?? [];
       expect(links).toHaveLength(signedIn ? 5 : 4);
@@ -81,18 +92,19 @@ describe.each(["ar", "en"] as const)("Liquid Glass shell (%s)", (locale) => {
     },
   );
 
-  it("marks the current pathname in the single bottom dock", () => {
+  it("marks the current pathname in the single responsive navigation", () => {
     location.pathname = `/${locale}/data`;
     const html = renderToStaticMarkup(
       <WorkspaceFlow
         locale={locale}
         label={copy.data.navigation.title}
         labels={labels}
+        collapseSidebarLabel={copy.data.navigation.collapseSidebar}
+        expandSidebarLabel={copy.data.navigation.expandSidebar}
       >
         <div>Workspace content</div>
       </WorkspaceFlow>,
     );
-    expect(html).not.toContain("ft-workspace-nav--vertical");
     expect(html).toContain(`aria-label="${copy.data.navigation.title}"`);
     expect(html).toContain(
       '<div class="ft-route-layer"><div>Workspace content</div></div>',
@@ -114,6 +126,8 @@ describe.each(["ar", "en"] as const)("Liquid Glass shell (%s)", (locale) => {
         locale={locale}
         label={copy.data.navigation.title}
         labels={labels}
+        collapseSidebarLabel={copy.data.navigation.collapseSidebar}
+        expandSidebarLabel={copy.data.navigation.expandSidebar}
       >
         <div>Page content</div>
       </WorkspaceFlow>,
