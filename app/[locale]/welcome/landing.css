@@ -5,6 +5,10 @@
   --slate-blue: #476b86;
   --copper: #8b5a26;
   --burgundy: #812d3e;
+  --heading-blue: color-mix(in oklab, var(--slate-blue) 39%, #d9f0ff);
+  --heading-copper: color-mix(in oklab, var(--copper) 40%, #ffead0);
+  --heading-green: color-mix(in oklab, var(--ink-green) 36%, #d3f3e7);
+  --heading-burgundy: color-mix(in oklab, var(--burgundy) 36%, #ffe2e9);
   --night: #000;
   color-scheme: dark;
   font-family: "FinTwin Inter", Inter, sans-serif;
@@ -36,16 +40,29 @@
 }
 
 .ft-landing .hero-visual {
+  opacity: 0;
   pointer-events: none;
+  transition: opacity 1.2s ease-in-out;
+}
+
+.ft-landing .hero-visual[data-ready="true"] {
+  opacity: 1;
+}
+
+.ft-landing .hero-poster {
+  visibility: hidden;
 }
 
 .ft-landing .hero-video {
   opacity: 0;
-  transition: opacity 700ms ease-out;
 }
 
 .ft-landing .hero-video[data-ready="true"] {
   opacity: 1;
+}
+
+.ft-landing .hero-visual[data-poster="true"] .hero-poster {
+  visibility: visible;
 }
 
 .ft-landing .video-scrim {
@@ -71,6 +88,7 @@
   font-weight: 680;
   line-height: 1;
   letter-spacing: -0.045em;
+  animation: landing-fade 780ms ease-in-out 40ms backwards;
 }
 
 @supports (background-clip: text) {
@@ -131,6 +149,10 @@
   font-family: "FinTwin Inter", Inter, sans-serif;
 }
 
+.ft-landing .language-link {
+  animation: landing-fade 760ms ease-in-out 100ms backwards;
+}
+
 .ft-landing .language-link:lang(ar) {
   font-family: "Noto Sans Arabic", sans-serif;
 }
@@ -150,6 +172,7 @@
   color: color-mix(in srgb, var(--stone) 92%, transparent);
   letter-spacing: 0.018em;
   text-transform: uppercase;
+  animation: landing-fade 760ms ease-in-out 120ms backwards;
 }
 
 .ft-landing .hero-title {
@@ -164,6 +187,11 @@
 
 .ft-landing .hero-line {
   display: block;
+  animation: landing-fade 880ms ease-in-out 220ms backwards;
+}
+
+.ft-landing .hero-line-second {
+  animation-delay: 350ms;
 }
 
 :root[lang="ar"] .ft-landing .hero-title {
@@ -190,6 +218,7 @@
 
 .ft-landing .hero-actions {
   margin-block-start: clamp(1.55rem, 4.1svh, 2.6rem);
+  animation: landing-fade 720ms ease-in-out 520ms backwards;
 }
 
 .ft-landing .hero-cta {
@@ -212,6 +241,15 @@
   background-color: rgb(58 66 61 / 68%);
 }
 
+@keyframes landing-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
 @media (max-width: 639px) {
   .ft-landing .hero-center {
     padding-block-start: 2.6rem;
@@ -222,8 +260,22 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .ft-landing .hero-visual {
+    opacity: 1;
+    transition: none;
+  }
+  .ft-landing .hero-visual .hero-poster {
+    visibility: visible;
+  }
   .ft-landing .hero-visual .hero-video {
     display: none;
+  }
+  .ft-landing .brand,
+  .ft-landing .language-link,
+  .ft-landing .hero-kicker,
+  .ft-landing .hero-line,
+  .ft-landing .hero-actions {
+    animation: none;
   }
   .ft-landing .brand-text,
   .ft-landing .language-link,
@@ -263,6 +315,10 @@
 :root[data-ft-theme="light"] .ft-landing {
   --stone: #2c4c40;
   --warm-white: #173e33;
+  --heading-blue: var(--slate-blue);
+  --heading-copper: var(--copper);
+  --heading-green: var(--ink-green);
+  --heading-burgundy: var(--burgundy);
   color-scheme: light;
 }
 
@@ -275,6 +331,7 @@
   inset: 0;
   background: #eee9df;
   content: "";
+  animation: landing-fade 1s ease-in-out 90ms backwards;
 }
 
 :root[data-ft-theme="light"] .ft-landing .video-scrim {
@@ -319,6 +376,18 @@
   color: #276656;
 }
 
+@media (prefers-reduced-motion: no-preference) {
+  .ft-landing .hero-theme {
+    animation: landing-fade 760ms ease-in-out 100ms backwards;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root[data-ft-theme="light"] .ft-landing::before {
+    animation: none;
+  }
+}
+
 .ft-landing .hero :is(a, button) {
   -webkit-tap-highlight-color: transparent;
 }
@@ -334,10 +403,6 @@ body:has(.ft-landing) > :is(.ft-backdrop, .ft-shell-header) {
 
 :root[lang="ar"] .ft-landing {
   font-family: "FinTwin Thmanyah", "Noto Sans Arabic", sans-serif;
-}
-
-.ft-landing .hero-video:not([data-ready="true"]) {
-  visibility: hidden;
 }
 
 .ft-landing .landing-arrow {
@@ -385,5 +450,1346 @@ body:has(.ft-landing) > :is(.ft-backdrop, .ft-shell-header) {
   }
   to {
     background-position: 0% 50%;
+  }
+}
+
+/* The viewport and film stay mounted. Only the two content planes move. */
+html:has(.ft-landing) {
+  overflow: hidden;
+  overscroll-behavior-y: none;
+}
+
+body:has(.ft-landing) {
+  min-height: 0;
+}
+
+.ft-landing,
+.ft-landing .hero-container {
+  min-height: 0;
+  height: 100vh;
+  height: 100svh;
+}
+
+.ft-landing .landing-scenes {
+  position: relative;
+  flex: 1 1 0;
+  min-block-size: 0;
+}
+
+.ft-landing .landing-panel {
+  --scene-opacity: 0;
+  --scene-fade-time: 760ms;
+  --scene-fade-delay: 0ms;
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translateY(var(--scene-offset));
+  transition:
+    transform 820ms ease-in-out,
+    visibility 760ms step-end;
+}
+
+.ft-landing .landing-panel--home {
+  --scene-offset: -12px;
+}
+
+.ft-landing .landing-panel--how {
+  --scene-offset: 12px;
+}
+
+.ft-landing:is([data-scene="inside"], [data-scene="about"], [data-scene="why"])
+  .landing-panel--how {
+  --scene-offset: -12px;
+}
+
+.ft-landing .landing-panel--inside {
+  --scene-offset: 12px;
+  overflow-x: hidden;
+}
+
+.ft-landing:is([data-scene="about"], [data-scene="why"]) .landing-panel--inside,
+.ft-landing[data-scene="why"] .landing-panel--about {
+  --scene-offset: -12px;
+}
+
+.ft-landing .landing-panel--about,
+.ft-landing .landing-panel--why {
+  --scene-offset: 12px;
+}
+
+.ft-landing[data-scene="home"] .landing-panel--why {
+  --scene-offset: -12px;
+}
+
+.ft-landing[data-scene="home"] .landing-panel--home,
+.ft-landing[data-scene="how"] .landing-panel--how,
+.ft-landing[data-scene="inside"] .landing-panel--inside,
+.ft-landing[data-scene="about"] .landing-panel--about,
+.ft-landing[data-scene="why"] .landing-panel--why {
+  --scene-opacity: 1;
+  --scene-fade-time: 940ms;
+  --scene-fade-delay: 470ms;
+  visibility: visible;
+  pointer-events: auto;
+  transform: none;
+  transition:
+    transform 975ms ease-in-out 395ms,
+    visibility 0s;
+}
+
+/* Fade the glass surface itself so the moving film remains its backdrop. */
+.ft-landing
+  :is(
+    .hero-center,
+    .landing-how-intro,
+    .landing-step-glow,
+    .landing-step-number,
+    .landing-step-copy
+  ),
+.ft-landing .landing-step-plane::before {
+  opacity: var(--scene-opacity);
+  transition: opacity var(--scene-fade-time) ease-in-out var(--scene-fade-delay);
+}
+
+.ft-landing .hero-center {
+  flex: 1 0 auto;
+  padding-block: clamp(1rem, 5svh, 4rem);
+}
+
+.ft-landing .landing-scene-nav {
+  --nav-flow: 1;
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(var(--scene-count), minmax(0, 1fr));
+  flex: none;
+  inline-size: min(100%, 39rem);
+  margin-inline: auto;
+  padding-block: 0.2rem max(0.55rem, env(safe-area-inset-bottom));
+  animation: landing-fade 760ms ease-in-out 560ms backwards;
+}
+
+:root[dir="rtl"] .ft-landing .landing-scene-nav {
+  --nav-flow: -1;
+}
+
+.ft-landing .landing-scene-nav a {
+  display: grid;
+  place-items: center;
+  min-block-size: 2.75rem;
+  padding: 0.15rem 0.12rem 0.65rem;
+  font-size: 0.8rem;
+  line-height: 1.24;
+  text-align: center;
+  text-wrap: balance;
+  text-decoration: none;
+  color: var(--stone);
+  transition: color 180ms ease;
+}
+
+.ft-landing .landing-scene-nav a:is(:hover, [aria-current="step"]) {
+  color: var(--warm-white);
+}
+
+.ft-landing .landing-nav-indicator {
+  position: absolute;
+  inset-block-end: calc(max(0.55rem, env(safe-area-inset-bottom)) + 0.15rem);
+  inset-inline-start: 0;
+  display: grid;
+  place-items: center;
+  inline-size: calc(100% / var(--scene-count));
+  pointer-events: none;
+  transform: translateX(calc(var(--scene-index) * var(--nav-flow) * 100%));
+  transition: transform 760ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+.ft-landing .landing-nav-indicator::after {
+  inline-size: 0.54rem;
+  block-size: 0.54rem;
+  border: 1px solid color-mix(in srgb, var(--warm-white) 82%, transparent);
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--warm-white) 32%, transparent);
+  content: "";
+}
+
+.ft-landing .landing-how-inner {
+  box-sizing: border-box;
+  inline-size: min(100%, 68rem);
+  margin: auto;
+  padding: clamp(0.8rem, 3.2svh, 2.1rem) clamp(0.5rem, 1.9vw, 1.5rem);
+}
+
+.ft-landing .landing-how-intro {
+  display: grid;
+  justify-items: start;
+  row-gap: 0.25rem;
+  margin-block-end: clamp(1.15rem, 4.3svh, 2.65rem);
+  text-align: start;
+}
+
+.ft-landing .landing-how-kicker {
+  margin: 0;
+  color: var(--stone);
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.ft-landing .landing-how-intro h2 {
+  margin: 0;
+  color: var(--warm-white);
+  font-size: clamp(2.15rem, 5.1vw, 4.4rem);
+  font-weight: 650;
+  line-height: 1.12;
+  letter-spacing: -0.045em;
+  text-wrap: balance;
+}
+
+:root[dir="rtl"] .ft-landing .landing-how-intro h2 {
+  font-weight: 700;
+  line-height: 1.16;
+  letter-spacing: 0;
+  text-wrap: wrap;
+}
+
+.ft-landing .landing-how-title-end {
+  color: var(--heading-blue);
+  white-space: nowrap;
+}
+
+.ft-landing .landing-panel--how .landing-how-kicker {
+  color: var(--heading-blue);
+}
+
+.ft-landing .landing-about :is(.landing-how-kicker, .landing-how-intro h2 bdi) {
+  color: var(--heading-green);
+}
+
+.ft-landing .landing-why .landing-how-intro h2 {
+  color: var(--heading-burgundy);
+}
+
+:root[data-ft-theme="dark"]
+  .ft-landing
+  :is(.landing-how-intro h2, .landing-inside-intro h2) {
+  text-shadow: 0 0.06em 0.22em rgb(4 13 11 / 72%);
+}
+
+.ft-landing .landing-how-description {
+  margin: 0.23rem 0 0;
+  color: var(--stone);
+  font-size: clamp(0.9rem, 1.45vw, 1.14rem);
+  line-height: 1.55;
+  text-wrap: pretty;
+}
+
+:root[lang="ar"]
+  .ft-landing
+  :is(.landing-how-intro, .landing-steps, .landing-scene-nav) {
+  font-family: "FinTwin Thmanyah", "Noto Sans Arabic", sans-serif;
+}
+
+:root[lang="ar"] .ft-landing .landing-how-kicker {
+  font-weight: 500;
+  line-height: 1.24;
+}
+
+.ft-landing .landing-steps {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(0.9rem, 2vw, 1.55rem);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ft-landing .landing-step {
+  --step-glow: #81bea6;
+  min-inline-size: 0;
+  perspective: 760px;
+}
+
+.ft-landing .landing-step:nth-child(2) {
+  --step-glow: #8dbbd7;
+}
+
+.ft-landing .landing-step:nth-child(3) {
+  --step-glow: #cba17b;
+}
+
+.ft-landing .landing-step-plane {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: clamp(1.15rem, 4svh, 2.65rem);
+  height: 100%;
+  min-block-size: clamp(12rem, 28svh, 17rem);
+  padding: clamp(1.1rem, 2.25vw, 1.8rem);
+  border-radius: 1.2rem;
+  transform-style: preserve-3d;
+  transition:
+    transform 340ms cubic-bezier(0.23, 1, 0.32, 1),
+    scale 180ms ease;
+}
+
+.ft-landing .landing-step:active .landing-step-plane {
+  scale: 0.988;
+}
+
+.ft-landing .landing-step-plane::before {
+  position: absolute;
+  inset: 0;
+  border: 1px solid rgb(221 242 232 / 27%);
+  border-radius: inherit;
+  background:
+    linear-gradient(140deg, rgb(221 242 232 / 13%), transparent 60%),
+    rgb(9 27 23 / 44%);
+  box-shadow:
+    inset 0 1px 0 rgb(246 251 247 / 13%),
+    0 13px 32px rgb(3 15 12 / 20%);
+  -webkit-backdrop-filter: blur(7px) saturate(117%);
+  backdrop-filter: blur(7px) saturate(117%);
+  content: "";
+  pointer-events: none;
+}
+
+.ft-landing .landing-step-glow {
+  position: absolute;
+  inset: 1px;
+  overflow: hidden;
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+.ft-landing .landing-step-light {
+  position: absolute;
+  inset: 0 auto auto 0;
+  inline-size: clamp(13rem, 25vw, 20rem);
+  aspect-ratio: 1;
+  background: radial-gradient(
+    circle,
+    color-mix(in srgb, var(--step-glow) 43%, transparent),
+    color-mix(in srgb, var(--step-glow) 15%, transparent) 41%,
+    transparent 69%
+  );
+  opacity: 0;
+  transition: opacity 230ms ease;
+}
+
+.ft-landing .landing-step:active .landing-step-light {
+  opacity: 1;
+}
+
+.ft-landing :is(.landing-step-number, .landing-step-copy) {
+  position: relative;
+  transform: translateZ(15px);
+}
+
+.ft-landing .landing-step-number {
+  align-self: flex-start;
+  color: #d9ece2;
+  font-family: "FinTwin Inter", Inter, sans-serif;
+  font-size: clamp(3rem, 6.3vw, 5.55rem);
+  font-weight: 460;
+  line-height: 0.97;
+  letter-spacing: -0.075em;
+}
+
+:root[lang="ar"] .ft-landing .landing-step-number {
+  font-family: "FinTwin Thmanyah", "Noto Sans Arabic", sans-serif;
+  font-weight: 400;
+  letter-spacing: -0.045em;
+}
+
+@supports (-webkit-text-stroke: 1px currentColor) {
+  .ft-landing .landing-step-number {
+    -webkit-text-stroke: 1px currentColor;
+    -webkit-text-fill-color: transparent;
+  }
+}
+
+.ft-landing .landing-step-copy h3 {
+  margin: 0 0 0.36rem;
+  font-size: clamp(1.15rem, 1.9vw, 1.52rem);
+  font-weight: 650;
+  line-height: 1.3;
+  color: var(--warm-white);
+}
+
+.ft-landing .landing-step-copy p {
+  margin: 0;
+  color: var(--stone);
+  font-size: clamp(0.85rem, 1.2vw, 1rem);
+  font-weight: 400;
+  line-height: 1.62;
+}
+
+:root[lang="ar"] .ft-landing .landing-step-copy h3 {
+  font-weight: 700;
+}
+
+@media (min-width: 900px) {
+  .ft-landing .landing-step-copy p {
+    min-block-size: 3lh;
+  }
+}
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .ft-landing .landing-step:hover .landing-step-plane {
+    transition-duration: 150ms;
+  }
+
+  .ft-landing .landing-step:hover:not(:active) .landing-step-light {
+    opacity: 0.64;
+  }
+}
+
+:root[data-ft-theme="light"] .ft-landing .landing-step-plane::before {
+  border-color: rgb(63 104 90 / 26%);
+  background:
+    linear-gradient(140deg, rgb(255 255 251 / 58%), transparent 70%),
+    rgb(244 247 236 / 27%);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 62%),
+    0 13px 32px rgb(56 77 64 / 10%);
+}
+
+:root[data-ft-theme="light"] .ft-landing .landing-step-number {
+  color: #55796c;
+}
+
+@media (max-width: 729px) {
+  .ft-landing .landing-how-inner {
+    padding-block: 0.65rem;
+  }
+
+  .ft-landing .landing-how-intro {
+    margin-block-end: 1rem;
+  }
+
+  .ft-landing .landing-steps {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.65rem;
+  }
+
+  .ft-landing .landing-step-plane {
+    display: grid;
+    grid-template-columns: minmax(2.65rem, auto) minmax(0, 1fr);
+    align-items: center;
+    gap: 0.8rem;
+    min-block-size: 0;
+    padding: 0.74rem 0.9rem;
+    border-radius: 1rem;
+  }
+
+  .ft-landing .landing-step-number {
+    align-self: center;
+    font-size: clamp(2.4rem, 8.7vw, 3.2rem);
+  }
+
+  .ft-landing .landing-step-copy h3 {
+    margin-block-end: 0.22rem;
+  }
+}
+
+@media (max-height: 540px) and (min-width: 730px) {
+  .ft-landing .landing-step-plane {
+    min-block-size: 10rem;
+    gap: 0.9rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ft-landing :is(.landing-panel, .landing-step-plane, .landing-scene-nav a) {
+    transform: none;
+    transition: none !important;
+  }
+
+  .ft-landing .landing-step:active .landing-step-plane {
+    scale: none;
+  }
+
+  .ft-landing
+    :is(
+      .hero-center,
+      .landing-how-intro,
+      .landing-step-glow,
+      .landing-step-light,
+      .landing-step-number,
+      .landing-step-copy
+    ),
+  .ft-landing .landing-step-plane::before {
+    transition: none;
+  }
+
+  .ft-landing .landing-scene-nav {
+    animation: none;
+  }
+
+  .ft-landing .landing-nav-indicator {
+    transition: none;
+  }
+}
+
+.ft-landing .landing-about .landing-step-plane {
+  gap: 1.15rem;
+}
+
+.ft-landing .landing-about-icon {
+  position: relative;
+  align-self: flex-end;
+  inline-size: clamp(3.6rem, 7.8vw, 6.4rem);
+  block-size: auto;
+  color: color-mix(in srgb, var(--stone) 68%, transparent);
+  opacity: var(--scene-opacity);
+  transform: translateZ(16px);
+  transition: opacity var(--scene-fade-time) ease-in-out var(--scene-fade-delay);
+}
+
+.ft-landing .landing-about .landing-step:nth-child(2) .landing-about-icon {
+  color: color-mix(in srgb, #8dbbd7 83%, var(--stone));
+}
+
+.ft-landing .landing-about .landing-step:nth-child(3) .landing-about-icon {
+  color: color-mix(in srgb, #cba17b 79%, var(--stone));
+}
+
+:root[data-ft-theme="light"]
+  .ft-landing
+  .landing-about
+  .landing-step:nth-child(2)
+  .landing-about-icon {
+  color: #477488;
+}
+
+:root[data-ft-theme="light"]
+  .ft-landing
+  .landing-about
+  .landing-step:nth-child(3)
+  .landing-about-icon {
+  color: #84613e;
+}
+
+@media (max-width: 729px) {
+  .ft-landing .landing-about .landing-step-plane {
+    gap: 0.78rem;
+  }
+  .ft-landing .landing-about-icon {
+    align-self: center;
+    inline-size: 2.4rem;
+  }
+}
+
+@media (max-width: 639px) {
+  .ft-landing .hero-container {
+    padding-inline-start: max(
+      0.875rem,
+      env(safe-area-inset-left),
+      env(safe-area-inset-right)
+    );
+    padding-inline-end: max(
+      0.875rem,
+      env(safe-area-inset-left),
+      env(safe-area-inset-right)
+    );
+  }
+
+  .ft-landing .site-header-actions {
+    gap: 0.35rem;
+  }
+
+  .ft-landing .hero-theme,
+  :root[data-ft-theme="light"] .ft-landing .hero-theme {
+    position: relative;
+    isolation: isolate;
+    padding: 0;
+    border: none;
+    background: transparent;
+  }
+
+  :root[data-ft-theme] .ft-landing .hero-theme:is(:hover, :active) {
+    background: transparent;
+  }
+
+  .ft-landing .hero-theme::before {
+    position: absolute;
+    z-index: -1;
+    inset: 0.3875rem;
+    border: 1px solid color-mix(in srgb, var(--stone) 34%, transparent);
+    border-radius: 50%;
+    background: color-mix(in srgb, var(--stone) 9%, transparent);
+    content: "";
+  }
+
+  .ft-landing .hero-theme svg {
+    inline-size: 0.9rem;
+    block-size: 0.9rem;
+  }
+
+  .ft-landing .landing-scene-nav a {
+    min-inline-size: 0;
+    font-size: clamp(0.71rem, 2.75vw, 0.83rem);
+  }
+
+  .ft-landing .landing-how-inner {
+    padding-inline: clamp(0.18rem, 1.2vw, 0.55rem);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ft-landing .landing-about-icon {
+    transform: none;
+    transition: none;
+  }
+}
+
+.ft-landing .landing-why {
+  --why-row-size: clamp(3.7rem, 8.65svh, 4.5rem);
+}
+
+.ft-landing .landing-why .why-cards {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(0.55rem, 2vw, 1.35rem);
+}
+
+.ft-landing .landing-why .landing-step-plane {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: 0;
+  min-block-size: 0;
+  padding: clamp(0.84rem, 1.85vw, 1.65rem);
+}
+
+.ft-landing .landing-why .landing-step:first-child .landing-step-plane::before {
+  border-color: color-mix(in srgb, var(--stone) 45%, transparent);
+}
+
+.ft-landing .landing-why .why-brand {
+  display: grid;
+  min-block-size: 3.2rem;
+  margin: 0 0 0.55rem;
+  place-items: center;
+  font-size: clamp(1.55rem, 3.25vw, 2.55rem);
+  line-height: 1;
+}
+
+.ft-landing .why-dryrun-logo {
+  position: relative;
+  display: block;
+  inline-size: min(100%, 7.2rem);
+}
+
+.ft-landing .why-dryrun-logo img {
+  display: block;
+  inline-size: 100%;
+  block-size: auto;
+}
+
+/* Preserve the official green mark while making the dark lettering readable. */
+:root[data-ft-theme="dark"] .ft-landing .why-dryrun-logo::after {
+  position: absolute;
+  inset: 0;
+  background: #f2f1e8;
+  mask: url("/why-us/dryrun-logo.webp") center / 100% 100% no-repeat;
+  clip-path: inset(0 0 0 33%);
+  content: "";
+  pointer-events: none;
+}
+
+.ft-landing .why-rows {
+  display: grid;
+  grid-template-rows: repeat(4, minmax(var(--why-row-size), auto));
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ft-landing .why-row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  column-gap: clamp(0.4rem, 1.05vw, 0.86rem);
+  padding-block: 0.38rem;
+  border-block-start: 1px solid
+    color-mix(in srgb, var(--stone) 25%, transparent);
+}
+
+.ft-landing .why-row-icon {
+  inline-size: clamp(0.98rem, 1.7vw, 1.42rem);
+  color: color-mix(in srgb, var(--stone) 85%, var(--warm-white));
+}
+
+.ft-landing .why-row h4 {
+  margin: 0;
+  color: var(--warm-white);
+  font-size: clamp(0.82rem, 1.4vw, 1.05rem);
+  font-weight: 650;
+  line-height: 1.33;
+}
+
+.ft-landing .landing-why .why-row p {
+  min-block-size: 0;
+  margin-block-start: 0.17rem;
+  font-size: clamp(0.75rem, 1.14vw, 0.92rem);
+  line-height: 1.44;
+}
+
+@media (max-width: 729px) {
+  .ft-landing .landing-why {
+    --why-row-size: 4.7rem;
+  }
+
+  .ft-landing .landing-why .landing-step-plane {
+    padding: 0.65rem;
+  }
+
+  .ft-landing .landing-why .why-brand {
+    min-block-size: 2.5rem;
+    margin-block-end: 0.25rem;
+  }
+}
+
+@media (max-width: 639px) {
+  .ft-landing .landing-why .why-cards {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.83rem;
+  }
+
+  .ft-landing .landing-why .landing-step-plane {
+    padding: 0.72rem 0.98rem;
+  }
+
+  .ft-landing .landing-why .why-brand {
+    place-items: center start;
+    min-block-size: 2.2rem;
+  }
+
+  .ft-landing .why-rows {
+    grid-template-rows: none;
+  }
+
+  .ft-landing .why-row {
+    column-gap: 0.62rem;
+    padding-block: 0.52rem;
+  }
+
+  .ft-landing .why-row h4 {
+    font-size: 0.91rem;
+  }
+
+  .ft-landing .landing-why .why-row p {
+    font-size: 0.87rem;
+    line-height: 1.48;
+  }
+}
+
+/* Individual feature cards travel through fixed poses. */
+.ft-landing .landing-inside-inner {
+  --inside-width: min(58vw, 25rem, calc(100svh - 9rem));
+  --inside-step: clamp(6.5rem, 12.4vw, 10.5rem);
+  --inside-flow: 1;
+  inline-size: min(100%, 56rem);
+  margin: auto;
+  padding: clamp(0.9rem, 2.5svh, 1.45rem) clamp(0.5rem, 1.9vw, 1.25rem);
+}
+
+:root[dir="rtl"] .ft-landing .landing-inside-inner {
+  --inside-flow: -1;
+  font-family: "FinTwin Thmanyah", "Noto Sans Arabic", sans-serif;
+}
+
+.ft-landing .landing-inside-intro {
+  margin-block-end: clamp(0.9rem, 3.1svh, 2rem);
+  text-align: start;
+  opacity: var(--scene-opacity);
+  transition: opacity var(--scene-fade-time) ease-in-out var(--scene-fade-delay);
+}
+
+.ft-landing .landing-inside-intro h2 {
+  margin: 0;
+  color: var(--heading-copper);
+  font-size: clamp(2.05rem, 4.8vw, 4.15rem);
+  font-weight: 650;
+  line-height: 1.16;
+  letter-spacing: -0.04em;
+}
+
+:root[dir="rtl"] .ft-landing .landing-inside-intro h2 {
+  font-weight: 700;
+  letter-spacing: 0;
+}
+
+.ft-landing .landing-inside-intro p {
+  margin: 0.48rem 0 0;
+  color: var(--stone);
+  font-size: clamp(0.89rem, 1.4vw, 1.03rem);
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+
+.ft-landing .inside-fan {
+  opacity: var(--scene-opacity);
+  transition: opacity var(--scene-fade-time) ease-in-out var(--scene-fade-delay);
+}
+
+.ft-landing .inside-stage {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  place-items: center;
+  padding-block: 0.3rem 1.6rem;
+  touch-action: pan-y pinch-zoom;
+}
+
+.ft-landing .inside-deck-layer {
+  position: relative;
+  display: grid;
+  grid-area: 1 / 1;
+  grid-template-columns: minmax(0, 1fr);
+  place-items: center;
+  inline-size: 100%;
+  opacity: 0;
+  mix-blend-mode: plus-lighter;
+  pointer-events: none;
+}
+
+.ft-landing .inside-deck-layer[data-base="true"] {
+  opacity: 1;
+}
+
+/* A layer holds one fixed paint order. The card planes only move and scale. */
+.ft-landing .inside-card {
+  --deck-fade-time: 450ms;
+  --deck-fade-delay: 0ms;
+  position: relative;
+  grid-area: 1 / 1;
+  z-index: var(--deck-rank);
+  inline-size: var(--inside-width);
+  min-inline-size: 0;
+  border-radius: 1.15rem;
+  pointer-events: none;
+  transform: perspective(1150px)
+    translate3d(
+      calc(var(--inside-step) * var(--inside-flow) * var(--deck-offset)),
+      calc(var(--deck-depth) * 10px),
+      0
+    )
+    rotateY(calc(-1 * var(--inside-flow) * var(--deck-offset) * 9deg))
+    rotateZ(calc(var(--inside-flow) * var(--deck-offset) * 4deg))
+    scale(calc(1 - var(--deck-depth) * 0.085));
+  opacity: calc(1 - var(--deck-depth) * 0.035);
+  transition:
+    transform 940ms ease-in-out,
+    opacity var(--deck-fade-time) ease-in-out var(--deck-fade-delay);
+}
+
+.ft-landing .inside-card-surface {
+  border: 1px solid rgb(224 244 234 / 33%);
+  border-radius: inherit;
+  background:
+    linear-gradient(146deg, rgb(214 242 226 / 10%), transparent 64%),
+    linear-gradient(
+      180deg,
+      rgb(13 30 24 / 92%),
+      rgb(13 30 24 / 95%) 61%,
+      rgb(13 30 24 / 98%) 78%
+    );
+  box-shadow: 0 11px 28px rgb(3 12 9 / 26%);
+}
+
+.ft-landing .inside-card[data-front="true"] .inside-card-surface {
+  border-color: rgb(199 235 217 / 53%);
+}
+
+.ft-landing .inside-card[data-shown="false"] {
+  --deck-fade-time: 360ms;
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* The wrapped card goes behind the fan before its copy enters on the other edge. */
+.ft-landing .inside-card[data-entering="true"] {
+  --deck-fade-delay: 410ms;
+}
+
+.ft-landing .inside-card-main {
+  position: relative;
+  padding: clamp(0.65rem, 1.6vw, 1.2rem);
+}
+
+.ft-landing .inside-art {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 0.47rem;
+  block-size: clamp(7.6rem, calc(var(--inside-width) * 0.43), 10.75rem);
+  pointer-events: none;
+}
+
+.ft-landing .inside-art-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: 0.43rem;
+  inline-size: 100%;
+}
+
+.ft-landing .inside-preview-chart {
+  inline-size: 100%;
+  color: var(--stone);
+  font-size: clamp(0.59rem, 1vw, 0.72rem);
+}
+
+.ft-landing .inside-preview-chart svg {
+  display: block;
+  max-block-size: 6.55rem;
+  inline-size: 100%;
+  margin-block: 0.18rem;
+}
+
+.ft-landing .inside-preview-chart svg text {
+  fill: currentColor;
+  font-size: 9px;
+}
+
+.ft-landing .inside-chart-legend,
+.ft-landing .inside-chart-selected {
+  display: flex;
+  align-items: center;
+  gap: 0.47rem;
+}
+
+.ft-landing .inside-chart-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.24rem;
+}
+
+.ft-landing .inside-chart-legend i {
+  inline-size: 0.68rem;
+  border-block-start: 2px solid var(--inside-chart-ink, #abd4ef);
+  border-radius: 2px;
+}
+
+.ft-landing .inside-chart-legend span:nth-child(2) i {
+  border-color: var(--inside-chart-amber, #d3b184);
+  border-block-start-style: dashed;
+}
+
+.ft-landing .inside-chart-selected {
+  justify-content: space-between;
+  padding: 0.22rem 0.48rem;
+  border: 1px solid rgb(150 193 174 / 19%);
+  border-radius: 0.45rem;
+  background: rgb(147 192 174 / 8%);
+}
+
+.ft-landing .inside-chart-selected strong {
+  color: var(--warm-white);
+}
+
+.ft-landing .inside-chart-gridline {
+  fill: none;
+  stroke: currentColor;
+  opacity: 0.24;
+}
+.ft-landing .inside-chart-fill {
+  fill: var(--inside-chart-ink, #abd4ef);
+  opacity: 0.13;
+}
+.ft-landing .inside-chart-series {
+  fill: none;
+  stroke: var(--inside-chart-ink, #abd4ef);
+  stroke-width: 1.85;
+}
+.ft-landing .inside-chart-marker {
+  fill: var(--inside-chart-ink, #abd4ef);
+}
+.ft-landing .inside-chart-reserve {
+  fill: none;
+  stroke: var(--inside-chart-amber, #d3b184);
+  stroke-width: 1.8;
+  stroke-dasharray: 4 4;
+}
+
+.ft-landing .inside-preview-control {
+  display: flex;
+  align-items: center;
+  gap: 0.46rem;
+  inline-size: min(100%, 21rem);
+  padding: 0.37rem 0.54rem;
+  border: 1px solid rgb(176 219 197 / 23%);
+  border-radius: 0.78rem;
+  background: rgb(166 206 187 / 7%);
+  color: var(--warm-white);
+  font-size: clamp(0.78rem, 1.25vw, 0.96rem);
+  line-height: 1.28;
+}
+
+.ft-landing .inside-preview-control[data-kind="upload"] {
+  border-style: dashed;
+}
+
+.ft-landing .inside-preview-control small {
+  display: block;
+  margin-block-start: 0.08rem;
+  color: var(--stone);
+  font-size: 0.78em;
+}
+
+.ft-landing .inside-preview-symbol {
+  display: grid;
+  flex: none;
+  place-items: center;
+  inline-size: 1.85rem;
+  block-size: 1.85rem;
+  border: 1px solid rgb(176 219 197 / 20%);
+  border-radius: 50%;
+  background: rgb(166 206 187 / 13%);
+}
+
+.ft-landing .inside-preview-symbol svg {
+  inline-size: 1rem;
+  block-size: 1rem;
+}
+
+.ft-landing .inside-preview-field {
+  display: grid;
+  gap: 0.16rem;
+  padding: 0.27rem 0.39rem;
+  border: 1px solid rgb(176 219 197 / 23%);
+  border-radius: 0.48rem;
+  background: rgb(166 206 187 / 8%);
+  color: var(--stone);
+  font-size: clamp(0.61rem, 0.92vw, 0.75rem);
+}
+
+.ft-landing .inside-preview-field strong {
+  padding-inline: 0.18rem;
+  color: var(--warm-white);
+  text-align: start;
+  white-space: nowrap;
+  font-size: 1.06em;
+}
+
+:root[data-ft-theme="light"] .ft-landing .inside-preview-chart {
+  --inside-chart-ink: #355e7a;
+  --inside-chart-amber: #86541d;
+}
+
+.ft-landing .inside-excel-meta {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 0.59rem;
+  inline-size: min(100%, 21rem);
+  padding: 0.46rem 0.63rem;
+  border-radius: 0.62rem;
+  background: rgb(184 223 201 / 11%);
+  color: var(--warm-white);
+  font-size: clamp(0.72rem, 1.16vw, 0.87rem);
+  line-height: 1.3;
+}
+
+.ft-landing .inside-excel-meta small {
+  display: block;
+  margin-block-start: 0.14rem;
+  color: var(--stone);
+  font-size: 0.79em;
+}
+
+.ft-landing .inside-file-format {
+  flex: none;
+  padding: 0.25rem 0.44rem;
+  border: 1px solid rgb(190 231 208 / 30%);
+  border-radius: 0.33rem;
+  font-size: 0.8em;
+  font-family: "FinTwin Inter", Inter, sans-serif;
+}
+
+.ft-landing .inside-demo-metric {
+  display: grid;
+  gap: 0.16rem;
+  padding: 0.42rem 0.51rem;
+  border: 1px solid rgb(190 231 208 / 19%);
+  border-radius: 0.56rem;
+  background: rgb(184 223 201 / 11%);
+  color: var(--stone);
+  font-size: clamp(0.62rem, 1vw, 0.77rem);
+  line-height: 1.18;
+}
+
+.ft-landing .inside-demo-metric strong {
+  justify-self: start;
+  white-space: nowrap;
+  color: var(--warm-white);
+  font-size: clamp(0.84rem, 1.45vw, 1.11rem);
+  font-weight: 700;
+}
+
+.ft-landing .inside-demo-metric--main {
+  inline-size: 100%;
+  padding-block: 0.56rem;
+}
+
+.ft-landing .inside-demo-metric--main strong {
+  font-size: clamp(1.23rem, 2.55vw, 1.87rem);
+}
+
+.ft-landing .inside-art--compare .inside-art-pair {
+  inline-size: min(100%, 17rem);
+}
+
+.ft-landing .inside-compare-values {
+  color: var(--stone);
+  font-size: clamp(0.59rem, 0.92vw, 0.74rem);
+  line-height: 1.2;
+  text-align: center;
+}
+
+.ft-landing .inside-compare-values > div {
+  display: grid;
+  align-content: center;
+  row-gap: 0.11rem;
+}
+
+.ft-landing .inside-compare-values strong {
+  color: var(--warm-white);
+  white-space: nowrap;
+  font-size: clamp(0.85rem, 1.44vw, 1.13rem);
+  font-weight: 700;
+}
+
+.ft-landing .inside-compare-values small {
+  font-size: 0.85em;
+}
+
+.ft-landing .inside-tanks-art {
+  display: block;
+  inline-size: min(100%, 19.5rem);
+  block-size: auto;
+}
+
+.ft-landing .inside-card-caption {
+  min-block-size: 4.25rem;
+  padding: 0.54rem 0.14rem 0.05rem;
+  text-align: start;
+}
+
+.ft-landing .inside-card-caption h3 {
+  margin: 0;
+  color: var(--warm-white);
+  font-size: clamp(1.02rem, 1.75vw, 1.42rem);
+  font-weight: 650;
+  line-height: 1.28;
+}
+
+:root[dir="rtl"] .ft-landing .inside-card-caption h3 {
+  font-weight: 700;
+}
+
+.ft-landing .inside-card-caption p {
+  margin: 0.29rem 0 0;
+  color: var(--stone);
+  font-size: clamp(0.77rem, 1.1vw, 0.91rem);
+  line-height: 1.45;
+  text-wrap: pretty;
+}
+
+.ft-landing .inside-hit-map {
+  position: absolute;
+  z-index: 10;
+  inset-block: 0.35rem 1.05rem;
+  left: 50%;
+  display: grid;
+  grid-template-columns:
+    minmax(0, 1fr)
+    minmax(0, 1.08fr)
+    min(76%, var(--inside-width))
+    minmax(0, 1.08fr)
+    minmax(0, 1fr);
+  inline-size: min(
+    calc(100vw - 2.5rem),
+    calc(var(--inside-width) + 3.65 * var(--inside-step))
+  );
+  transform: translateX(-50%);
+}
+
+.ft-landing .inside-card-hit {
+  min-inline-size: 0;
+  padding: 0;
+  appearance: none;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.ft-landing .inside-card-hit:focus-visible {
+  outline: none;
+}
+
+.ft-landing
+  .inside-stage:has(.inside-card-hit:focus-visible)
+  .inside-card[data-front="true"]
+  .inside-card-surface {
+  outline: 1px solid var(--stone);
+  outline-offset: 3px;
+}
+
+.ft-landing .inside-dots {
+  display: flex;
+  justify-content: center;
+  margin-block: -0.2rem 0.1rem;
+  opacity: var(--scene-opacity);
+  transition: opacity var(--scene-fade-time) ease-in-out var(--scene-fade-delay);
+}
+
+.ft-landing .inside-dots button {
+  display: grid;
+  place-items: center;
+  inline-size: 2rem;
+  block-size: 2.75rem;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--stone);
+  cursor: pointer;
+}
+
+.ft-landing .inside-dots button::after {
+  inline-size: 0.37rem;
+  block-size: 0.37rem;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+  opacity: 0.58;
+  content: "";
+  transition:
+    opacity 220ms ease,
+    transform 220ms ease;
+}
+
+.ft-landing
+  .inside-dots
+  button:is([aria-current="true"], :hover, :focus-visible)::after {
+  background: currentColor;
+  opacity: 1;
+  transform: scale(1.23);
+}
+
+:root[data-ft-theme="light"] .ft-landing .inside-card-surface {
+  border-color: rgb(61 99 86 / 38%);
+  background:
+    linear-gradient(145deg, rgb(255 255 251 / 43%), transparent 72%),
+    linear-gradient(
+      180deg,
+      rgb(236 241 228 / 92%),
+      rgb(236 241 228 / 96%) 61%,
+      rgb(236 241 228 / 98%) 78%
+    );
+  box-shadow: 0 11px 28px rgb(53 84 70 / 14%);
+}
+
+:root[data-ft-theme="light"]
+  .ft-landing
+  :is(.inside-excel-meta, .inside-demo-metric) {
+  border-color: rgb(39 75 61 / 16%);
+  background: rgb(68 116 95 / 10%);
+}
+
+@media (max-width: 729px) {
+  .ft-landing .landing-inside-inner {
+    --inside-width: min(calc(100vw - 4.5rem), 25rem);
+    --inside-step: clamp(0.9rem, 4.1vw, 2rem);
+    padding-inline: 0.35rem;
+  }
+
+  .ft-landing .inside-stage {
+    overflow: clip;
+    padding-block: 0.4rem 1.25rem;
+  }
+
+  .ft-landing .inside-deck-layer {
+    mix-blend-mode: normal;
+  }
+
+  .ft-landing .inside-card {
+    transform: perspective(1150px)
+      translate3d(
+        calc(var(--inside-step) * var(--inside-flow) * var(--deck-offset)),
+        calc(var(--deck-depth) * 4px),
+        0
+      )
+      rotateY(calc(-1 * var(--inside-flow) * var(--deck-offset) * 5deg))
+      scale(calc(1 - var(--deck-depth) * 0.045));
+  }
+
+  .ft-landing .inside-card[data-show-copy="false"] .inside-card-main {
+    visibility: hidden;
+  }
+
+  .ft-landing .inside-card[data-show-copy="false"] .inside-card-surface {
+    border-color: color-mix(in srgb, var(--stone) 42%, transparent);
+    background: color-mix(in srgb, var(--stone) 11%, transparent);
+    box-shadow: none;
+  }
+
+  .ft-landing
+    .inside-card[data-show-copy="false"]:is([data-slot="-2"], [data-slot="2"]) {
+    opacity: 0;
+  }
+
+  .ft-landing .inside-hit-map {
+    grid-template-columns: minmax(0, 1fr) min(74%, var(--inside-width)) minmax(
+        0,
+        1fr
+      );
+  }
+
+  .ft-landing .inside-card-hit:is([data-hit="-2"], [data-hit="2"]) {
+    display: none;
+  }
+
+  .ft-landing .inside-card-caption {
+    min-block-size: 3.75rem;
+    padding-block-start: 0.45rem;
+  }
+}
+
+@media (max-height: 640px) and (max-width: 729px) {
+  .ft-landing .site-header {
+    padding-block-start: max(0.6rem, env(safe-area-inset-top));
+  }
+
+  .ft-landing :is(.landing-how-intro, .landing-inside-intro) {
+    margin-block-end: 0.68rem;
+  }
+
+  .ft-landing :is(.landing-how-intro, .landing-inside-intro) h2 {
+    font-size: clamp(1.75rem, 7.2vw, 2.2rem);
+  }
+
+  .ft-landing :is(.landing-steps, .landing-about) .landing-step-plane {
+    padding-block: 0.58rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ft-landing
+    :is(
+      .landing-inside-intro,
+      .inside-fan,
+      .inside-card,
+      .inside-card-surface,
+      .inside-dots
+    ),
+  .ft-landing .inside-dots button::after {
+    transition: none;
   }
 }

@@ -34,6 +34,7 @@
 
 :root {
   color-scheme: light;
+  --ft-wordmark-font: "FinTwin Thmanyah", "FinTwin Inter", Inter, sans-serif;
   --ft-type-title: clamp(1.28rem, 1.17rem + 0.38vw, 1.55rem);
   --ft-type-section: 1.03rem;
   --ft-type-body: 0.875rem;
@@ -273,6 +274,12 @@ body {
   font-weight: 680;
   line-height: 1;
   letter-spacing: -0.045em;
+}
+
+.ft-wordmark-lettering {
+  font-family: var(--ft-wordmark-font);
+  font-weight: 700;
+  letter-spacing: 0;
 }
 
 @supports (background-clip: text) {

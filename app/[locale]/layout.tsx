@@ -73,7 +73,9 @@ export default async function LocaleLayout({
         <header className="ft-shell-header">
           <div className="site-width ft-shell-inner ft-shell-bar">
             <span className="ft-brand" dir="ltr">
-              <span className="ft-brand-text">{t("brand")}</span>
+              <span className="ft-brand-text ft-wordmark-lettering">
+                {t("brand")}
+              </span>
             </span>
             <div className="ft-shell-actions">
               <AppearanceControls

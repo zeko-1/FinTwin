@@ -2,8 +2,24 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import {
+  useEffect,
+  useRef,
+  useState,
+  type CSSProperties,
+  type MouseEvent,
+} from "react";
 import type { AppLocale } from "@/app/locales";
+import { HowItWorks } from "./how-it-works";
+import { InsideFinTwin } from "./inside-fintwin";
+import { AboutFinTwin } from "./about-fintwin";
+import { WhyFinTwin } from "./why-fintwin";
+import {
+  landingScenes,
+  order,
+  useLandingScenes,
+  type Scene,
+} from "./landing-scenes";
 
 const copy = {
   ar: {
@@ -13,6 +29,12 @@ const copy = {
     headline: "اختبر القرار",
     shine: "قبل أن تصرف",
     demo: "جرّب الديمو",
+    home: "الرئيسية",
+    how: "كيف يعمل؟",
+    inside: "داخل FinTwin",
+    about: "من نحن؟",
+    why: "لماذا نحن؟",
+    scenes: "أقسام FinTwin",
     light: "فعّل المظهر الفاتح",
     dark: "فعّل المظهر الداكن",
   },
@@ -23,6 +45,12 @@ const copy = {
     headline: "Test the decision",
     shine: "Before you spend",
     demo: "Try the demo",
+    home: "Home",
+    how: "How it works",
+    inside: "Inside FinTwin",
+    about: "About",
+    why: "Why us",
+    scenes: "FinTwin sections",
     light: "Switch to light mode",
     dark: "Switch to dark mode",
   },
@@ -67,20 +95,32 @@ function HeroFilm({ onSettled }: { onSettled: () => void }) {
         showStill();
         return;
       }
+      video.defaultMuted = true;
+      video.muted = true;
       if (!video.hasAttribute("src")) video.src = "/fin-palette-loop.mp4";
       window.clearTimeout(fallback);
       fallback = window.setTimeout(showStill, 6000);
       void video.play().catch(showStill);
     }
 
+    function resume() {
+      if (video?.paused && !preference.matches && !document.hidden) sync();
+    }
+
     video.addEventListener("playing", playing);
     video.addEventListener("error", showStill);
     preference.addEventListener("change", sync);
+    document.addEventListener("visibilitychange", resume);
+    window.addEventListener("pointerdown", resume, { capture: true });
+    window.addEventListener("keydown", resume, { capture: true });
     sync();
     return () => {
       video.removeEventListener("playing", playing);
       video.removeEventListener("error", showStill);
       preference.removeEventListener("change", sync);
+      document.removeEventListener("visibilitychange", resume);
+      window.removeEventListener("pointerdown", resume, true);
+      window.removeEventListener("keydown", resume, true);
       if (token !== undefined) video.cancelVideoFrameCallback(token);
       window.clearTimeout(fallback);
       video.pause();
@@ -91,6 +131,16 @@ function HeroFilm({ onSettled }: { onSettled: () => void }) {
     <div
       className="hero-visual absolute inset-0 overflow-hidden"
       aria-hidden="true"
+      data-ready={frame !== "waiting"}
+      data-poster={frame === "still"}
+      onTransitionEnd={(event) => {
+        if (
+          event.target === event.currentTarget &&
+          event.propertyName === "opacity" &&
+          frame !== "waiting"
+        )
+          onSettled();
+      }}
     >
       <Image
         className="hero-poster object-cover"
@@ -105,10 +155,7 @@ function HeroFilm({ onSettled }: { onSettled: () => void }) {
         ref={player}
         className="hero-video absolute inset-0 size-full object-cover"
         data-ready={frame === "moving"}
-        onTransitionEnd={(event) => {
-          if (event.propertyName === "opacity" && frame === "moving")
-            onSettled();
-        }}
+        autoPlay
         loop
         muted
         playsInline
@@ -128,9 +175,17 @@ export function LandingHero({
 }) {
   const [light, setLight] = useState(initialLight);
   const [ambient, setAmbient] = useState(false);
+  const { scene, stage, showScene } = useLandingScenes();
   const nextLocale = locale === "ar" ? "en" : "ar";
   const label = copy[locale];
   const login = `/${locale}/login`;
+  const welcome = `/${locale}/welcome`;
+  const selectScene = (event: MouseEvent<HTMLAnchorElement>, next: Scene) => {
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey)
+      return;
+    event.preventDefault();
+    showScene(next);
+  };
   const toggle = () => {
     const value = light ? "dark" : "light";
     document.documentElement.dataset.ftTheme = value;
@@ -140,8 +195,10 @@ export function LandingHero({
 
   return (
     <main
+      ref={stage}
       className="ft-landing hero relative isolate overflow-hidden"
       data-ambient={ambient}
+      data-scene={scene}
     >
       <HeroFilm onSettled={() => setAmbient(true)} />
       <div className="hero-container relative z-10 mx-auto flex w-full max-w-7xl flex-col px-5 sm:px-8 lg:px-10">
@@ -149,8 +206,13 @@ export function LandingHero({
           className="site-header flex items-center justify-between gap-4"
           dir="ltr"
         >
-          <Link className="brand" href={`/${locale}/welcome`} dir="ltr">
-            <span className="brand-text">FinTwin</span>
+          <Link
+            className="brand"
+            href={welcome}
+            onClick={(event) => selectScene(event, "home")}
+            dir="ltr"
+          >
+            <span className="brand-text ft-wordmark-lettering">FinTwin</span>
           </Link>
           <div className="site-header-actions">
             <button
@@ -178,7 +240,7 @@ export function LandingHero({
             </button>
             <Link
               className="language-link"
-              href={`/${nextLocale}/welcome`}
+              href={`/${nextLocale}/welcome${landingScenes[scene].hash}`}
               lang={nextLocale}
               hrefLang={nextLocale}
             >
@@ -186,42 +248,114 @@ export function LandingHero({
             </Link>
           </div>
         </header>
-        <section className="hero-center grid flex-1 place-content-center text-center">
-          <p className="hero-kicker text-xs font-medium sm:text-sm">
-            {label.eyebrow}
-          </p>
-          <h1 className="hero-title font-medium">
-            <span className="hero-line">{label.headline}</span>
-            <span className="hero-line hero-line-second">
-              <span className="shiny-text shiny-text-still">{label.shine}</span>
-            </span>
-          </h1>
-          <div className="hero-actions flex flex-wrap items-center justify-center gap-x-5 gap-y-2">
-            <Link
-              className="hero-cta group inline-flex items-center justify-center gap-2.5 rounded-full px-6 py-3 text-sm font-semibold md:px-8 md:py-4"
-              href={`${login}#auth-demo-title`}
-            >
-              {label.demo}
-              <svg
-                width="17"
-                height="17"
-                className="landing-arrow"
-                viewBox="0 0 20 20"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.8"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                aria-hidden="true"
+        <div className="landing-scenes">
+          <section
+            className="landing-panel landing-panel--home"
+            aria-labelledby="landing-home-title"
+            id="landing-home"
+            inert={scene !== "home"}
+          >
+            <div className="hero-center grid place-content-center text-center">
+              <p className="hero-kicker text-xs font-medium sm:text-sm">
+                {label.eyebrow}
+              </p>
+              <h1
+                id="landing-home-title"
+                tabIndex={-1}
+                className="hero-title font-medium"
               >
-                <path d="M3 10h13m-5-5 5 5-5 5" />
-              </svg>
-            </Link>
-            <Link className="login-link text-sm font-medium" href={login}>
-              {label.login}
-            </Link>
-          </div>
-        </section>
+                <span className="hero-line">{label.headline}</span>
+                <span className="hero-line hero-line-second">
+                  <span className="shiny-text shiny-text-still">
+                    {label.shine}
+                  </span>
+                </span>
+              </h1>
+              <div className="hero-actions flex flex-wrap items-center justify-center gap-x-5 gap-y-2">
+                <Link
+                  className="hero-cta group inline-flex items-center justify-center gap-2.5 rounded-full px-6 py-3 text-sm font-semibold md:px-8 md:py-4"
+                  href={`${login}#auth-demo-title`}
+                >
+                  {label.demo}
+                  <svg
+                    width="17"
+                    height="17"
+                    className="landing-arrow"
+                    viewBox="0 0 20 20"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1.8"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    aria-hidden="true"
+                  >
+                    <path d="M3 10h13m-5-5 5 5-5 5" />
+                  </svg>
+                </Link>
+                <Link className="login-link text-sm font-medium" href={login}>
+                  {label.login}
+                </Link>
+              </div>
+            </div>
+          </section>
+          <section
+            className="landing-panel landing-panel--how"
+            id="how-it-works"
+            aria-labelledby="landing-how-title"
+            inert={scene !== "how"}
+          >
+            <HowItWorks locale={locale} label={label.how} />
+          </section>
+          <section
+            className="landing-panel landing-panel--inside"
+            id={landingScenes.inside.id}
+            aria-labelledby={landingScenes.inside.title}
+            inert={scene !== "inside"}
+          >
+            <InsideFinTwin locale={locale} active={scene === "inside"} />
+          </section>
+          <section
+            className="landing-panel landing-panel--about"
+            id={landingScenes.about.id}
+            aria-labelledby={landingScenes.about.title}
+            inert={scene !== "about"}
+          >
+            <AboutFinTwin locale={locale} label={label.about} />
+          </section>
+          <section
+            className="landing-panel landing-panel--why"
+            id={landingScenes.why.id}
+            aria-labelledby={landingScenes.why.title}
+            inert={scene !== "why"}
+          >
+            <WhyFinTwin locale={locale} />
+          </section>
+        </div>
+        <nav
+          className="landing-scene-nav"
+          aria-label={label.scenes}
+          style={
+            {
+              "--scene-index": order.indexOf(scene),
+              "--scene-count": order.length,
+            } as CSSProperties
+          }
+        >
+          <span className="landing-nav-indicator" aria-hidden="true" />
+          {order.map((item) => (
+            <a
+              key={item}
+              href={`${welcome}${landingScenes[item].hash}`}
+              aria-current={scene === item ? "step" : undefined}
+              onClick={(event) => selectScene(event, item)}
+            >
+              {label[item]}
+            </a>
+          ))}
+        </nav>
+        <span className="sr-only" role="status">
+          {label[scene]}
+        </span>
       </div>
     </main>
   );
