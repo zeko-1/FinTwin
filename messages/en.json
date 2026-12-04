@@ -610,6 +610,7 @@
     },
     "result": {
       "runToSeeResult": "Run a test to see the result here.",
+      "emptyImpactHint": "Review a request to see how it affects end-of-month balances.",
       "title": "Plan comparison",
       "chartLabel": "Chart of projected month-end balances",
       "loadingTanks": "Preparing the tanks…",

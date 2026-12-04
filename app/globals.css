@@ -185,11 +185,12 @@ body {
   }
 
   .ft-backdrop {
-    position: fixed;
+    position: absolute;
     inset: 0;
     z-index: -1;
     pointer-events: none;
     overflow: hidden;
+    min-block-size: 100vh;
     background: radial-gradient(
       ellipse at 65% 24%,
       var(--ft-film-blue),
@@ -528,7 +529,9 @@ body:has(> .ft-workspace-nav) {
     align-items: stretch;
     gap: 0.6rem;
     inline-size: var(--ft-sidebar-width);
-    block-size: 100dvh;
+    block-size: auto;
+    min-block-size: 100vh;
+    min-block-size: 100dvh;
     margin: 0;
     padding: 0.8rem 0.55rem;
     border-radius: 0;

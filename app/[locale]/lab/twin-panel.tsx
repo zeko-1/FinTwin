@@ -336,7 +336,7 @@ export function TwinPanel({
           </div>
           {examples.length > 0 && (
             <div
-              className="lab-twin-actions"
+              className="lab-twin-actions lab-twin-examples"
               role="group"
               aria-labelledby="lab-twin-example-label"
             >
@@ -411,7 +411,7 @@ export function TwinPanel({
             </p>
           )}
         </VoiceInput>
-        <div className="lab-twin-actions">
+        <div className="lab-twin-actions lab-twin-controls">
           {!review && !amountManual && (
             <button
               className="lab-button lab-primary"

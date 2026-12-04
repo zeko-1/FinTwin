@@ -1,4 +1,6 @@
 .lab-workspace {
+  min-inline-size: 0;
+  overflow-x: clip;
   --lab-ink: var(--ft-ink, #0e1f2a);
   --lab-muted: var(--ft-muted, #466173);
   --lab-blue: var(--ft-chart-blue, #257de0);
@@ -40,9 +42,24 @@
 }
 .lab-empty-results {
   display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
   align-content: center;
+  align-items: center;
+  justify-content: center;
+  justify-items: start;
+  gap: 1rem;
   min-block-size: 13rem;
-  text-align: center;
+  text-align: start;
+}
+.lab-empty-results > .data-icon {
+  inline-size: 2.25rem;
+  block-size: 2.25rem;
+  color: var(--lab-blue);
+}
+.lab-empty-results p {
+  margin-block-start: 0.35rem;
+  color: var(--lab-muted);
+  font-size: var(--ft-type-body, 1rem);
 }
 .lab-card {
   color: var(--lab-ink);
@@ -198,7 +215,12 @@
   display: grid;
   gap: 0.55rem;
 }
+.lab-twin {
+  container: lab-twin / inline-size;
+}
 .lab-twin .lab-field textarea {
+  inline-size: 100%;
+  min-block-size: 8rem;
   padding-block: 0.45rem;
   resize: vertical;
 }
@@ -207,6 +229,48 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 0.4rem;
+}
+.lab-twin-examples {
+  align-items: center;
+  gap: 0.45rem;
+}
+.lab-twin-examples > .lab-button,
+.lab-twin-controls > .lab-button,
+.lab-twin-controls > a {
+  min-block-size: 2.75rem;
+  white-space: normal;
+  text-align: center;
+}
+.lab-twin-controls {
+  align-items: center;
+  padding-block-start: 0.2rem;
+  border-block-start: 1px solid var(--lab-border);
+}
+.lab-twin-controls > .lab-primary {
+  order: -1;
+}
+.lab-twin-controls > .lab-primary:disabled {
+  opacity: 0.48;
+  filter: saturate(0.65);
+  box-shadow: none;
+}
+.lab-twin-controls > .lab-privacy-link {
+  margin-inline-start: auto;
+}
+@media (max-width: 54.999rem) {
+  .lab-twin-controls {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .lab-twin-controls > :is(.lab-primary, .lab-secondary, .lab-privacy-link) {
+    inline-size: 100%;
+  }
+  .lab-twin-controls > .lab-primary {
+    grid-column: 1 / -1;
+  }
+  .lab-twin-controls > .lab-privacy-link {
+    margin-inline-start: 0;
+  }
 }
 .lab-voice {
   display: grid;

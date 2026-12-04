@@ -17,6 +17,7 @@ import {
   type LabDraft,
 } from "./draft";
 import { WorkspaceSkeleton } from "../_components/workspace-skeleton";
+import { DataIcon } from "../data/data-icon";
 import { ManualForm, openManualPanel } from "./manual-form";
 import {
   loadLabSnapshot,
@@ -342,7 +343,11 @@ export function LabScreen({
         </div>
       ) : (
         <div className="lab-card lab-empty-results" role="status">
-          <h2>{t("result.runToSeeResult")}</h2>
+          <DataIcon name="chart" />
+          <div>
+            <h2>{t("result.runToSeeResult")}</h2>
+            <p>{t("result.emptyImpactHint")}</p>
+          </div>
         </div>
       )}
     </div>

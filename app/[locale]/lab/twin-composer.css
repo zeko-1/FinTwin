@@ -26,6 +26,7 @@
   --lab-voice-inline-padding: 0.62rem;
   grid-area: control;
   justify-self: center;
+  align-self: center;
   max-inline-size: 100%;
 }
 
@@ -62,7 +63,7 @@
 }
 
 .lab-twin-form .lab-twin-request textarea {
-  min-block-size: 6.3rem;
+  min-block-size: 8rem;
   border-radius: calc(var(--lab-radius) - 0.18rem);
   padding-block: 0.63rem;
   padding-inline: 0.75rem;
@@ -98,15 +99,19 @@
   background-color: var(--ft-cta-hover);
 }
 
-@media (min-width: 55rem) {
+@container lab-twin (min-width: 42rem) {
   .lab-twin-form .lab-voice-composer {
     grid-template-areas: "fields control" "fields status";
-    grid-template-columns: minmax(0, 1fr) clamp(10rem, 19vw, 14rem);
+    grid-template-columns: minmax(0, 1fr) clamp(11rem, 20vw, 15rem);
     align-items: center;
-    column-gap: 1.25rem;
+    column-gap: clamp(1rem, 2vw, 1.5rem);
   }
   .lab-twin-form .lab-voice-control {
     --lab-voice-art-width: clamp(8.2rem, 14vw, 10.6rem);
+  }
+
+  .lab-twin-form .lab-twin-request textarea {
+    min-block-size: 9rem;
   }
 }
 
