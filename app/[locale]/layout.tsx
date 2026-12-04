@@ -11,12 +11,12 @@ import {
   demoCookieValue,
   hasServerSessionCookie,
 } from "@/modules/auth/flow-policy";
-import { WorkspaceFlow } from "./workspace-navigation";
+import { WorkspaceFlow } from "./_components/workspace-navigation";
 import { directionFor, routing } from "../locales";
-import { AppearanceControls } from "./appearance-controls";
+import { AppearanceControls } from "./_components/appearance-controls";
 import { DataIcon } from "./data/data-icon";
-import { WorkspaceBackdrop } from "./workspace-backdrop";
-import { LanguageSwitcher } from "./language-switcher";
+import { WorkspaceBackdrop } from "./_components/workspace-backdrop";
+import { LanguageSwitcher } from "./_components/language-switcher";
 import "../globals.css";
 import "../workspace-material.css";
 

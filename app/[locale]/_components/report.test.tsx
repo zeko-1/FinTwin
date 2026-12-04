@@ -22,9 +22,9 @@ import {
   type TranslateReport,
 } from "@/modules/reports/result-content";
 import { createIndexedDbAdapter } from "@/modules/storage";
-import { runLabPreview, saveLabDecision } from "./lab/preview";
-import { rerunSavedDecision } from "./lab/rerun";
-import { loadReportSource } from "./report-source";
+import { runLabPreview, saveLabDecision } from "../lab/preview";
+import { rerunSavedDecision } from "../lab/rerun";
+import { loadReportSource } from "../_lib/report-source";
 
 const snapshot = DEMO_DISTRIBUTOR_SNAPSHOT;
 // The runtime already ships React DOM. The test only needs this one server-rendering signature.

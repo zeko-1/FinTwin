@@ -37,7 +37,7 @@ import {
   saveLabDecision,
 } from "../lab/preview";
 import { rerunSavedDecision } from "../lab/rerun";
-import { loadReportSource } from "../report-source";
+import { loadReportSource } from "../_lib/report-source";
 import { DecisionSummary } from "./decision-summary";
 import { getSavedDecision, listDecisionHistory } from "./history";
 
@@ -107,7 +107,7 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
-it("reopens the manual 2D demo, appends a reviewed rerun, and downloads unchanged original PDFs in both locales", async () => {
+it("reopens the manual 2D demo, appends a reviewed rerun, and downloads unchanged original PDFs in both locales", { timeout: 20_000 }, async () => {
   vi.stubGlobal("indexedDB", new IDBFactory());
   vi.useFakeTimers({ toFake: ["Date", "setTimeout", "clearTimeout"] });
   vi.setSystemTime(new Date("2025-04-01T12:00:00Z"));

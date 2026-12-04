@@ -3,9 +3,12 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { CSSProperties, ReactNode } from "react";
-import type { AppLocale } from "../locales";
-import { DataIcon } from "./data/data-icon";
-import { rememberWorkspaceRoute, type WorkspaceTab } from "./route-memory";
+import type { AppLocale } from "../../locales";
+import { DataIcon } from "../data/data-icon";
+import {
+  rememberWorkspaceRoute,
+  type WorkspaceTab,
+} from "../_lib/route-memory";
 
 const links = [
   { id: "dashboard", icon: "chart" },

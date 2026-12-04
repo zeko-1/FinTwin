@@ -9,9 +9,12 @@ import type { AppLocale } from "@/app/locales";
 import { displayTransactionLabel } from "@/fixtures/demo-label";
 import { formatSar } from "@/modules/cash-engine/money";
 import { storageForSession } from "@/modules/storage";
-import { WorkspaceSkeleton } from "../workspace-skeleton";
+import { WorkspaceSkeleton } from "../_components/workspace-skeleton";
 import { DataIcon } from "../data/data-icon";
-import { readLastWorkspaceRoute, type WorkspaceTab } from "../route-memory";
+import {
+  readLastWorkspaceRoute,
+  type WorkspaceTab,
+} from "../_lib/route-memory";
 import {
   loadDashboard,
   type DashboardData,

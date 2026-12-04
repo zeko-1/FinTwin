@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { WorkspaceSkeleton } from "../workspace-skeleton";
+import { WorkspaceSkeleton } from "../_components/workspace-skeleton";
 import { useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";

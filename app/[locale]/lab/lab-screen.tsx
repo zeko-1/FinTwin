@@ -16,7 +16,7 @@ import {
   receiptFields,
   type LabDraft,
 } from "./draft";
-import { WorkspaceSkeleton } from "../workspace-skeleton";
+import { WorkspaceSkeleton } from "../_components/workspace-skeleton";
 import { ManualForm, openManualPanel } from "./manual-form";
 import {
   loadLabSnapshot,

@@ -22,7 +22,7 @@ const { renderToStaticMarkup } = require("react-dom/server") as {
 
 it("keeps one dock fixed across workspace routes and clears the safe area", () => {
   const css = parse(
-    readFileSync(new URL("../globals.css", import.meta.url), "utf8"),
+    readFileSync(new URL("../../globals.css", import.meta.url), "utf8"),
   );
   const positions: Array<{ position: string; bottom: string | undefined }> = [];
   css.walkRules(".ft-workspace-nav", (rule) => {
