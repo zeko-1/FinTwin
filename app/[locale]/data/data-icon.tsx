@@ -1,5 +1,6 @@
 const paths = {
   upload: "M12 16V3m-5 5 5-5 5 5M4 16v5h16v-5",
+  download: "M12 3v13m-5-5 5 5 5-5M4 17v4h16v-4",
   person:
     "M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2m12-14a4 4 0 1 1-8 0 4 4 0 0 1 8 0Z",
   home: "M3 10.5 12 3l9 7.5V21h-6v-6H9v6H3z",

@@ -173,7 +173,40 @@ export function DecisionsScreen({
 
   return (
     <div className="dec-layout">
-      <div className="dec-content">
+      <div className="dec-main">
+        {scenario && run ? (
+          <DecisionSummary
+            key={run.id}
+            {...{ scenario, run, locale }}
+            snapshotAsOfDate={source?.key === run.id ? source.asOfDate : null}
+            canRerun={access?.canRerun}
+            allowRemoteExplanation={access?.allowRemoteExplanation}
+            loadSourceAction={access?.readReport}
+          />
+        ) : runs !== "error" ? (
+          <section className="lab-card lab-state">
+            {scenario && runs === null ? (
+              <WorkspaceSkeleton surface="decisions" label={loadingText} />
+            ) : (
+              <p role="status">
+                {!scenario
+                  ? t(access ? "signedNotFound" : "notFound")
+                  : t(requestedRun ? "missingRun" : "noRuns")}
+              </p>
+            )}
+            {scenario && requestedRun && Array.isArray(runs) && runs.length > 0 && (
+              <Link
+                className="lab-button lab-primary"
+                scroll={false}
+                href={decisionHref(locale, scenario.id)}
+              >
+                {t("openLatest")}
+              </Link>
+            )}
+          </section>
+        ) : null}
+      </div>
+      <aside className="dec-sidebar">
         <section
           className="lab-card dec-list"
           aria-labelledby="dec-list-heading"
@@ -186,6 +219,7 @@ export function DecisionsScreen({
                   className="dec-choice"
                   href={decisionHref(locale, item.id)}
                   scroll={false}
+                  title={item.name}
                   aria-current={scenarioId === item.id ? "true" : undefined}
                 >
                   <strong>
@@ -233,41 +267,7 @@ export function DecisionsScreen({
             )}
           </section>
         )}
-      </div>
-      {scenario && run ? (
-        <DecisionSummary
-          key={run.id}
-          {...{ scenario, run, locale }}
-          snapshotAsOfDate={source?.key === run.id ? source.asOfDate : null}
-          canRerun={access?.canRerun}
-          allowRemoteExplanation={access?.allowRemoteExplanation}
-          loadSourceAction={access?.readReport}
-        />
-      ) : runs !== "error" ? (
-        <section className="lab-card lab-state">
-          {scenario && runs === null ? (
-            <WorkspaceSkeleton surface="decisions" label={loadingText} />
-          ) : (
-            <p role="status">
-              {!scenario
-                ? t(access ? "signedNotFound" : "notFound")
-                : t(requestedRun ? "missingRun" : "noRuns")}
-            </p>
-          )}
-          {scenario &&
-            requestedRun &&
-            Array.isArray(runs) &&
-            runs.length > 0 && (
-              <Link
-                className="lab-button lab-primary"
-                scroll={false}
-                href={decisionHref(locale, scenario.id)}
-              >
-                {t("openLatest")}
-              </Link>
-            )}
-        </section>
-      ) : null}
+      </aside>
     </div>
   );
 }

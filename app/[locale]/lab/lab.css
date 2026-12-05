@@ -1,5 +1,4 @@
 .lab-workspace {
-  --ft-shell-width: 80rem;
   min-inline-size: 0;
   overflow-x: clip;
   --lab-ink: var(--ft-ink, #0e1f2a);

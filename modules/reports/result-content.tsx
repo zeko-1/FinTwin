@@ -36,7 +36,7 @@ export function localizeParams(
       typeof value === "number" && key.endsWith("Halalas")
         ? money(value)
         : typeof value === "string" && /^\d{4}-\d{2}-\d{2}$/u.test(value)
-          ? `\u2066${value}\u2069`
+        ? `\u2066${value.replaceAll("-", "/")}\u2069`
           : value,
     ]),
   );
