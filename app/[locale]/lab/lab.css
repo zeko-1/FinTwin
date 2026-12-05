@@ -574,6 +574,7 @@
   }
 }
 .lab-min {
+  container-type: inline-size;
   min-inline-size: 0;
   border-radius: var(--lab-radius);
   border: 1px solid var(--lab-border);
@@ -593,9 +594,16 @@
   display: block;
   max-inline-size: 100%;
   font-size: clamp(1.1rem, 2vw, 1.6rem);
+  /* Budget about 0.71em per printed character, including the currency code. */
+  font-size: min(
+    clamp(1.1rem, 2vw, 1.6rem),
+    calc(140cqi / var(--lab-amount-characters, 12))
+  );
+  line-height: 1.25;
   font-variant-numeric: tabular-nums;
   font-weight: 650;
-  overflow-wrap: anywhere;
+  white-space: nowrap;
+  overflow-wrap: normal;
 }
 .lab-options {
   display: grid;
@@ -906,15 +914,15 @@
   }
 
   .lab-stage:has(.lab-tank-stage) .lab-mins {
-    /* Match the two projected centers (±1.8 in a 10.9-wide view). */
-    inline-size: calc(66.06% - 0.55rem);
+    /* Align with the tank centers when that leaves room for both amounts. */
+    inline-size: max(calc(66.06% - 0.55rem), min(100%, 28rem));
     margin-inline: auto;
     margin-block-end: 0.24rem;
     text-align: center;
   }
 
   .lab-stage:has(.lab-tank-stage) .lab-mins:not(:has(> :only-child)) {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr));
   }
 
   .lab-stage:has(.lab-tank-stage) .lab-stage-visual {

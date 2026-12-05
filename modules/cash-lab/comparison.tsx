@@ -1,5 +1,5 @@
 import { useTranslations } from "next-intl";
-import { useRef, useState } from "react";
+import { useRef, useState, type CSSProperties } from "react";
 import type { PlanResult, RunResult } from "@/modules/schemas";
 import { ComparisonChart } from "./comparison-chart";
 import { ComparisonTimeline } from "./comparison-timeline";
@@ -479,11 +479,16 @@ function BalanceLabel({
   variant: "tested" | "alternative";
 }) {
   const t = useTranslations("lab.result");
+  const amount = money(row.value);
+  // Bidi controls affect the reading order, not the width of the amount.
+  const amountCharacters = Math.max(1, amount.replace(/\p{Cf}/gu, "").length);
   return (
     <div className={`lab-min lab-min-${variant}`}>
       <p>{title}</p>
-      <strong>
-        <bdi>{money(row.value)}</bdi>
+      <strong
+        style={{ "--lab-amount-characters": amountCharacters } as CSSProperties}
+      >
+        <bdi>{amount}</bdi>
       </strong>
       <small>
         {label(row.month)}

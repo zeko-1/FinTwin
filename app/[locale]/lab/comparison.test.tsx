@@ -162,6 +162,22 @@ describe("Cash Lab comparison from the stored run", () => {
   });
 
   it.each(["ar", "en"] as const)(
+    "keeps every digit and the currency together for a large balance in %s",
+    (locale) => {
+      const largeBalance = -Number.MAX_SAFE_INTEGER;
+      const comparison = {
+        ...run,
+        tested: { ...run.tested, minBalance: largeBalance },
+      };
+      const html = render(locale, comparison, "minimum");
+
+      expect(html).toContain(
+        `<strong style="--lab-amount-characters:26"><bdi>${formatSar(largeBalance, locale)}</bdi></strong>`,
+      );
+    },
+  );
+
+  it.each(["ar", "en"] as const)(
     "reserves the tank stage without flashing a chart and renders the accessible table in %s",
     (locale) => {
       const copy = locale === "ar" ? ar : en;
