@@ -55,6 +55,7 @@ export const twinErrorCodeSchema = z.enum([
   "bad_request",
   "limited",
   "quota",
+  "provider_limited",
   "auth_required",
   "notice_required",
   "unavailable",

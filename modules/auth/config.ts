@@ -30,6 +30,21 @@ function canonicalOrigin(value: string | undefined): string | null {
   return null;
 }
 
+function isHostedStage(stage: string | undefined) {
+  return stage === "preview" || stage === "production";
+}
+
+function hostedHttpsOrigin(origin: string | null): origin is string {
+  if (!origin) return false;
+  const { protocol, hostname } = new URL(origin);
+  return (
+    protocol === "https:" &&
+    !loopbackHosts.has(hostname) &&
+    !hostname.endsWith(".localhost") &&
+    !/^127(?:\.\d{1,3}){3}$/u.test(hostname)
+  );
+}
+
 function publicApiKey(value: string | undefined): value is string {
   if (!value || value.length > 4096) return false;
   if (/^sb_publishable_[A-Za-z0-9_-]+$/u.test(value)) return true;
@@ -52,12 +67,12 @@ export function deploymentSupabaseUrl(
 ) {
   const supabaseUrl = canonicalOrigin(env.NEXT_PUBLIC_SUPABASE_URL);
   const stage = env.VERCEL_ENV;
-  if (stage === "preview" || stage === "production") {
+  if (isHostedStage(stage)) {
     const preview = canonicalOrigin(env.SUPABASE_PREVIEW_URL);
     const production = canonicalOrigin(env.SUPABASE_PRODUCTION_URL);
     if (
-      !preview?.startsWith("https://") ||
-      !production?.startsWith("https://") ||
+      !hostedHttpsOrigin(preview) ||
+      !hostedHttpsOrigin(production) ||
       preview === production ||
       supabaseUrl !== (stage === "preview" ? preview : production)
     )
@@ -74,8 +89,17 @@ export function authConfig(
 ): AuthConfig | null {
   const supabaseUrl = deploymentSupabaseUrl(env);
   const publicKey = env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
-  const appOrigin = canonicalOrigin(env.AUTH_APP_ORIGIN || defaultAppOrigin);
-  if (!supabaseUrl || !appOrigin || !publicApiKey(publicKey)) return null;
+  const isHosted = isHostedStage(env.VERCEL_ENV);
+  const appOrigin = canonicalOrigin(
+    env.AUTH_APP_ORIGIN || (isHosted ? undefined : defaultAppOrigin),
+  );
+  if (
+    !supabaseUrl ||
+    !appOrigin ||
+    (isHosted && !hostedHttpsOrigin(appOrigin)) ||
+    !publicApiKey(publicKey)
+  )
+    return null;
   return { supabaseUrl, publicKey, appOrigin };
 }
 

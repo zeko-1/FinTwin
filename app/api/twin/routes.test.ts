@@ -1,5 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { ApiError } from "@google/genai";
 import type { TwinAccess } from "@/modules/auth/twin-access";
+import { twinErrorCodeSchema } from "@/modules/twin/parse-contract";
 import en from "@/messages/en.json";
 import { POST as explain } from "./explain/route";
 import { POST as parse } from "./parse/route";
@@ -26,7 +28,8 @@ const mocks = vi.hoisted(() => ({
 }));
 
 vi.mock("@/modules/auth/twin-access", () => ({ getTwinAccess: mocks.access }));
-vi.mock("@google/genai", () => ({
+vi.mock("@google/genai", async (importOriginal) => ({
+  ApiError: (await importOriginal<typeof import("@google/genai")>()).ApiError,
   FunctionCallingConfigMode: { ANY: "ANY" },
   GoogleGenAI: class {
     models = { generateContent: mocks.generateContent };
@@ -217,6 +220,52 @@ describe("Twin production POST routes with a mocked provider", () => {
       true,
     );
   });
+
+  it.each([
+    [429, 429, "provider_limited"],
+    [408, 504, "timeout"],
+    [504, 504, "timeout"],
+    [403, 502, "unavailable"],
+    [503, 503, "unavailable"],
+  ])(
+    "maps Gemini HTTP %i to a safe response and keeps the explanation fallback",
+    async (providerStatus, responseStatus, code) => {
+      const info = vi.spyOn(console, "info").mockImplementation(() => {});
+      mocks.generateContent.mockRejectedValue(
+        new ApiError({
+          status: providerStatus,
+          message: "private provider details",
+        }),
+      );
+
+      const parsed = await parse(post("parse", parseInput));
+      expect(parsed.status).toBe(responseStatus);
+      expect(await parsed.json()).toEqual({ error: code });
+      expect(twinErrorCodeSchema.safeParse(code).success).toBe(true);
+      expect(parsed.headers.get("Cache-Control")).toBe("no-store");
+      expect(parsed.headers.get("Retry-After")).toBeNull();
+
+      const explained = await explain(post("explain", explanation));
+      expect(explained.status).toBe(200);
+      expect(await explained.json()).toEqual({
+        text: `${copy.defer} ${copy.reserve}`,
+        source: "template",
+      });
+      expect(mocks.generateContent).toHaveBeenCalledTimes(2);
+      expect(info.mock.calls.map(([line]) => JSON.parse(line))).toEqual([
+        {
+          route: "/api/twin/parse",
+          status: responseStatus,
+          durationMs: expect.any(Number),
+        },
+        {
+          route: "/api/twin/explain",
+          status: 200,
+          durationMs: expect.any(Number),
+        },
+      ]);
+    },
+  );
 
   it("rejects missing auth and notice, and does not log company input or provider errors", async () => {
     const log = vi.spyOn(console, "log");

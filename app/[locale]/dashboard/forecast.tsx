@@ -6,6 +6,7 @@ import {
   Area,
   AreaChart,
   CartesianGrid,
+  DefaultZIndexes,
   getRelativeCoordinate,
   ReferenceDot,
   ReferenceLine,
@@ -15,6 +16,7 @@ import {
   useXAxisInverseDataSnapScale,
   XAxis,
   YAxis,
+  ZIndexLayer,
 } from "recharts";
 import type { AppLocale } from "@/app/locales";
 import { formatSar, halalasToSar } from "@/modules/cash-engine/money";
@@ -34,21 +36,23 @@ function ForecastHitArea({
   const snapMonth = useXAxisInverseDataSnapScale();
   if (!plot || !snapMonth) return null;
   return (
-    <rect
-      x={plot.x}
-      y={plot.y}
-      width={plot.width}
-      height={plot.height}
-      fill="transparent"
-      onClick={(event) => {
-        // Use this tap's coordinates rather than the hover tooltip's label.
-        const { relativeX } = getRelativeCoordinate(event);
-        const month = months.find(
-          (row) => row.month === snapMonth(plot.x + relativeX),
-        );
-        if (month) chooseMonth(month.month);
-      }}
-    />
+    // The area fill and dots otherwise intercept taps above a default layer.
+    <ZIndexLayer zIndex={DefaultZIndexes.activeDot + 1}>
+      <rect
+        x={plot.x}
+        y={plot.y}
+        width={plot.width}
+        height={plot.height}
+        fill="transparent"
+        onClick={(event) => {
+          // Use this tap's coordinates rather than the hover tooltip's label.
+          const { relativeX } = getRelativeCoordinate(event);
+          const nearest = snapMonth(plot.x + relativeX);
+          const month = months.find((row) => row.month === nearest);
+          if (month) chooseMonth(month.month);
+        }}
+      />
+    </ZIndexLayer>
   );
 }
 

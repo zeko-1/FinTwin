@@ -1,3 +1,4 @@
+import { ApiError } from "@google/genai";
 import {
   twinRequestSchema,
   validateTwinCall,
@@ -50,9 +51,22 @@ export function createTwinHandler(
         return twinJson({ error: "needs_manual" }, 422);
       return twinJson(result);
     } catch (error) {
-      return error instanceof TwinTimeout
-        ? twinJson({ error: "timeout" }, 504)
-        : twinJson({ error: "unavailable" }, 503);
+      if (error instanceof TwinTimeout)
+        return twinJson({ error: "timeout" }, 504);
+      if (error instanceof ApiError) {
+        // The SDK message may contain provider diagnostics. Only classify its status.
+        switch (error.status) {
+          case 429:
+            // This quota is shared by the provider project, not the current user.
+            return twinJson({ error: "provider_limited" }, 429);
+          case 408:
+          case 504:
+            return twinJson({ error: "timeout" }, 504);
+        }
+        if (error.status >= 400 && error.status < 500)
+          return twinJson({ error: "unavailable" }, 502);
+      }
+      return twinJson({ error: "unavailable" }, 503);
     }
   };
 }

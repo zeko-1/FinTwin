@@ -4,7 +4,7 @@ import { sessionCookieName } from "./client";
 import {
   demoCookieName,
   demoCookieValue,
-  serverAuthCookie,
+  hasServerSessionCookie,
 } from "./flow-policy";
 import { getVerifiedUser } from "./identity";
 import { authStore } from "./next-server";
@@ -47,13 +47,10 @@ export async function getTwinAccess(
 ): Promise<TwinAccess> {
   try {
     const jar = await cookies();
-    const hasSessionCookie = jar
-      .getAll()
-      .some(
-        ({ name }) =>
-          serverAuthCookie(name, sessionCookieName) &&
-          !name.startsWith(`${sessionCookieName}-`),
-      );
+    const hasSessionCookie = hasServerSessionCookie(
+      jar.getAll(),
+      sessionCookieName,
+    );
     if (!hasSessionCookie) {
       return jar.get(demoCookieName)?.value === demoCookieValue
         ? { mode: "demo" }

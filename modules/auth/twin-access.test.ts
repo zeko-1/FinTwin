@@ -69,6 +69,20 @@ describe("Twin access server gate", () => {
     expect(fake.client.rpc).not.toHaveBeenCalled();
   });
 
+  it("does not mistake cleared session cookie chunks for a signed-in identity", async () => {
+    jar({
+      [demoCookieName]: demoCookieValue,
+      [sessionCookieName]: "",
+      [`${sessionCookieName}.0`]: "",
+    });
+    fake.getVerifiedUser.mockResolvedValue(null);
+    await expect(getTwinAccess(request(), dailyLimit)).resolves.toEqual({
+      mode: "demo",
+    });
+    expect(fake.authStore).not.toHaveBeenCalled();
+    expect(fake.client.rpc).not.toHaveBeenCalled();
+  });
+
   it.each<Record<string, string>>([{}, { [demoCookieName]: "invalid" }])(
     "rejects absent signed-in and demo sessions",
     async (entries) => {

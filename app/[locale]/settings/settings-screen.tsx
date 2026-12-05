@@ -66,11 +66,15 @@ export function SettingsScreen({
     | "companyDeleteDenied"
     | "companyDeleteFailed"
   >("idle");
+  const [accountDelete, setAccountDelete] = useState<
+    "idle" | "pending" | "error"
+  >("idle");
   const companyStatus = useRef<HTMLParagraphElement>(null);
   const busy =
     refreshing ||
     exportState === "exporting" ||
-    deleteState === "companyDeleting";
+    deleteState === "companyDeleting" ||
+    accountDelete === "pending";
   const mismatch = deleteState === "companyNameMismatch";
   const deleteError =
     mismatch ||
@@ -127,6 +131,38 @@ export function SettingsScreen({
     } catch {
       setDeleteState("companyDeleteFailed");
     }
+  }
+
+  async function deleteAccount(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (busy) return;
+    const form = new FormData(event.currentTarget);
+    const body = new URLSearchParams({ locale });
+    if (form.get("confirmed") === "yes") body.set("confirmed", "yes");
+    setAccountDelete("pending");
+    try {
+      // A native form navigation can send Origin: null under no-referrer.
+      // Use a same-origin fetch so the API can keep its exact Origin check.
+      const response = await fetch("/api/account/delete", {
+        method: "POST",
+        mode: "same-origin",
+        referrerPolicy: "same-origin",
+        body,
+      });
+      const destination = new URL(response.url, location.origin);
+      if (
+        response.redirected &&
+        destination.origin === location.origin &&
+        (destination.pathname === `/${locale}/login` ||
+          destination.pathname === `/${locale}/settings`)
+      ) {
+        location.assign(destination.href);
+        return;
+      }
+    } catch {
+      // Do not surface response details from a destructive endpoint.
+    }
+    setAccountDelete("error");
   }
 
   return (
@@ -287,9 +323,9 @@ export function SettingsScreen({
           <h2 id="settings-account" className={heading}>
             {t("accountTitle")}
           </h2>
-          {status && (
+          {(status || accountDelete === "error") && (
             <p className={errorText} role="alert">
-              {t(accountStatuses[status])}
+              {t(status ? accountStatuses[status] : "accountStatus.unavailable")}
             </p>
           )}
           <details
@@ -300,6 +336,7 @@ export function SettingsScreen({
             <form
               method="post"
               action="/api/account/delete"
+              onSubmit={deleteAccount}
               className="space-y-2 pb-3"
             >
               <input type="hidden" name="locale" value={locale} />

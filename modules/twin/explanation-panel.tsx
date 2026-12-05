@@ -56,7 +56,9 @@ export function TwinExplanation({
         body: JSON.stringify(input),
         signal: AbortSignal.any([
           controller.signal,
-          AbortSignal.timeout(10_000),
+          // Leave room for server startup and session/quota checks in addition
+          // to the server's eight-second Gemini deadline.
+          AbortSignal.timeout(15_000),
         ]),
       });
       const payload: unknown = await response.json();

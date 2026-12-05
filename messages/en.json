@@ -81,6 +81,7 @@
     "unavailable": "The invitation could not be accepted right now. Try again."
   },
   "onboarding": {
+    "title": "Company setup",
     "createTitle": "Create a company",
     "createIntro": "Enter the company name to open its workspace.",
     "companyName": "Company name",
@@ -555,6 +556,7 @@
         "bad_request": "Review the request or use the manual controls.",
         "limited": "Too many requests. Try again in a minute or use the manual controls.",
         "quota": "You’ve reached the shared daily limit of 20 attempts to review requests and explain results. You can continue manually now or use the Twin again after midnight UTC.",
+        "provider_limited": "Fin’s AI provider has reached a usage limit. You can still run the comparison manually.",
         "auth_required": "Your Twin session expired or could not be verified. Sign in again to use it.",
         "notice_required": "Read and accept the notice in the Cash Lab to use the Twin. You can continue manually.",
         "unavailable": "The Twin is unavailable. You can still run the same comparison manually.",
