@@ -6,9 +6,9 @@
 
 ## Hosted workshop preview
 
-**[Open FinTwin on Vercel](https://fintwin-lab.vercel.app/ar/welcome)**
+**[Open FinTwin](https://fintwin-lab.vercel.app)**
 
-The preview is protected by Vercel. If you don't have access to the Vercel project, ask the FinTwin team for the workshop share link. In FinTwin, sign in with email and password, accept the test terms, and choose **Try the demo** or **Continue to company**. Use fictional data only. The demo keeps its data in your browser, separate from the signed-in company workspace.
+The workshop link opens without a Vercel account. In FinTwin, sign in with email and password, accept the test terms, and choose **Try the demo** or **Continue to company**. Use fictional data only. The demo keeps its data in your browser, separate from the signed-in company workspace.
 
 ## About FinTwin
 
