@@ -390,6 +390,13 @@
     }
   },
   "dashboard": {
+    "quick": {
+      "title": "Quick overview",
+      "data": "Review cash and confirmed movements",
+      "lab": "See how a decision would affect cash",
+      "decisions": "Revisit saved comparisons and reports"
+    },
+    "monthNumber": "{number, number, latin}",
     "readOnlyEmpty": "There is no saved forecast to display. Ask an owner or editor to prepare it.",
     "testDecision": "Test a decision",
     "testReceipt": "Test a different collection date",

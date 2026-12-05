@@ -21,7 +21,7 @@ import {
 import type { AppLocale } from "@/app/locales";
 import { formatSar, halalasToSar } from "@/modules/cash-engine/money";
 import type { PlanResult } from "@/modules/schemas";
-import { monthLabel, shortMonthLabel } from "./labels";
+import { monthLabel } from "./labels";
 
 type Month = PlanResult["months"][number];
 
@@ -77,7 +77,6 @@ export function Forecast({
   const preview = months.find(({ month }) => month === focused) ?? selected;
   const money = (halalas: number) => formatSar(halalas, locale);
   const label = (month: number) => monthLabel(asOf, month, locale);
-  const shortLabel = (month: number) => shortMonthLabel(asOf, month, locale);
   const compact = new Intl.NumberFormat(locale, {
     notation: "compact",
     numberingSystem: "latn",
@@ -155,7 +154,6 @@ export function Forecast({
               tickMargin={6}
               axisLine={false}
               tick={{ fill: "var(--dash-muted)", fontSize: 12 }}
-              tickFormatter={(value) => shortLabel(Number(value))}
             />
             <YAxis
               orientation={locale === "ar" ? "right" : "left"}
@@ -256,7 +254,7 @@ export function Forecast({
             onFocus={() => setFocused(row.month)}
             onBlur={() => setFocused(null)}
           >
-            {shortLabel(row.month)}
+            {t("monthNumber", { number: row.month })}
           </button>
         ))}
       </div>

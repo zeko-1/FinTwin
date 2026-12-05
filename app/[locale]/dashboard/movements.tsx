@@ -35,17 +35,6 @@ export function Movements({
   const money = (value: number) => <bdi>{formatSar(value, locale)}</bdi>;
   const selectedLabel = monthLabel(snapshot.asOfDate, selected.month, locale);
   const records = new Map(snapshot.transactions.map((row) => [row.id, row]));
-  const groups = (["confirmed", "assumed"] as const)
-    .map((status) => {
-      const statusRows = rows.filter((row) => row.status === status);
-      const subtotal = statusRows.reduce(
-        (total, row) =>
-          total + (row.direction === "receipt" ? row.amount : -row.amount),
-        0,
-      );
-      return { status, rows: statusRows, subtotal };
-    })
-    .filter((group) => group.rows.length > 0);
 
   return (
     <section
@@ -70,115 +59,90 @@ export function Movements({
           </div>
         </dl>
       </div>
-      {groups.length === 0 ? (
+      {rows.length === 0 ? (
         <p className="dash-muted">{t("noMovements")}</p>
       ) : (
-        <div
-          key={`${snapshot.id}:${selected.month}`}
-          className="dash-movement-groups"
-        >
-          {groups.map((group) => (
-            <section
-              key={group.status}
-              className="dash-movement-group"
-              aria-labelledby={`dash-group-${group.status}`}
-            >
-              <div className="dash-movement-group-head">
-                <h3 id={`dash-group-${group.status}`}>
-                  {shared(`values.${group.status}`)}
-                </h3>
-                <p className="dash-movement-subtotal" title={t("subtotalHint")}>
-                  <span>{t("subtotal")}</span>
-                  {money(group.subtotal)}
-                </p>
-              </div>
-              <ul className="dash-movements">
-                {group.rows.map((row) => (
-                  <li key={row.id}>
-                    <details>
-                      <summary>
-                        <span>
-                          <strong>
-                            <bdi>{displayTransactionLabel(row, locale)}</bdi>
-                          </strong>
-                          <small>{shared(`values.${row.direction}`)}</small>
-                        </span>
-                        <span>
-                          {money(row.amount)}
-                          <small
-                            className={`dash-status dash-status-${row.status}`}
-                          >
-                            <i className="dash-status-dot" aria-hidden="true" />
-                            {shared(`values.${row.status}`)}
-                          </small>
-                        </span>
-                      </summary>
-                      <dl className="dash-movement-detail">
-                        <div>
-                          <dt>{shared("columns.amount")}</dt>
-                          <dd>{money(row.amount)}</dd>
-                        </div>
-                        <div>
-                          <dt>
-                            {row.recurrence === "monthly"
-                              ? t("firstDueDate")
-                              : shared("fields.dueDate")}
-                          </dt>
-                          <dd>
-                            <DateText value={row.dueDate} />
-                          </dd>
-                        </div>
-                        <div>
-                          <dt>
-                            {row.recurrence === "monthly"
-                              ? t("firstExpectedDate")
-                              : shared("columns.date")}
-                          </dt>
-                          <dd>
-                            <DateText value={row.expectedDate} />
-                          </dd>
-                        </div>
-                        <div>
-                          <dt>{shared("fields.recurrence")}</dt>
-                          <dd>{shared(`values.${row.recurrence}`)}</dd>
-                        </div>
-                        <div>
-                          <dt>{shared("fields.status")}</dt>
-                          <dd>{shared(`values.${row.status}`)}</dd>
-                        </div>
-                        <div>
-                          <dt>{t("source")}</dt>
-                          <dd>{t(`sources.${row.source}`)}</dd>
-                        </div>
-                        <div>
-                          <dt>{t("updated")}</dt>
-                          <dd>
-                            <DateText value={row.updatedAt} />
-                          </dd>
-                        </div>
-                      </dl>
-                      {row.direction === "receipt" &&
-                        row.flexibility === "flexible" &&
-                        canRescheduleReceiptDate(
-                          snapshot.asOfDate,
-                          row.expectedDate,
-                          row.recurrence,
-                        ) &&
-                        allowComparison && (
-                          <Link
-                            className="dash-receipt-link"
-                            href={`/${locale}/lab?receipt=${encodeURIComponent(row.id)}`}
-                          >
-                            {t("testReceipt")}
-                          </Link>
-                        )}
-                    </details>
-                  </li>
-                ))}
-              </ul>
-            </section>
+        <ul key={`${snapshot.id}:${selected.month}`} className="dash-movements">
+          {rows.map((row) => (
+            <li key={row.id}>
+              <details>
+                <summary>
+                  <span>
+                    <strong>
+                      <bdi>{displayTransactionLabel(row, locale)}</bdi>
+                    </strong>
+                    <small>{shared(`values.${row.direction}`)}</small>
+                  </span>
+                  <span>
+                    {money(row.amount)}
+                    <small className={`dash-status dash-status-${row.status}`}>
+                      {shared(`values.${row.status}`)}
+                    </small>
+                  </span>
+                </summary>
+                <dl className="dash-movement-detail">
+                  <div>
+                    <dt>{shared("columns.amount")}</dt>
+                    <dd>{money(row.amount)}</dd>
+                  </div>
+                  <div>
+                    <dt>
+                      {row.recurrence === "monthly"
+                        ? t("firstDueDate")
+                        : shared("fields.dueDate")}
+                    </dt>
+                    <dd>
+                      <DateText value={row.dueDate} />
+                    </dd>
+                  </div>
+                  <div>
+                    <dt>
+                      {row.recurrence === "monthly"
+                        ? t("firstExpectedDate")
+                        : shared("columns.date")}
+                    </dt>
+                    <dd>
+                      <DateText value={row.expectedDate} />
+                    </dd>
+                  </div>
+                  <div>
+                    <dt>{shared("fields.recurrence")}</dt>
+                    <dd>{shared(`values.${row.recurrence}`)}</dd>
+                  </div>
+                  <div>
+                    <dt>{shared("fields.status")}</dt>
+                    <dd>{shared(`values.${row.status}`)}</dd>
+                  </div>
+                  <div>
+                    <dt>{t("source")}</dt>
+                    <dd>{t(`sources.${row.source}`)}</dd>
+                  </div>
+                  <div>
+                    <dt>{t("updated")}</dt>
+                    <dd>
+                      <DateText value={row.updatedAt} />
+                    </dd>
+                  </div>
+                </dl>
+                {row.direction === "receipt" &&
+                  row.flexibility === "flexible" &&
+                  canRescheduleReceiptDate(
+                    snapshot.asOfDate,
+                    row.expectedDate,
+                    row.recurrence,
+                  ) &&
+                  allowComparison && (
+                    <Link
+                      className="dash-receipt-link"
+                      href={`/${locale}/lab?receipt=${encodeURIComponent(row.id)}`}
+                    >
+                      {t("testReceipt")}
+                    </Link>
+                  )}
+              </details>
+            </li>
           ))}
-        </div>
+        </ul>
       )}
       {flags.length > 0 && (
         <details className="dash-disclosure">

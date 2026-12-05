@@ -6,7 +6,6 @@ import { useEffect, useState } from "react";
 import { useStore } from "zustand";
 import { createStore } from "zustand/vanilla";
 import type { AppLocale } from "@/app/locales";
-import { displayTransactionLabel } from "@/fixtures/demo-label";
 import { formatSar } from "@/modules/cash-engine/money";
 import { storageForSession } from "@/modules/storage";
 import {
@@ -15,10 +14,6 @@ import {
 } from "@/modules/storage/run-payload";
 import { WorkspaceSkeleton } from "../_components/workspace-skeleton";
 import { DataIcon } from "../data/data-icon";
-import {
-  readLastWorkspaceRoute,
-  type WorkspaceTab,
-} from "../_lib/route-memory";
 import {
   loadDashboard,
   type DashboardData,
@@ -176,40 +171,26 @@ function Dashboard({
   const month = (offset: number) =>
     monthLabel(snapshot.asOfDate, offset, locale);
   const money = (halalas: number) => formatSar(halalas, locale);
-  const headroom = minBalance - reserve;
-  const headroomStatus = headroom > 0 ? "above" : headroom < 0 ? "below" : "at";
-  const nextPayment =
-    movements
-      .flatMap((rows, index) =>
-        rows
-          .filter((transaction) => transaction.direction === "payment")
-          .map((transaction) => ({ month: index + 1, transaction })),
-      )
-      .sort(
-        (left, right) =>
-          right.transaction.amount - left.transaction.amount ||
-          left.month - right.month ||
-          left.transaction.expectedDate.localeCompare(
-            right.transaction.expectedDate,
-          ),
-      )[0] ?? null;
-  const [continueTarget, setContinueTarget] = useState<WorkspaceTab>("lab");
-  useEffect(() => {
-    const last = readLastWorkspaceRoute(locale);
-    if (last && last !== "dashboard") setContinueTarget(last);
-  }, [locale]);
-  const destination: Record<WorkspaceTab, string> = {
-    dashboard: shared("navigation.dashboard"),
-    lab: shared("navigation.lab"),
-    decisions: shared("navigation.decisions"),
-    data: shared("title"),
-  };
-  const continueIcon =
-    continueTarget === "data"
-      ? "layers"
-      : continueTarget === "lab"
-        ? "lab"
-        : "bookmark";
+  const shortcuts = [
+    {
+      id: "data",
+      icon: "layers",
+      label: shared("title"),
+      description: t("quick.data"),
+    },
+    {
+      id: "lab",
+      icon: "lab",
+      label: shared("navigation.lab"),
+      description: t("quick.lab"),
+    },
+    {
+      id: "decisions",
+      icon: "bookmark",
+      label: shared("navigation.decisions"),
+      description: t("quick.decisions"),
+    },
+  ] as const;
 
   return (
     <>
@@ -226,43 +207,31 @@ function Dashboard({
               className="dash-card dash-balance"
               aria-labelledby="dash-balance-label"
             >
-              <h2 id="dash-balance-label">
-                <DataIcon name="wallet" />
-                {t("headroomTitle")}
-              </h2>
-              <p className="dash-balance-amount">
-                <bdi>{money(Math.abs(headroom))}</bdi>
-              </p>
-              <p className="dash-headroom-status" data-status={headroomStatus}>
-                {t(
-                  headroomStatus === "above"
-                    ? "aboveReserve"
-                    : headroomStatus === "below"
-                      ? "belowReserve"
-                      : "atReserve",
-                )}
-              </p>
-              <p className="dash-headroom-detail">
-                {t("minimum")} <bdi>{money(minBalance)}</bdi> ·{" "}
-                {month(minBalanceMonth)}
-              </p>
+              <div className="dash-balance-overview">
+                <h2 id="dash-balance-label">
+                  <DataIcon name="wallet" />
+                  {t("lastRecorded")}
+                </h2>
+                <p className="dash-balance-amount">
+                  <bdi>{money(months[0].opening)}</bdi>
+                </p>
+                <time dateTime={snapshot.asOfDate}>
+                  <bdi dir="ltr">{snapshot.asOfDate}</bdi>
+                </time>
+              </div>
               <dl className="dash-balance-breakdown">
-                <div>
-                  <dt>{t("lastRecorded")}</dt>
-                  <dd>
-                    <bdi>{money(months[0].opening)}</bdi>
-                    <span>
-                      <time dateTime={snapshot.asOfDate}>
-                        <bdi dir="ltr">{snapshot.asOfDate}</bdi>
-                      </time>
-                    </span>
-                  </dd>
-                </div>
                 <div>
                   <dt>{t("reserve")}</dt>
                   <dd>
                     <bdi>{money(reserve)}</bdi>
                     <span>{t("reserveHint")}</span>
+                  </dd>
+                </div>
+                <div>
+                  <dt>{t("minimum")}</dt>
+                  <dd>
+                    <bdi>{money(minBalance)}</bdi>
+                    <span>{month(minBalanceMonth)}</span>
                   </dd>
                 </div>
               </dl>
@@ -323,56 +292,34 @@ function Dashboard({
             className="dash-card dash-quick-overview"
             aria-labelledby="dash-quick-overview-title"
           >
-            <h2 id="dash-quick-overview-title">{t("nextPaymentTitle")}</h2>
-            {nextPayment ? (
-              <div className="dash-next-payment">
-                <p className="dash-next-payment-amount">
-                  <bdi>{money(nextPayment.transaction.amount)}</bdi>
-                </p>
-                <p className="dash-next-payment-meta">
-                  <bdi>
-                    {displayTransactionLabel(nextPayment.transaction, locale)}
-                  </bdi>
-                  <span>
-                    {t("nextPaymentMonth", {
-                      month: month(nextPayment.month),
-                    })}
-                  </span>
-                </p>
-                <button
-                  className="dash-inline-action"
-                  type="button"
-                  onClick={() => chooseMonth(nextPayment.month)}
-                >
-                  {t("reviewPaymentMonth")}
-                </button>
-              </div>
-            ) : (
-              <p className="dash-muted">{t("noUpcomingPayments")}</p>
-            )}
-            <Link
-              className="dash-continue"
-              href={`/${locale}/${continueTarget}`}
-            >
-              <span className="dash-quick-icon">
-                <DataIcon name={continueIcon} />
-              </span>
-              <span className="dash-continue-copy">
-                {t("continue", { destination: destination[continueTarget] })}
-              </span>
-              <svg
-                viewBox="0 0 16 16"
-                className="dash-quick-arrow"
-                aria-hidden="true"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.4"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              >
-                <path d="M3 8h9m-4-4 4 4-4 4" />
-              </svg>
-            </Link>
+            <h2 id="dash-quick-overview-title">{t("quick.title")}</h2>
+            <ul className="dash-quick-links">
+              {shortcuts.map(({ id, icon, label, description }) => (
+                <li key={id}>
+                  <Link href={`/${locale}/${id}`}>
+                    <span className="dash-quick-icon">
+                      <DataIcon name={icon} />
+                    </span>
+                    <span className="dash-quick-copy">
+                      <strong>{label}</strong>
+                      <small>{description}</small>
+                    </span>
+                    <svg
+                      viewBox="0 0 16 16"
+                      className="dash-quick-arrow"
+                      aria-hidden="true"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="1.4"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    >
+                      <path d="M3 8h9m-4-4 4 4-4 4" />
+                    </svg>
+                  </Link>
+                </li>
+              ))}
+            </ul>
           </section>
         </div>
         <div className="dash-detail-stack">

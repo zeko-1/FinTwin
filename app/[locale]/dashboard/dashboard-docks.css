@@ -1,0 +1,195 @@
+.dash-dock {
+  --dash-dock-pad: 0.24rem;
+  --dash-side-cell: 2.52rem;
+  position: fixed;
+  z-index: 40;
+  inset-inline: 0;
+  inset-block-end: max(0.76rem, env(safe-area-inset-bottom));
+  display: grid;
+  grid-template-columns: repeat(var(--dash-dock-columns), minmax(0, 1fr));
+  inline-size: min(
+    calc(100% - 1.4rem),
+    calc(8.6rem * var(--dash-dock-columns))
+  );
+  margin-inline: auto;
+  padding: var(--dash-dock-pad);
+  border-radius: 999px;
+  background: var(--ft-dock-surface);
+  -webkit-backdrop-filter: var(--ft-dock-filter);
+  backdrop-filter: var(--ft-dock-filter);
+}
+
+:root:has(.dash-dock) {
+  --ft-dock-clearance: calc(4.15rem + env(safe-area-inset-bottom, 0px));
+  scroll-padding-block-end: var(--ft-dock-clearance);
+}
+
+body:has(> .dash-dock) {
+  padding-block-end: var(--ft-dock-clearance);
+}
+
+.dash-dock a {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  min-inline-size: 0;
+  min-block-size: 2.42rem;
+  padding: 0.26rem 0.39rem;
+  border-radius: 999px;
+  color: var(--ft-muted);
+  font-size: var(--ft-type-caption);
+  font-weight: 500;
+  line-height: 1.26;
+  text-align: center;
+  text-decoration: none;
+  transition:
+    color 150ms ease,
+    background-color 150ms ease;
+}
+
+.dash-dock a span {
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+
+.dash-dock a:hover:not([aria-current]) {
+  background-color: rgb(var(--ft-highlight-rgb) / 9%);
+  color: var(--ft-ink);
+}
+
+.dash-dock a[aria-current="page"] {
+  color: var(--ft-ink);
+}
+
+.dash-dock svg {
+  inline-size: 1.03rem;
+  block-size: 1.03rem;
+  flex: none;
+}
+
+.dash-dock-active {
+  position: absolute;
+  inset-block: var(--dash-dock-pad);
+  inset-inline-start: var(--dash-dock-pad);
+  inline-size: calc(
+    (100% - 2 * var(--dash-dock-pad)) / var(--dash-dock-columns)
+  );
+  border: 1px solid var(--ft-glass-outline);
+  border-radius: 999px;
+  background: var(--ft-dock-pill);
+  pointer-events: none;
+  box-shadow: 0 3px 14px rgb(var(--ft-shadow-rgb) / 24%);
+}
+
+.dash-dock a {
+  -webkit-tap-highlight-color: transparent;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.dash-dock a:focus-visible {
+  outline: 1px solid var(--ft-brand-ink);
+  outline-offset: -3px;
+}
+
+.dash-dock--rail {
+  display: none;
+}
+
+@media (min-width: 64rem) and (min-height: 29rem) {
+  .dash-dock:not(.dash-dock--rail) a span {
+    white-space: nowrap;
+  }
+
+  body:has(> .dash-dock--rail) {
+    --dash-rail-gutter: 4.3rem;
+    --dash-opposite-gutter: 2.85rem;
+    --dash-panel-left: max(
+      calc(var(--dash-rail-gutter) + 1rem),
+      calc(
+        (
+            100% - var(--ft-shell-width) + var(--dash-rail-gutter) -
+              var(--dash-opposite-gutter)
+          ) /
+          2 + 1rem
+      )
+    );
+  }
+
+  .dash-dock--rail {
+    --ft-side-width: calc(
+      var(--dash-side-cell) + 2 * var(--dash-dock-pad) + 2px
+    );
+    display: grid;
+    background-color: color-mix(
+      in srgb,
+      var(--ft-dock-surface) 84%,
+      transparent
+    );
+    grid-template-columns: 1fr;
+    grid-template-rows: repeat(var(--dash-dock-columns), var(--dash-side-cell));
+    inset: max(8.75rem, env(safe-area-inset-top)) auto auto
+      max(
+        env(safe-area-inset-left),
+        calc(var(--dash-panel-left) - var(--ft-side-width) - 0.75rem)
+      );
+    inline-size: var(--ft-side-width);
+    margin: 0;
+  }
+
+  body:has(> .dash-dock--rail) > .ft-shell-header {
+    padding-left: calc(var(--dash-rail-gutter) + 1rem);
+    padding-right: calc(var(--dash-opposite-gutter) + 1rem);
+  }
+
+  body:has(> .dash-dock--rail) .ft-route-layer {
+    padding-left: var(--dash-rail-gutter);
+    padding-right: var(--dash-opposite-gutter);
+  }
+
+  .dash-dock--rail a {
+    gap: 0;
+    inline-size: var(--dash-side-cell);
+    block-size: var(--dash-side-cell);
+    padding: 0;
+  }
+
+  .dash-dock--rail a span {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    white-space: nowrap;
+    clip-path: inset(50%);
+  }
+
+  .dash-dock--rail .dash-dock-active {
+    inset: var(--dash-dock-pad) auto auto var(--dash-dock-pad);
+    inline-size: var(--dash-side-cell);
+    block-size: var(--dash-side-cell);
+    box-shadow: none;
+  }
+}
+
+@media (max-width: 36rem) {
+  .dash-dock a {
+    gap: 0.22rem;
+    min-block-size: 2.75rem;
+    padding-inline: 0.18rem;
+    font-size: clamp(0.58rem, 2.45vw, 0.68rem);
+  }
+
+  .dash-dock svg {
+    inline-size: 0.9rem;
+    block-size: 0.9rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dash-dock a {
+    transition: none;
+  }
+}

@@ -198,6 +198,38 @@ describe.each(["ar", "en"] as const)("Liquid Glass shell (%s)", (locale) => {
     }
   });
 
+  it("uses the published bottom dock and icon rail only on the overview", () => {
+    const renderRoute = (route: string) => {
+      location.pathname = `/${locale}/${route}`;
+      return renderToStaticMarkup(
+        <WorkspaceFlow
+          locale={locale}
+          label={copy.data.navigation.title}
+          labels={labels}
+          accountLabel={copy.onboarding.openAccount}
+          collapseSidebarLabel={copy.data.navigation.collapseSidebar}
+          expandSidebarLabel={copy.data.navigation.expandSidebar}
+        >
+          <main>Workspace content</main>
+        </WorkspaceFlow>,
+      );
+    };
+
+    const overview = renderRoute("dashboard");
+    expect(overview.match(/<nav\b/gu)).toHaveLength(2);
+    expect(overview).toContain("dash-dock--rail");
+    expect(overview).not.toContain("ft-workspace-nav");
+    expect(overview.match(/aria-current="page"/gu)).toHaveLength(2);
+    expect(overview).toContain(`href="/${locale}/login"`);
+
+    for (const route of ["lab", "decisions", "data"]) {
+      const otherPage = renderRoute(route);
+      expect(otherPage.match(/<nav\b/gu)).toHaveLength(1);
+      expect(otherPage).toContain("ft-workspace-nav");
+      expect(otherPage).not.toContain("dash-dock");
+    }
+  });
+
   it.each(["login", "welcome", "decisions/print"])(
     "leaves the existing experience untouched on %s",
     (route) => {
