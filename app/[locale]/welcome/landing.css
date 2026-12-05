@@ -16,7 +16,7 @@
 }
 
 :root[lang="ar"] .ft-landing {
-  font-family: "Noto Sans Arabic", "FinTwin Inter", sans-serif;
+  font-family: var(--ft-font-arabic), "IBM Plex Sans Arabic", sans-serif;
 }
 
 .ft-landing ::selection {
@@ -154,7 +154,7 @@
 }
 
 .ft-landing .language-link:lang(ar) {
-  font-family: "Noto Sans Arabic", sans-serif;
+  font-family: var(--ft-font-arabic), "IBM Plex Sans Arabic", sans-serif;
 }
 
 .ft-landing .language-link:hover,
@@ -196,10 +196,25 @@
 
 :root[lang="ar"] .ft-landing .hero-title {
   row-gap: 0.085em;
-  font-family: "FinTwin Thmanyah", "Noto Sans Arabic", sans-serif;
-  font-size: clamp(2.6rem, 8.5vw, 7.35rem);
-  line-height: 1.18;
+  font-size: clamp(2.5rem, 7vw, 5.5rem);
+  line-height: 1.25;
   letter-spacing: 0;
+}
+
+:root[lang="ar"] .ft-landing .hero-line:first-child {
+  font-weight: 600;
+}
+
+:root[lang="ar"] .ft-landing .hero-line-second {
+  font-weight: 400;
+}
+
+:root[lang="ar"] .ft-landing .hero-kicker,
+:root[lang="ar"] .ft-landing .hero-cta {
+  font-family: var(--ft-font-arabic), "IBM Plex Sans Arabic", sans-serif;
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
 }
 
 .ft-landing .shiny-text {
@@ -402,7 +417,7 @@ body:has(.ft-landing) > :is(.ft-backdrop, .ft-shell-header) {
 }
 
 :root[lang="ar"] .ft-landing {
-  font-family: "FinTwin Thmanyah", "Noto Sans Arabic", sans-serif;
+  font-family: var(--ft-font-arabic), "IBM Plex Sans Arabic", sans-serif;
 }
 
 .ft-landing .landing-arrow {
@@ -690,7 +705,7 @@ body:has(.ft-landing) {
 :root[lang="ar"]
   .ft-landing
   :is(.landing-how-intro, .landing-steps, .landing-scene-nav) {
-  font-family: "FinTwin Thmanyah", "Noto Sans Arabic", sans-serif;
+  font-family: var(--ft-font-arabic), "IBM Plex Sans Arabic", sans-serif;
 }
 
 :root[lang="ar"] .ft-landing .landing-how-kicker {
@@ -801,7 +816,7 @@ body:has(.ft-landing) {
 }
 
 :root[lang="ar"] .ft-landing .landing-step-number {
-  font-family: "FinTwin Thmanyah", "Noto Sans Arabic", sans-serif;
+  font-family: var(--ft-font-arabic), "IBM Plex Sans Arabic", sans-serif;
   font-weight: 400;
   letter-spacing: -0.045em;
 }
@@ -1201,7 +1216,7 @@ body:has(.ft-landing) {
 
 :root[dir="rtl"] .ft-landing .landing-inside-inner {
   --inside-flow: -1;
-  font-family: "FinTwin Thmanyah", "Noto Sans Arabic", sans-serif;
+  font-family: var(--ft-font-arabic), "IBM Plex Sans Arabic", sans-serif;
 }
 
 .ft-landing .landing-inside-intro {
