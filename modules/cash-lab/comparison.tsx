@@ -4,7 +4,6 @@ import type { PlanResult, RunResult } from "@/modules/schemas";
 import { ComparisonChart } from "./comparison-chart";
 import { ComparisonTimeline } from "./comparison-timeline";
 import { comparisonView, type ComparisonMode } from "./comparison-view";
-import { localizeParams } from "./next-step-card";
 import { TankStage } from "./tank-stage";
 
 type Props = {
@@ -41,6 +40,7 @@ export function LabComparison({
   const t = useTranslations();
   const [playing, setPlaying] = useState(false);
   const reserveDetails = useRef<HTMLDetailsElement>(null);
+  const optionButtons = useRef(new Map<number, HTMLButtonElement>());
   const view = comparisonView(run, month, optionMonth, mode);
   if (!view) return null;
   const { option, alternative, reserve, tested, compared } = view;
@@ -141,56 +141,145 @@ export function LabComparison({
       </div>
       {run.options.length ? (
         <>
-          <div
-            className="lab-options"
-            role="group"
-            aria-label={t("lab.result.options")}
-          >
-            {run.options.map((candidate) => (
-              <button
-                type="button"
-                key={candidate.movableMonth}
-                aria-pressed={candidate.movableMonth === option?.movableMonth}
-                onClick={() => {
-                  setPlaying(false);
-                  chooseAlternative(candidate.movableMonth);
-                }}
-              >
-                <strong>
-                  {t("lab.result.alternativeMonth", {
-                    month: candidate.movableMonth,
-                  })}
-                </strong>
-                <span
-                  data-recommended={
-                    candidate.movableMonth === run.recommended?.movableMonth
-                      ? "true"
-                      : undefined
-                  }
-                >
-                  {t(
-                    candidate.movableMonth === run.recommended?.movableMonth
-                      ? "lab.result.recommended"
-                      : candidate.feasible
-                        ? "lab.result.passes"
-                        : "lab.result.fails",
-                  )}
-                </span>
-              </button>
-            ))}
+          <div className="lab-option-picker">
+            {run.recommended && (
+              <p className="lab-option-recommendation">
+                <span aria-hidden="true">★</span>{" "}
+                {t("lab.result.recommendedForMonth", {
+                  month: t("lab.result.monthLabel", {
+                    month: run.recommended.movableMonth,
+                  }),
+                })}
+              </p>
+            )}
+            <div
+              className="lab-options"
+              role="radiogroup"
+              aria-label={t("lab.result.options")}
+            >
+              {run.options.map((candidate, index) => {
+                const selected = candidate.movableMonth === option?.movableMonth;
+                const recommended =
+                  candidate.movableMonth === run.recommended?.movableMonth;
+                const belowReserveMonth = candidate.plan.firstBreachMonth;
+                return (
+                  <button
+                    type="button"
+                    role="radio"
+                    key={candidate.movableMonth}
+                    ref={(node) => {
+                      if (node) optionButtons.current.set(candidate.movableMonth, node);
+                      else optionButtons.current.delete(candidate.movableMonth);
+                    }}
+                    aria-checked={selected}
+                    aria-label={[
+                      t("lab.result.monthLabel", {
+                        month: candidate.movableMonth,
+                      }),
+                      label(candidate.movableMonth),
+                      recommended ? t("lab.result.recommended") : "",
+                      belowReserveMonth !== null
+                        ? t("lab.result.belowReserve")
+                        : "",
+                    ]
+                      .filter(Boolean)
+                      .join(" · ")}
+                    data-recommended={recommended || undefined}
+                    tabIndex={selected || (!option && index === 0) ? 0 : -1}
+                    onKeyDown={(event) => {
+                      let direction = 0;
+                      if (event.key === "ArrowDown") direction = 1;
+                      if (event.key === "ArrowUp") direction = -1;
+                      if (event.key === "ArrowRight") direction = rtl ? -1 : 1;
+                      if (event.key === "ArrowLeft") direction = rtl ? 1 : -1;
+                      if (event.key === "Home") direction = -index;
+                      if (event.key === "End") direction = run.options.length - 1 - index;
+                      if (direction === 0) return;
+                      event.preventDefault();
+                      const nextIndex =
+                        (index + direction + run.options.length) % run.options.length;
+                      const nextMonth = run.options[nextIndex].movableMonth;
+                      setPlaying(false);
+                      chooseAlternative(nextMonth);
+                      optionButtons.current.get(nextMonth)?.focus();
+                    }}
+                    onClick={() => {
+                      setPlaying(false);
+                      chooseAlternative(candidate.movableMonth);
+                    }}
+                  >
+                    <strong>
+                      {t("lab.result.monthLabel", {
+                        month: candidate.movableMonth,
+                      })}
+                    </strong>
+                    <span className="lab-option-month-name">
+                      {label(candidate.movableMonth)}
+                    </span>
+                    {belowReserveMonth !== null && (
+                      <span
+                        className="lab-option-warning-dot"
+                        title={t("lab.result.belowReserve")}
+                        role="img"
+                        aria-label={t("lab.result.belowReserve")}
+                      />
+                    )}
+                  </button>
+                );
+              })}
+            </div>
+            <label className="lab-options-select-label" htmlFor="lab-month-choice">
+              {t("lab.result.options")}
+            </label>
+            <select
+              id="lab-month-choice"
+              className="lab-options-select"
+              aria-label={t("lab.result.chooseMonth")}
+              value={option?.movableMonth ?? ""}
+              onChange={(event) => {
+                const selectedMonth = Number(event.currentTarget.value);
+                if (!selectedMonth) return;
+                setPlaying(false);
+                chooseAlternative(selectedMonth);
+              }}
+            >
+              {run.options.map((candidate) => {
+                const recommended =
+                  candidate.movableMonth === run.recommended?.movableMonth;
+                const belowReserveMonth = candidate.plan.firstBreachMonth;
+                return (
+                  <option key={candidate.movableMonth} value={candidate.movableMonth}>
+                    {t("lab.result.monthLabel", { month: candidate.movableMonth })}
+                    {" · "}{label(candidate.movableMonth)}
+                    {belowReserveMonth !== null
+                      ? ` · ${t("lab.result.belowReserve")}`
+                      : ""}
+                    {recommended
+                      ? ` · ${t("lab.result.recommended")}`
+                      : ""}
+                  </option>
+                );
+              })}
+            </select>
           </div>
           {option && (
-            <div className="lab-option-strip">
+            <div className="lab-option-details">
               <p
-                className={`lab-option-reason${option.failure ? " lab-option-fail" : ""}`}
+                className={`lab-option-summary${option.plan.firstBreachMonth !== null ? " lab-option-fail" : ""}`}
                 role="status"
               >
-                {option.failure
-                  ? t(
-                      option.failure.key,
-                      localizeParams(option.failure.params, money),
-                    )
-                  : t("lab.result.passesHint")}
+                {option.plan.firstBreachMonth !== null
+                  ? t("lab.result.monthFallsBelowReserve", {
+                      month: t("lab.result.monthLabel", {
+                        month: option.movableMonth,
+                      }),
+                      breachMonth: label(option.plan.firstBreachMonth),
+                    })
+                  : t("lab.result.monthMeetsReserve", {
+                      month: t("lab.result.monthLabel", {
+                        month: option.movableMonth,
+                      }),
+                    })}
               </p>
               <div className="lab-option-actions">
                 {reviewAlternative && (
@@ -202,7 +291,7 @@ export function LabComparison({
                     {t("lab.result.reviewPurchase")}
                   </button>
                 )}
-                <p>{t("lab.result.previewOnly")}</p>
+                <p className="lab-option-note">{t("lab.result.previewOnly")}</p>
               </div>
             </div>
           )}

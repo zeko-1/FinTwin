@@ -140,7 +140,7 @@ it("keeps one result summary and one save action across repeated purchase month 
         `Fixture is missing its purchase option for month ${month}`,
       );
     expect(option.props.type).toBe("button");
-    expect(option.props["aria-pressed"]).toBe(false);
+    expect(option.props["aria-checked"]).toBe(false);
     // Native button clicks and Enter activation use the same onClick handler.
     expect(option.props.onClick).toBeTypeOf("function");
     (option.props.onClick as () => void)();
