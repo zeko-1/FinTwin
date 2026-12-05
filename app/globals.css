@@ -20,8 +20,25 @@
 
 @font-face {
   font-family: "FinTwin Thmanyah";
-  src: local("thmanyahsans-Medium"), local("thmanyah Sans Medium");
+  src: url("/fonts/thmanyahsans-Regular.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "FinTwin Thmanyah";
+  src: url("/fonts/thmanyahsans-Medium.woff2") format("woff2");
+  font-style: normal;
   font-weight: 500;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "FinTwin Thmanyah";
+  src: url("/fonts/thmanyahsans-Bold.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 700;
   font-display: swap;
 }
 
@@ -34,6 +51,7 @@
 
 :root {
   color-scheme: light;
+  --ft-font-arabic: "FinTwin Thmanyah", "Noto Sans Arabic";
   --ft-wordmark-font: "FinTwin Thmanyah", "FinTwin Inter", Inter, sans-serif;
   --ft-type-title: clamp(1.28rem, 1.17rem + 0.38vw, 1.55rem);
   --ft-type-section: 1.03rem;
@@ -176,8 +194,7 @@ html {
 }
 
 [lang="ar"] body {
-  font-family:
-    "FinTwin Thmanyah", "Noto Sans Arabic", Manrope, system-ui, sans-serif;
+  font-family: var(--ft-font-arabic), Manrope, system-ui, sans-serif;
 }
 
 @media screen {
