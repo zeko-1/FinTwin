@@ -243,7 +243,9 @@
       "lab": "مختبر السيولة",
       "dashboard": "نظرة عامة",
       "title": "التنقل في FinTwin",
-      "home": "الرئيسية"
+      "home": "الرئيسية",
+      "collapseSidebar": "طي الشريط الجانبي",
+      "expandSidebar": "توسيع الشريط الجانبي"
     },
     "sources": {
       "demo": "حمّل مثال الموزّع وراجع بياناته قبل الحفظ.",
@@ -397,13 +399,16 @@
     "reserve": "حد الاحتياطي",
     "reserveHint": "حد المقارنة لأرصدة نهاية الشهر",
     "minimum": "أدنى رصيد متوقع في نهاية شهر",
+    "headroomTitle": "هامش الاحتياطي",
+    "aboveReserve": "فوق الاحتياطي",
+    "belowReserve": "دون الاحتياطي",
+    "atReserve": "عند حد الاحتياطي",
     "forecastTitle": "توقعات السيولة",
     "forecastHint": "اختر شهرًا لمراجعة التحصيلات والمدفوعات المتوقعة فيه.",
     "projection": "توقعات نهاية الشهر",
     "closing": "رصيد نهاية الشهر",
     "exactValues": "{month}، رصيد نهاية الشهر {closing}، حد الاحتياطي {reserve}",
     "chooseMonth": "اختر شهرًا من التوقعات",
-    "monthNumber": "{number, number, latin}",
     "monthColumn": "الشهر",
     "tableTitle": "جدول أرصدة نهاية الأشهر",
     "riskTitle": "أول انخفاض دون الاحتياطي",
@@ -411,11 +416,28 @@
     "breach": "أول رصيد متوقع أقل من الاحتياطي هو رصيد نهاية {month}.",
     "drivers": "الحركات المؤثرة",
     "showBreachMonth": "اعرض تفاصيل هذا الشهر",
-    "quick": {
-      "title": "نظرة سريعة",
-      "data": "راجع الرصيد والحركات المؤكدة",
-      "lab": "جرّب أثر قرار على السيولة",
-      "decisions": "ارجع للمقارنات والتقارير المحفوظة"
+    "nextPaymentTitle": "أكبر دفعة قادمة",
+    "nextPaymentMonth": "في {month}",
+    "reviewPaymentMonth": "راجع هذا الشهر",
+    "noUpcomingPayments": "لا توجد مدفوعات متوقعة خلال الأشهر الستة القادمة.",
+    "continue": "تابع من حيث توقفت: {destination}",
+    "subtotal": "صافي الإجمالي",
+    "subtotalHint": "التحصيلات ناقص المدفوعات في هذه المجموعة",
+    "checklistLabel": "ابدأ في ثلاث خطوات",
+    "currentStep": "الخطوة الحالية",
+    "steps": {
+      "add": {
+        "title": "أضف البيانات",
+        "body": "جرّب البيانات النموذجية أو أدخل حركاتك."
+      },
+      "confirm": {
+        "title": "أكّدها",
+        "body": "راجع اللقطة وأكّدها."
+      },
+      "test": {
+        "title": "اختبر قرارًا",
+        "body": "اعرف أثر شراء أو تأخر تحصيل على السيولة."
+      }
     },
     "upcoming": "الحركات القادمة",
     "selectedMonth": "الشهر المحدد · {month}",
@@ -592,6 +614,8 @@
       "invalid": "راجع مدخلات السيناريو قبل التشغيل."
     },
     "result": {
+      "runToSeeResult": "شغّل اختبارًا لتظهر النتيجة هنا.",
+      "emptyImpactHint": "راجع الطلب لترى أثره على أرصدة نهاية الشهر.",
       "title": "مقارنة الخطط",
       "chartLabel": "رسم مقارنة أرصدة نهاية الأشهر",
       "loadingTanks": "جارٍ تجهيز الخزانين…",
@@ -606,6 +630,11 @@
       "tested": "الخطة المختبرة",
       "alternative": "الخطة البديلة",
       "alternativeMonth": "الشراء في الشهر {month}",
+      "monthLabel": "الشهر {month}",
+      "chooseMonth": "اختر شهرًا للمقارنة",
+      "recommendedForMonth": "الموصى به: {month}",
+      "monthMeetsReserve": "مع اختيار {month}، يبقى رصيد نهاية كل شهر عند حد الاحتياطي أو أعلى.",
+      "monthFallsBelowReserve": "مع اختيار {month}، ينخفض رصيد نهاية {breachMonth} عن الاحتياطي.",
       "options": "بدائل موعد الشراء",
       "recommended": "موصى به",
       "passes": "يحافظ على الاحتياطي",

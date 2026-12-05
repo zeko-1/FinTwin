@@ -11,7 +11,7 @@ import {
   type ReportSource,
 } from "@/modules/reports/report-model";
 import { storageForSession } from "@/modules/storage";
-import { loadReportSource } from "../../report-source";
+import { loadReportSource } from "../../_lib/report-source";
 import { decisionHref } from "../history";
 
 export function PrintScreen({

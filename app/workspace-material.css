@@ -435,11 +435,7 @@ body:has(.ft-workspace) {
   --ft-dock-pill: rgb(225 240 232 / 9%);
 }
 
-.ft-workspace-nav--vertical {
-  background-color: color-mix(in srgb, var(--ft-dock-surface) 84%, transparent);
-}
-
-.ft-workspace-nav:not(.ft-workspace-nav--vertical) .ft-nav-pill {
+.ft-workspace-nav .ft-nav-pill {
   box-shadow: 0 3px 14px rgb(var(--ft-shadow-rgb) / 24%);
 }
 
@@ -467,19 +463,13 @@ body:has(.ft-workspace) {
     position: absolute;
     z-index: 8;
     inset-block: 0;
-    inset-inline: 1rem;
+    inset-inline-start: calc(1rem + var(--ft-sidebar-width, 0px));
+    inset-inline-end: 1rem;
     inline-size: min(
-      calc(
-        100% - 2rem - var(--ft-rail-gutter, 0px) -
-          var(--ft-opposite-gutter, 0px)
-      ),
+      calc(100% - 2rem - var(--ft-sidebar-width, 0px)),
       var(--ft-shell-width)
     );
     margin-inline: auto;
-    /* The desktop rail sits on the physical left in both languages. */
-    transform: translateX(
-      calc((var(--ft-rail-gutter, 0px) - var(--ft-opposite-gutter, 0px)) / 2)
-    );
     border-radius: var(--ft-radius-panel);
     background: rgb(var(--ft-stage-rgb));
     pointer-events: none;
@@ -537,13 +527,6 @@ body:has(.ft-workspace) {
 
 .ft-shell-bar .ft-shell-actions {
   gap: clamp(0.36rem, 0.92vw, 0.85rem);
-}
-
-@media (min-width: 64rem) and (min-height: 29rem) {
-  body:has(> .ft-workspace-nav--vertical) > .ft-shell-header {
-    padding-left: calc(var(--ft-rail-gutter) + 1rem);
-    padding-right: calc(var(--ft-opposite-gutter) + 1rem);
-  }
 }
 
 @media (max-width: 26rem) {

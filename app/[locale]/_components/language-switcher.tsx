@@ -3,9 +3,9 @@
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import { useSyncExternalStore } from "react";
-import { directionFor, type AppLocale } from "../locales";
-import { invitationTokenFromFragment } from "./settings/invite/contract";
-import { changeLoginLocale } from "./login/actions";
+import { directionFor, type AppLocale } from "../../locales";
+import { invitationTokenFromFragment } from "../settings/invite/contract";
+import { changeLoginLocale } from "../login/actions";
 
 function subscribeToFragment(notify: () => void) {
   window.addEventListener("hashchange", notify);

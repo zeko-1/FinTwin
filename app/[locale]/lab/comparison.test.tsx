@@ -204,17 +204,34 @@ describe("Cash Lab comparison from the stored run", () => {
         options?.[1].match(/<button\b[^>]*>[\s\S]*?<\/button>/gu) ?? [];
       expect(buttons).toHaveLength(run.options.length);
       const selected = buttons.filter((button) =>
-        button.includes('aria-pressed="true"'),
+        button.includes('aria-checked="true"'),
       );
       expect(selected).toHaveLength(1);
       expect(selected[0]).toContain(
-        copy.lab.result.alternativeMonth.replace(
+        copy.lab.result.monthLabel.replace(
           "{month}",
           String(option.movableMonth),
         ),
       );
       expect(selected[0]).not.toContain(copy.lab.result.recommended);
-      expect(options?.[0]).toContain(copy.lab.result.recommended);
+      expect(html).toContain(
+        copy.lab.result.recommendedForMonth.replace(
+          "{month}",
+          copy.lab.result.monthLabel.replace(
+            "{month}",
+            String(run.recommended?.movableMonth),
+          ),
+        ),
+      );
+      expect(options?.[1]).toContain(`data-recommended="true"`);
+      expect(options?.[1]).not.toMatch(/[✓✔]/u);
+      expect(options?.[1]).toContain(
+        monthLabel(
+          snapshot.asOfDate,
+          run.recommended?.movableMonth ?? 1,
+          locale,
+        ),
+      );
 
       const review = html.match(
         /<div class="lab-option-actions">([\s\S]*?)<\/div>/u,
@@ -222,12 +239,14 @@ describe("Cash Lab comparison from the stored run", () => {
       expect(review?.[1]).toContain('type="button"');
       expect(review?.[1]).toContain(copy.lab.result.reviewPurchase);
       expect(review?.[1]).toContain(copy.lab.result.previewOnly);
-      expect(html).not.toMatch(/lab-purchase-preview|\bdraggable=|<select\b/u);
+      expect(html).not.toMatch(/lab-purchase-preview|\bdraggable=/u);
+      expect(html).toContain('class="lab-options-select"');
+      expect(html).toContain('role="radiogroup"');
 
       const sections = [
         'class="lab-stage"',
         'class="lab-options"',
-        'class="lab-option-reason',
+        'class="lab-option-summary',
         'class="lab-option-actions"',
         'class="lab-timeline-toolbar"',
         'class="lab-table"',
@@ -329,6 +348,16 @@ describe("Cash Lab comparison from the stored run", () => {
     if (!failing || failing.plan.firstBreachMonth === null)
       throw new Error("Fixture should have a failing alternative");
     const html = render("en", run, "minimum", 1, failing.movableMonth);
+    expect(html).toContain(
+      `<span class="lab-option-warning">${en.lab.result.belowReserve}</span>`,
+    );
+    const gap = failing.failure?.params.shortfallHalalas;
+    if (typeof gap !== "number") throw new Error("Expected stored cash gap");
+    expect(html).toContain(
+      en.decision.option.belowReserve
+        .replace("{breachMonth}", String(failing.plan.firstBreachMonth))
+        .replace("{shortfallHalalas}", formatSar(gap, "en")),
+    );
     expect(html).toContain(
       en.lab.result.reserveFirst
         .replace("{plan}", en.lab.result.alternative)

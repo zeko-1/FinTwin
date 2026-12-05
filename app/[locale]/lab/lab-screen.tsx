@@ -20,7 +20,8 @@ import {
   receiptFields,
   type LabDraft,
 } from "./draft";
-import { WorkspaceSkeleton } from "../workspace-skeleton";
+import { WorkspaceSkeleton } from "../_components/workspace-skeleton";
+import { DataIcon } from "../data/data-icon";
 import { ManualForm, openManualPanel } from "./manual-form";
 import {
   loadLabSnapshot,
@@ -303,7 +304,7 @@ export function LabScreen({
           {t("runFailed")}
         </p>
       )}
-      {run && typeof reserve === "number" && (
+      {run && typeof reserve === "number" ? (
         <div className="lab-run" key={run.id}>
           {dirty && (
             <p className="lab-run-notice" role="status">
@@ -348,6 +349,14 @@ export function LabScreen({
             runId={run.id}
             saveAction={access?.saveDecision}
           />
+        </div>
+      ) : (
+        <div className="lab-card lab-empty-results" role="status">
+          <DataIcon name="chart" />
+          <div>
+            <h2>{t("result.runToSeeResult")}</h2>
+            <p>{t("result.emptyImpactHint")}</p>
+          </div>
         </div>
       )}
     </div>

@@ -1,7 +1,7 @@
 import { useTranslations } from "next-intl";
 import { useLayoutEffect, useRef, type FormEvent, type ReactNode } from "react";
 import type { AppLocale } from "@/app/locales";
-import { monthLabel } from "../dashboard/labels";
+import { shortMonthYearLabel } from "../dashboard/labels";
 import type { Snapshot } from "@/modules/schemas";
 import {
   availableReceipt,
@@ -67,7 +67,7 @@ export function ManualForm({
   const displayMonth = (month: number) =>
     t("monthOption", {
       number: month,
-      date: monthLabel(snapshot.asOfDate, month, locale),
+      date: shortMonthYearLabel(snapshot.asOfDate, month, locale),
     });
   const months = MONTHS.map((month) => (
     <option key={month} value={month}>

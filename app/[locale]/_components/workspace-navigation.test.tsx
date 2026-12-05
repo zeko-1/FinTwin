@@ -24,9 +24,9 @@ const { renderToStaticMarkup } = require("react-dom/server") as {
   renderToStaticMarkup: (node: ReactNode) => string;
 };
 
-it("keeps one dock fixed across workspace routes and clears the safe area", () => {
+it("adapts one navigation between a mobile dock and desktop sidebar", () => {
   const css = parse(
-    readFileSync(new URL("../globals.css", import.meta.url), "utf8"),
+    readFileSync(new URL("../../globals.css", import.meta.url), "utf8"),
   );
   const positions: Array<{ position: string; bottom: string | undefined }> = [];
   css.walkRules(".ft-workspace-nav", (rule) => {
@@ -38,12 +38,16 @@ it("keeps one dock fixed across workspace routes and clears the safe area", () =
     if (position)
       positions.push({ position, bottom: properties.get("inset-block-end") });
   });
-  expect(positions).toEqual([
-    {
-      position: "fixed",
-      bottom: expect.stringContaining("safe-area-inset-bottom"),
-    },
-  ]);
+  expect(positions).toContainEqual({
+    position: "fixed",
+    bottom: expect.stringContaining("safe-area-inset-bottom"),
+  });
+  expect(css.toString()).toContain("@media screen and (min-width: 48rem)");
+  expect(css.toString()).toContain("--ft-sidebar-width: 4.5rem");
+  expect(css.toString()).toContain("--ft-sidebar-width: 15rem");
+  expect(css.toString()).toContain("inline-size: var(--ft-sidebar-width)");
+  expect(css.toString()).toContain("inset-block: 0");
+  expect(css.toString()).not.toContain("ft-workspace-nav--vertical");
 });
 
 it("reveals the new page once loading clears without intercepting navigation", () => {
@@ -87,7 +91,10 @@ it("reveals the new page once loading clears without intercepting navigation", (
 
 it("uses only a non-blocking veil when motion is allowed on screen", () => {
   const css = parse(
-    readFileSync(new URL("../workspace-material.css", import.meta.url), "utf8"),
+    readFileSync(
+      new URL("../../workspace-material.css", import.meta.url),
+      "utf8",
+    ),
   );
   const reveals: Array<{
     media: string | undefined;
@@ -136,9 +143,16 @@ describe.each(["ar", "en"] as const)("Liquid Glass shell (%s)", (locale) => {
           label={copy.data.navigation.title}
           labels={labels}
           accountLabel={signedIn ? copy.onboarding.openAccount : undefined}
+          collapseSidebarLabel={copy.data.navigation.collapseSidebar}
+          expandSidebarLabel={copy.data.navigation.expandSidebar}
         />,
       );
       expect(html).toContain(`aria-label="${copy.data.navigation.title}"`);
+      expect(html).toContain('aria-expanded="false"');
+      expect(html).toContain('aria-controls="ft-workspace-links"');
+      expect(html).toContain(
+        `aria-label="${copy.data.navigation.expandSidebar}"`,
+      );
       expect(html.match(/aria-current="page"/gu)).toHaveLength(1);
       const links = html.match(/<a\b[^>]*>[\s\S]*?<\/a>/gu) ?? [];
       expect(links).toHaveLength(signedIn ? 5 : 4);
@@ -156,31 +170,28 @@ describe.each(["ar", "en"] as const)("Liquid Glass shell (%s)", (locale) => {
     },
   );
 
-  it("marks the current pathname in both the dock and icon-only rail", () => {
+  it("marks the current pathname in the single responsive navigation", () => {
     location.pathname = `/${locale}/data`;
     const html = renderToStaticMarkup(
       <WorkspaceFlow
         locale={locale}
         label={copy.data.navigation.title}
         labels={labels}
+        collapseSidebarLabel={copy.data.navigation.collapseSidebar}
+        expandSidebarLabel={copy.data.navigation.expandSidebar}
       >
         <div>Workspace content</div>
       </WorkspaceFlow>,
     );
-    expect(html).toContain("ft-workspace-nav--vertical");
-    expect(html).toContain(
-      locale === "ar"
-        ? 'aria-label="التنقل الجانبي"'
-        : 'aria-label="Side navigation"',
-    );
+    expect(html).toContain(`aria-label="${copy.data.navigation.title}"`);
     expect(html).toContain(
       '<div class="ft-route-layer"><div>Workspace content</div></div>',
     );
     expect(html).not.toContain("ft-route-veil");
-    expect(html.match(/<nav\b/gu)).toHaveLength(2);
+    expect(html.match(/<nav\b/gu)).toHaveLength(1);
     const anchors = html.match(/<a\b[^>]*>/gu) ?? [];
     const active = anchors.filter((tag) => tag.includes('data-active="true"'));
-    expect(active).toHaveLength(2);
+    expect(active).toHaveLength(1);
     for (const tag of active) {
       expect(tag).toContain(`href="/${locale}/data"`);
       expect(tag).toContain('aria-current="page"');
@@ -196,6 +207,8 @@ describe.each(["ar", "en"] as const)("Liquid Glass shell (%s)", (locale) => {
           locale={locale}
           label={copy.data.navigation.title}
           labels={labels}
+          collapseSidebarLabel={copy.data.navigation.collapseSidebar}
+          expandSidebarLabel={copy.data.navigation.expandSidebar}
         >
           <div>Page content</div>
         </WorkspaceFlow>,
@@ -219,6 +232,8 @@ describe.each(["ar", "en"] as const)("Liquid Glass shell (%s)", (locale) => {
         locale={locale}
         label={copy.data.navigation.title}
         labels={labels}
+        collapseSidebarLabel={copy.data.navigation.collapseSidebar}
+        expandSidebarLabel={copy.data.navigation.expandSidebar}
       >
         <main>Page content</main>
       </WorkspaceFlow>,

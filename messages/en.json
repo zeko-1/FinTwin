@@ -243,7 +243,9 @@
       "lab": "Cash Lab",
       "dashboard": "Dashboard",
       "title": "FinTwin navigation",
-      "home": "Home"
+      "home": "Home",
+      "collapseSidebar": "Collapse sidebar",
+      "expandSidebar": "Expand sidebar"
     },
     "sources": {
       "demo": "Load the distributor example and review it before saving.",
@@ -397,13 +399,16 @@
     "reserve": "Cash reserve",
     "reserveHint": "Threshold for month-end balances",
     "minimum": "Lowest projected month-end balance",
+    "headroomTitle": "Reserve headroom",
+    "aboveReserve": "above your reserve",
+    "belowReserve": "below your reserve",
+    "atReserve": "at your reserve",
     "forecastTitle": "Cash forecast",
     "forecastHint": "Select a month to review its projected receipts and payments.",
     "projection": "Month-end projections",
     "closing": "Month-end balance",
     "exactValues": "{month}, month-end balance {closing}, cash reserve {reserve}",
     "chooseMonth": "Select a projection month",
-    "monthNumber": "{number, number, latin}",
     "monthColumn": "Month",
     "tableTitle": "Month-end balances table",
     "riskTitle": "First month below the reserve",
@@ -411,11 +416,28 @@
     "breach": "The projected balance at the end of {month} is the first below the reserve.",
     "drivers": "Contributing movements",
     "showBreachMonth": "Show this month’s details",
-    "quick": {
-      "title": "Quick overview",
-      "data": "Review cash and confirmed movements",
-      "lab": "See how a decision would affect cash",
-      "decisions": "Revisit saved comparisons and reports"
+    "nextPaymentTitle": "Largest upcoming payment",
+    "nextPaymentMonth": "In {month}",
+    "reviewPaymentMonth": "Review this month",
+    "noUpcomingPayments": "No payments are expected in the next six months.",
+    "continue": "Continue where you left off: {destination}",
+    "subtotal": "Net subtotal",
+    "subtotalHint": "Receipts minus payments in this group",
+    "checklistLabel": "Get started in three steps",
+    "currentStep": "Current step",
+    "steps": {
+      "add": {
+        "title": "Add data",
+        "body": "Load the sample or enter your movements."
+      },
+      "confirm": {
+        "title": "Confirm it",
+        "body": "Review the snapshot and confirm it."
+      },
+      "test": {
+        "title": "Test a decision",
+        "body": "See what a purchase or a late payment does to cash."
+      }
     },
     "upcoming": "Upcoming movements",
     "selectedMonth": "Selected month · {month}",
@@ -592,6 +614,8 @@
       "invalid": "Review the scenario inputs before running."
     },
     "result": {
+      "runToSeeResult": "Run a test to see the result here.",
+      "emptyImpactHint": "Review a request to see how it affects end-of-month balances.",
       "title": "Plan comparison",
       "chartLabel": "Chart of projected month-end balances",
       "loadingTanks": "Preparing the tanks…",
@@ -606,6 +630,11 @@
       "tested": "Tested plan",
       "alternative": "Alternative plan",
       "alternativeMonth": "Buy in month {month}",
+      "monthLabel": "Month {month}",
+      "chooseMonth": "Choose a month to compare",
+      "recommendedForMonth": "Recommended: {month}",
+      "monthMeetsReserve": "With {month} selected, every month-end balance meets the reserve.",
+      "monthFallsBelowReserve": "With {month} selected, the month-end balance in {breachMonth} falls below the reserve.",
       "options": "Purchase alternatives",
       "recommended": "Recommended",
       "passes": "Meets the reserve",

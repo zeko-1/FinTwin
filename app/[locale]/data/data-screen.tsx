@@ -10,7 +10,7 @@ import { ExcelPreview } from "./excel-preview";
 import { reviewExcelRows } from "./excel-review";
 import { ExcelSource } from "./excel-source";
 import { TextField } from "./field";
-import { WorkspaceSkeleton } from "../workspace-skeleton";
+import { WorkspaceSkeleton } from "../_components/workspace-skeleton";
 import { DataIcon } from "./data-icon";
 import { Transactions } from "./transactions";
 import {

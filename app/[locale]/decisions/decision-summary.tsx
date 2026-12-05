@@ -5,8 +5,8 @@ import { formatSar } from "@/modules/cash-engine/money";
 import { NextStepCard } from "@/modules/cash-lab/next-step-card";
 import type { ReportSource } from "@/modules/reports/report-model";
 import type { RunResult, Scenario } from "@/modules/schemas";
-import { ReportDownload } from "../report-download";
-import { ReportPlanStats } from "../report-plan-stats";
+import { ReportDownload } from "../_components/report-download";
+import { ReportPlanStats } from "../_components/report-plan-stats";
 import { RecordDate } from "./record-date";
 
 export function DecisionSummary({

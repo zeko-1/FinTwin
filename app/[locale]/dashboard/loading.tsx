@@ -1,4 +1,4 @@
-import { WorkspaceSkeleton } from "../workspace-skeleton";
+import { WorkspaceSkeleton } from "../_components/workspace-skeleton";
 
 export default function Loading() {
   return (

@@ -87,6 +87,15 @@ function comparisonForCurrentRun(access?: SignedLabAccess) {
     1,
   );
   expect(siblings.filter(({ type }) => type === SaveDecision)).toHaveLength(1);
+  const resultOrder = siblings
+    .map(({ type }) => type)
+    .filter(
+      (type) =>
+        type === LabComparison ||
+        type === LabResultSummary ||
+        type === SaveDecision,
+    );
+  expect(resultOrder).toEqual([LabComparison, LabResultSummary, SaveDecision]);
   const keys = siblings.flatMap(({ key }) => (key === null ? [] : [key]));
   expect(new Set(keys).size).toBe(keys.length);
   const comparison = siblings.find(({ type }) => type === LabComparison);
@@ -141,7 +150,7 @@ it("keeps one result summary and one save action across repeated purchase month 
         `Fixture is missing its purchase option for month ${month}`,
       );
     expect(option.props.type).toBe("button");
-    expect(option.props["aria-pressed"]).toBe(false);
+    expect(option.props["aria-checked"]).toBe(false);
     // Native button clicks and Enter activation use the same onClick handler.
     expect(option.props.onClick).toBeTypeOf("function");
     (option.props.onClick as () => void)();
@@ -152,6 +161,41 @@ it("keeps one result summary and one save action across repeated purchase month 
     });
     expect(comparisonForCurrentRun().optionMonth).toBe(month);
   }
+
+  const press = (key: string) => {
+    const picker = findContainer(
+      LabComparison(comparisonForCurrentRun()),
+      "lab-options",
+    );
+    const selected = elementChildren(picker?.props.children).find(
+      (child) =>
+        isValidElement<ComponentProps<"button">>(child) &&
+        child.props["aria-checked"] === true,
+    );
+    if (!selected || !isValidElement<ComponentProps<"button">>(selected))
+      throw new Error("Fixture is missing the checked purchase option");
+    if (!selected.props.onKeyDown)
+      throw new Error("Option key handler missing");
+    const preventDefault = vi.fn();
+    const event = {
+      key,
+      preventDefault: () => {
+        preventDefault();
+      },
+    } as Parameters<NonNullable<ComponentProps<"button">["onKeyDown"]>>[0];
+    selected.props.onKeyDown(event);
+    expect(preventDefault).toHaveBeenCalledOnce();
+  };
+  press("Home"); // Home is handled even when already at the start of the list.
+  expect(comparisonForCurrentRun().optionMonth).toBe(2);
+  press("ArrowLeft"); // RTL left moves toward the next month.
+  expect(comparisonForCurrentRun().optionMonth).toBe(3);
+  press("End");
+  expect(comparisonForCurrentRun().optionMonth).toBe(
+    run.options.at(-1)?.movableMonth,
+  );
+  press("ArrowLeft");
+  expect(comparisonForCurrentRun().optionMonth).toBe(2);
 });
 
 it.each(["amount", "result"] as const)(

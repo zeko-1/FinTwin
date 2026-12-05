@@ -7,7 +7,7 @@ import type { AppLocale } from "@/app/locales";
 import { formatSar } from "@/modules/cash-engine/money";
 import type { ReportSource } from "@/modules/reports/report-model";
 import { storageForSession } from "@/modules/storage";
-import { loadReportSource } from "./report-source";
+import { loadReportSource } from "../_lib/report-source";
 
 export function ReportDownload({
   locale,

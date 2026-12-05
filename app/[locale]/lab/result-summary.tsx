@@ -2,8 +2,8 @@ import { useTranslations } from "next-intl";
 import type { AppLocale } from "@/app/locales";
 import { NextStepCard } from "@/modules/cash-lab/next-step-card";
 import type { RunResult } from "@/modules/schemas";
-import { ReportDownload } from "../report-download";
-import { ReportPlanStats } from "../report-plan-stats";
+import { ReportDownload } from "../_components/report-download";
+import { ReportPlanStats } from "../_components/report-plan-stats";
 import "./result-summary.css";
 
 export function LabResultSummary({
