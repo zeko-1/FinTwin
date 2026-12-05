@@ -4,13 +4,19 @@
 
 ![FinTwin's Arabic landing page inviting users to try the demo](docs/screenshots/landing.webp)
 
+## Hosted workshop preview
+
+**[Open FinTwin on Vercel](https://fintwin-lab.vercel.app/ar/welcome)**
+
+The preview is protected by Vercel. If you don't have access to the Vercel project, ask the FinTwin team for the workshop share link. In FinTwin, sign in with email and password, accept the test terms, and choose **Try the demo** or **Continue to company**. Use fictional data only. The demo keeps its data in your browser, separate from the signed-in company workspace.
+
 ## About FinTwin
 
 FinTwin helps Saudi small and medium-sized businesses see what a purchase, a new hire, or a late customer payment could mean for their cash. It projects the next six month-end balances and shows when a plan would dip below the reserve you set.
 
 Start with sample data, enter transactions by hand, or import an Excel workbook. The dashboard shows your baseline. In Cash Lab, you can test a different plan and see the earliest month a purchase can be made without breaching your reserve. Save the comparison and export a PDF with the recommendation and the assumptions it depends on.
 
-The interface opens in Arabic with a right-to-left layout, with English also available. Amounts are in Saudi riyals (SAR). The demo needs no account, and FinTwin does not connect to banks or move money.
+The interface opens in Arabic with a right-to-left layout, with English also available. Amounts are in Saudi riyals (SAR). The local demo needs no account, and FinTwin does not connect to banks or move money.
 
 > **Project status** — Use fictional data only. Launching the product or using real company data requires completing the [security checklist](docs/SECURITY.md#15-launch-checklist-signed-in-product) and obtaining the project owner's approval.
 
@@ -44,7 +50,7 @@ npm run dev -- --hostname 127.0.0.1 --port 3031
 
 Open the [Arabic landing page](http://127.0.0.1:3031/ar/welcome) or the [English landing page](http://127.0.0.1:3031/en/welcome). If PowerShell blocks `npm.ps1`, use `npm.cmd` instead of `npm`.
 
-**The demo doesn't need an account, an `.env.local` file, or Docker.** Select **Try the demo**, then **Open the demo** to enter the demo workspace. The email and password on the demo card are fictional display values and don't sign you in to Supabase.
+**The local demo doesn't need an account, an `.env.local` file, or Docker.** Select **Try the demo**, then **Open the demo** to enter the demo workspace. The email and password on the demo card are fictional display values and don't sign you in to Supabase.
 
 ## Walk through the demo
 
