@@ -64,15 +64,19 @@ export default async function DecisionsPage({ params }: Props) {
     >
       <div className="dash-content ft-stage">
         <div className="dash-intro">
-          <div>
-            <p className="dash-eyebrow">
-              <DataIcon name="bookmark" />
-              <bdi>{signed?.company.name ?? data("company")}</bdi>
-            </p>
-            <h1>{t("title")}</h1>
+          <div className="dec-page-heading">
+            <div className="dec-page-title-row">
+              <div className="dec-page-title-company">
+                <h1>{t("title")}</h1>
+                <p className="dash-eyebrow">
+                  <DataIcon name="bookmark" />
+                  <bdi>{signed?.company.name ?? data("company")}</bdi>
+                </p>
+              </div>
+              {!signed && <span className="dash-badge">{data("demoOnly")}</span>}
+            </div>
             <p>{t("description")}</p>
           </div>
-          {!signed && <span className="dash-badge">{data("demoOnly")}</span>}
         </div>
         <NextIntlClientProvider
           locale={locale}

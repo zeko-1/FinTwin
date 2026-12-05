@@ -16,7 +16,7 @@
 }
 
 :root[lang="ar"] .ft-landing {
-  font-family: "Noto Sans Arabic", "FinTwin Inter", sans-serif;
+  font-family: var(--ft-font-arabic, "Noto Sans Arabic"), "IBM Plex Sans Arabic", sans-serif;
 }
 
 .ft-landing ::selection {
@@ -154,7 +154,7 @@
 }
 
 .ft-landing .language-link:lang(ar) {
-  font-family: "Noto Sans Arabic", sans-serif;
+  font-family: var(--ft-font-arabic, "Noto Sans Arabic"), "IBM Plex Sans Arabic", sans-serif;
 }
 
 .ft-landing .language-link:hover,
@@ -196,10 +196,25 @@
 
 :root[lang="ar"] .ft-landing .hero-title {
   row-gap: 0.085em;
-  font-family: "FinTwin Thmanyah", "Noto Sans Arabic", sans-serif;
-  font-size: clamp(2.6rem, 8.5vw, 7.35rem);
-  line-height: 1.18;
+  font-size: clamp(2.5rem, 7vw, 5.5rem);
+  line-height: 1.25;
   letter-spacing: 0;
+}
+
+:root[lang="ar"] .ft-landing .hero-line:first-child {
+  font-weight: 600;
+}
+
+:root[lang="ar"] .ft-landing .hero-line-second {
+  font-weight: 400;
+}
+
+:root[lang="ar"] .ft-landing .hero-kicker,
+:root[lang="ar"] .ft-landing .hero-cta {
+  font-family: var(--ft-font-arabic, "Noto Sans Arabic"), "IBM Plex Sans Arabic", sans-serif;
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
 }
 
 .ft-landing .shiny-text {
@@ -402,7 +417,7 @@ body:has(.ft-landing) > :is(.ft-backdrop, .ft-shell-header) {
 }
 
 :root[lang="ar"] .ft-landing {
-  font-family: "FinTwin Thmanyah", "Noto Sans Arabic", sans-serif;
+  font-family: var(--ft-font-arabic, "Noto Sans Arabic"), "IBM Plex Sans Arabic", sans-serif;
 }
 
 .ft-landing .landing-arrow {
@@ -570,12 +585,16 @@ body:has(.ft-landing) {
   flex: none;
   inline-size: min(100%, 39rem);
   margin-inline: auto;
-  padding-block: 0.2rem max(0.55rem, env(safe-area-inset-bottom));
+  padding-block: 0.2rem 0.55rem;
   animation: landing-fade 760ms ease-in-out 560ms backwards;
 }
 
 :root[dir="rtl"] .ft-landing .landing-scene-nav {
   --nav-flow: -1;
+}
+
+:root[lang="ar"] .ft-landing .landing-scene-nav {
+  font-family: "FinTwin Thmanyah", "Noto Sans Arabic", sans-serif;
 }
 
 .ft-landing .landing-scene-nav a {
@@ -598,7 +617,7 @@ body:has(.ft-landing) {
 
 .ft-landing .landing-nav-indicator {
   position: absolute;
-  inset-block-end: calc(max(0.55rem, env(safe-area-inset-bottom)) + 0.15rem);
+  inset-block-end: 0.7rem;
   inset-inline-start: 0;
   display: grid;
   place-items: center;
@@ -689,8 +708,8 @@ body:has(.ft-landing) {
 
 :root[lang="ar"]
   .ft-landing
-  :is(.landing-how-intro, .landing-steps, .landing-scene-nav) {
-  font-family: "FinTwin Thmanyah", "Noto Sans Arabic", sans-serif;
+  :is(.landing-how-intro, .landing-steps) {
+  font-family: var(--ft-font-arabic, "Noto Sans Arabic"), "IBM Plex Sans Arabic", sans-serif;
 }
 
 :root[lang="ar"] .ft-landing .landing-how-kicker {
@@ -801,7 +820,7 @@ body:has(.ft-landing) {
 }
 
 :root[lang="ar"] .ft-landing .landing-step-number {
-  font-family: "FinTwin Thmanyah", "Noto Sans Arabic", sans-serif;
+  font-family: var(--ft-font-arabic, "Noto Sans Arabic"), "IBM Plex Sans Arabic", sans-serif;
   font-weight: 400;
   letter-spacing: -0.045em;
 }
@@ -1201,7 +1220,7 @@ body:has(.ft-landing) {
 
 :root[dir="rtl"] .ft-landing .landing-inside-inner {
   --inside-flow: -1;
-  font-family: "FinTwin Thmanyah", "Noto Sans Arabic", sans-serif;
+  font-family: var(--ft-font-arabic, "Noto Sans Arabic"), "IBM Plex Sans Arabic", sans-serif;
 }
 
 .ft-landing .landing-inside-intro {
@@ -1792,4 +1811,272 @@ body:has(.ft-landing) {
   .ft-landing .inside-dots button::after {
     transition: none;
   }
+}
+
+.ft-landing .hero-center {
+  inline-size: 100%;
+  margin-inline: auto;
+  text-align: center;
+}
+
+/* Separate, translucent landing navigation tiles. */
+.ft-landing .landing-nav {
+  --landing-tile-ink: var(--warm-white);
+  position: sticky;
+  inset-block-start: max(1rem, env(safe-area-inset-top));
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+  box-sizing: border-box;
+  inline-size: min(100%, 1200px);
+  min-block-size: 36px;
+  margin-block-start: max(1rem, env(safe-area-inset-top));
+  margin-inline: auto;
+  animation: landing-nav-enter 400ms ease both;
+}
+
+.ft-landing .landing-nav .brand {
+  flex: none;
+  padding-inline: 0;
+  font-size: clamp(1.25rem, 2vw, 1.6rem);
+  animation: none;
+}
+
+.ft-landing .landing-nav-end {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 0.375rem;
+}
+
+.ft-landing .landing-nav-end .landing-nav-tile {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  min-block-size: 32px;
+  block-size: 32px;
+  padding-inline: 12px;
+  border: 1px solid rgb(255 255 255 / 10%);
+  border-radius: 6px;
+  background: rgb(255 255 255 / 6%);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  color: var(--landing-tile-ink);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1;
+  text-decoration: none;
+  white-space: nowrap;
+  transition:
+    background-color 200ms ease,
+    border-color 200ms ease,
+    color 200ms ease,
+    opacity 200ms ease;
+}
+
+.ft-landing .landing-nav-end .landing-nav-tile:lang(en) {
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.ft-landing .landing-nav-end .landing-nav-tile:is(:hover, :focus-visible) {
+  background: rgb(255 255 255 / 10%);
+}
+
+:root[data-ft-theme="light"] .ft-landing .landing-nav {
+  --landing-tile-ink: var(--ink-green);
+}
+
+:root[data-ft-theme="light"] .ft-landing .landing-nav-end .landing-nav-tile {
+  border-color: rgb(255 255 255 / 10%);
+  background: rgb(255 255 255 / 35%);
+}
+
+:root[data-ft-theme="light"]
+  .ft-landing
+  .landing-nav-end
+  .landing-nav-tile:is(:hover, :focus-visible) {
+  border-color: rgb(255 255 255 / 18%);
+  background: rgb(255 255 255 / 42%);
+}
+
+.ft-landing .landing-theme-toggle {
+  position: relative;
+  inline-size: 32px;
+  padding: 0;
+}
+
+.ft-landing .landing-theme-icon {
+  position: absolute;
+  inline-size: 16px;
+  block-size: 16px;
+  opacity: 0;
+  transition: opacity 180ms ease;
+}
+
+.ft-landing .landing-theme-toggle[data-theme="light"] .landing-theme-icon--moon,
+.ft-landing .landing-theme-toggle[data-theme="dark"] .landing-theme-icon--sun {
+  opacity: 1;
+}
+
+.ft-landing .landing-language-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  block-size: 32px;
+  padding: 2px;
+  border: 1px solid rgb(255 255 255 / 10%);
+  border-radius: 6px;
+  background: rgb(255 255 255 / 6%);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+}
+
+.ft-landing .landing-language-option {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: 30px;
+  block-size: 26px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  color: var(--landing-tile-ink);
+  font-size: 12px;
+  font-weight: 500;
+  text-decoration: none;
+  transition:
+    background-color 200ms ease,
+    border-color 200ms ease;
+}
+
+.ft-landing .landing-language-option:lang(en) {
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.ft-landing .landing-language-option[aria-current="true"] {
+  border-color: rgb(255 255 255 / 20%);
+  background: rgb(255 255 255 / 14%);
+}
+
+:root[data-ft-theme="light"] .ft-landing .landing-language-switch {
+  border-color: rgb(255 255 255 / 10%);
+  background: rgb(255 255 255 / 35%);
+}
+
+:root[data-ft-theme="light"]
+  .ft-landing
+  .landing-language-option[aria-current="true"] {
+  border-color: rgb(255 255 255 / 25%);
+  background: rgb(255 255 255 / 50%);
+}
+
+.ft-landing .landing-signin {
+  background: rgb(255 255 255 / 10%);
+}
+
+:root[data-ft-theme="light"] .ft-landing .landing-signin {
+  background: rgb(255 255 255 / 45%);
+}
+
+.ft-landing .landing-nav :is(a, button):focus-visible {
+  outline: 2px solid #7ab79e;
+  outline-offset: 2px;
+}
+
+@keyframes landing-nav-enter {
+  from {
+    opacity: 0;
+    transform: translateY(-0.45rem);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (max-width: 767px) {
+  .ft-landing .landing-nav {
+    inline-size: 100%;
+    min-inline-size: 0;
+    min-block-size: 32px;
+    gap: 0.5rem;
+  }
+
+  .ft-landing .landing-nav .brand {
+    font-size: 1.28rem;
+    white-space: nowrap;
+  }
+
+  .ft-landing .landing-nav-end {
+    gap: 0.25rem;
+    flex-wrap: nowrap;
+  }
+
+  .ft-landing .landing-nav-end .landing-nav-tile,
+  .ft-landing .landing-theme-toggle {
+    min-block-size: 32px;
+    block-size: 32px;
+  }
+
+  .ft-landing .landing-theme-toggle {
+    inline-size: 32px;
+  }
+
+  .ft-landing .landing-language-switch {
+    block-size: 32px;
+  }
+
+  .ft-landing .landing-language-option {
+    inline-size: 30px;
+    block-size: 26px;
+  }
+
+  .ft-landing .landing-signin {
+    display: inline-flex;
+    flex: none;
+    white-space: nowrap;
+  }
+
+  .ft-landing .hero-center {
+    padding-block-start: clamp(2.5rem, 8svh, 5rem);
+  }
+}
+
+@media (pointer: coarse) {
+  .ft-landing .landing-nav-end .landing-nav-tile {
+    min-block-size: 32px;
+    block-size: 32px;
+  }
+
+  .ft-landing .landing-theme-toggle {
+    inline-size: 32px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ft-landing .landing-nav,
+  .ft-landing .landing-nav-end .landing-nav-tile,
+  .ft-landing .landing-theme-icon {
+    animation: none;
+    transition: none;
+  }
+}
+
+.ft-landing .landing-nav-end .landing-signin {
+  font-family: var(--ft-font-latin, "FinTwin Inter"), Inter, sans-serif;
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+:root[lang="ar"] .ft-landing .landing-nav-end .landing-signin {
+  font-family: var(--ft-font-arabic, "Noto Sans Arabic"), "IBM Plex Sans Arabic", sans-serif;
+  letter-spacing: 0;
+  text-transform: none;
 }

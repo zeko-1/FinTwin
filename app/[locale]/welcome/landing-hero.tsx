@@ -176,7 +176,6 @@ export function LandingHero({
   const [light, setLight] = useState(initialLight);
   const [ambient, setAmbient] = useState(false);
   const { scene, stage, showScene } = useLandingScenes();
-  const nextLocale = locale === "ar" ? "en" : "ar";
   const label = copy[locale];
   const login = `/${locale}/login`;
   const welcome = `/${locale}/welcome`;
@@ -202,10 +201,7 @@ export function LandingHero({
     >
       <HeroFilm onSettled={() => setAmbient(true)} />
       <div className="hero-container relative z-10 mx-auto flex w-full max-w-7xl flex-col px-5 sm:px-8 lg:px-10">
-        <header
-          className="site-header flex items-center justify-between gap-4"
-          dir="ltr"
-        >
+        <header className="landing-nav">
           <Link
             className="brand"
             href={welcome}
@@ -214,40 +210,90 @@ export function LandingHero({
           >
             <span className="brand-text ft-wordmark-lettering">FinTwin</span>
           </Link>
-          <div className="site-header-actions">
+          <div className="landing-nav-end" lang={locale}>
             <button
-              className="hero-theme"
+              className="landing-nav-tile landing-theme-toggle"
               type="button"
               aria-label={light ? label.dark : label.light}
+              data-theme={light ? "light" : "dark"}
               onClick={toggle}
             >
               <svg
-                width="17"
-                height="17"
+                className="landing-theme-icon landing-theme-icon--moon"
+                width="16"
+                height="16"
                 viewBox="0 0 24 24"
                 fill="none"
                 stroke="currentColor"
-                strokeWidth="1.65"
+                strokeWidth="1.7"
                 strokeLinecap="round"
                 aria-hidden="true"
               >
-                {light ? (
-                  <path d="M20.7 14.3A8.5 8.5 0 0 1 9.7 3.3a8.5 8.5 0 1 0 11 11z" />
-                ) : (
-                  <path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19M19 5l-1.4 1.4M6.4 17.6 5 19M16 12a4 4 0 1 1-8 0 4 4 0 0 1 8 0z" />
-                )}
+                <path d="M20.7 14.3A8.5 8.5 0 0 1 9.7 3.3a8.5 8.5 0 1 0 11 11z" />
+              </svg>
+              <svg
+                className="landing-theme-icon landing-theme-icon--sun"
+                width="16"
+                height="16"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.7"
+                strokeLinecap="round"
+                aria-hidden="true"
+              >
+                <path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19M19 5l-1.4 1.4M6.4 17.6 5 19M16 12a4 4 0 1 1-8 0 4 4 0 0 1 8 0z" />
               </svg>
             </button>
-            <Link
-              className="language-link"
-              href={`/${nextLocale}/welcome${landingScenes[scene].hash}`}
-              lang={nextLocale}
-              hrefLang={nextLocale}
-            >
-              {label.language}
+            <div className="landing-language-switch" lang={locale}>
+              <Link
+                className="landing-language-option"
+                href={`/en/welcome${landingScenes[scene].hash}`}
+                lang="en"
+                hrefLang="en"
+                aria-label="English"
+                aria-current={locale === "en" ? "true" : undefined}
+              >
+                EN
+              </Link>
+              <Link
+                className="landing-language-option"
+                href={`/ar/welcome${landingScenes[scene].hash}`}
+                lang="ar"
+                hrefLang="ar"
+                aria-label="العربية"
+                aria-current={locale === "ar" ? "true" : undefined}
+              >
+                AR
+              </Link>
+            </div>
+            <Link className="landing-nav-tile landing-signin" href={login}>
+              {label.login}
             </Link>
           </div>
         </header>
+        <nav
+          className="landing-scene-nav"
+          aria-label={label.scenes}
+          style={
+            {
+              "--scene-index": order.indexOf(scene),
+              "--scene-count": order.length,
+            } as CSSProperties
+          }
+        >
+          <span className="landing-nav-indicator" aria-hidden="true" />
+          {order.map((item) => (
+            <a
+              key={item}
+              href={`${welcome}${landingScenes[item].hash}`}
+              aria-current={scene === item ? "step" : undefined}
+              onClick={(event) => selectScene(event, item)}
+            >
+              {label[item]}
+            </a>
+          ))}
+        </nav>
         <div className="landing-scenes">
           <section
             className="landing-panel landing-panel--home"
@@ -292,9 +338,6 @@ export function LandingHero({
                     <path d="M3 10h13m-5-5 5 5-5 5" />
                   </svg>
                 </Link>
-                <Link className="login-link text-sm font-medium" href={login}>
-                  {label.login}
-                </Link>
               </div>
             </div>
           </section>
@@ -331,28 +374,6 @@ export function LandingHero({
             <WhyFinTwin locale={locale} />
           </section>
         </div>
-        <nav
-          className="landing-scene-nav"
-          aria-label={label.scenes}
-          style={
-            {
-              "--scene-index": order.indexOf(scene),
-              "--scene-count": order.length,
-            } as CSSProperties
-          }
-        >
-          <span className="landing-nav-indicator" aria-hidden="true" />
-          {order.map((item) => (
-            <a
-              key={item}
-              href={`${welcome}${landingScenes[item].hash}`}
-              aria-current={scene === item ? "step" : undefined}
-              onClick={(event) => selectScene(event, item)}
-            >
-              {label[item]}
-            </a>
-          ))}
-        </nav>
         <span className="sr-only" role="status">
           {label[scene]}
         </span>

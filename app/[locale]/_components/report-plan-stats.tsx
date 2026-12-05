@@ -25,6 +25,7 @@ export function ReportPlanStats({
           <div
             key={plan.title}
             className={`lab-min lab-min-${index === 0 ? "tested" : "alternative"}`}
+            data-above-reserve={index === 0 && run.tested.firstBreachMonth === null ? "true" : undefined}
           >
             <p>{plan.title}</p>
             <strong>

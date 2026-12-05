@@ -31,8 +31,7 @@ export function DecisionSummary({
   const reserve = run.explanationFacts.reserveHalalas;
   const money = (value: number) => formatSar(value, locale);
   return (
-    <div className="dec-content">
-      <section
+    <section
         className="lab-card dec-summary"
         aria-labelledby="dec-detail-heading"
       >
@@ -77,27 +76,28 @@ export function DecisionSummary({
         </dl>
         <ReportPlanStats run={run} locale={locale} />
         <div className="report-actions">
+          {canRerun && (
+            <Link
+              className="lab-button lab-primary"
+              href={`/${locale}/lab?${new URLSearchParams({ rerun: scenario.id })}`}
+            >
+              {t("rerun")}
+            </Link>
+          )}
           <ReportDownload
             key={run.id}
             locale={locale}
             runId={run.id}
             loadSourceAction={loadSourceAction}
           />
-          {canRerun && (
-            <Link
-              className="lab-button lab-secondary"
-              href={`/${locale}/lab?${new URLSearchParams({ rerun: scenario.id })}`}
-            >
-              {t("rerun")}
-            </Link>
-          )}
         </div>
-      </section>
-      <NextStepCard
-        run={run}
-        money={money}
-        allowRemoteExplanation={allowRemoteExplanation}
-      />
-    </div>
+        <div className="dec-next-step">
+          <NextStepCard
+            run={run}
+            money={money}
+            allowRemoteExplanation={allowRemoteExplanation}
+          />
+        </div>
+    </section>
   );
 }

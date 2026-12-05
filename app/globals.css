@@ -171,6 +171,10 @@ body {
   font-family: Manrope, system-ui, sans-serif;
 }
 
+html {
+  background-color: var(--ft-shell);
+}
+
 [lang="ar"] body {
   font-family:
     "FinTwin Thmanyah", "Noto Sans Arabic", Manrope, system-ui, sans-serif;

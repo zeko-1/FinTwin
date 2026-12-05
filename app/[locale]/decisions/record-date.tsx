@@ -10,16 +10,35 @@ export function RecordDate({
   withTime?: boolean;
 }) {
   const date = new Date(value);
-  const label = new Intl.DateTimeFormat(locale, {
-    dateStyle: "medium",
-    ...(withTime && { timeStyle: "medium" }),
+  const parts = new Intl.DateTimeFormat(locale, {
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
     timeZone: "UTC",
     calendar: "gregory",
     numberingSystem: "latn",
-  }).format(date);
+  }).formatToParts(date);
+  const datePart = (type: "year" | "month" | "day") =>
+    parts.find((part) => part.type === type)?.value ?? "";
+  const dateLabel = `${datePart("year")}/${datePart("month")}/${datePart("day")}`;
+  const timeLabel = withTime
+    ? new Intl.DateTimeFormat("en-GB", {
+        hour: "2-digit",
+        minute: "2-digit",
+        second: "2-digit",
+        hourCycle: "h23",
+        timeZone: "UTC",
+        numberingSystem: "latn",
+      }).format(date)
+    : null;
   return (
     <time dateTime={value}>
-      <bdi>{label}</bdi>
+      <bdi dir="ltr">{dateLabel}</bdi>
+      {timeLabel && (
+        <span className="dec-record-time">
+          <bdi dir="ltr">{timeLabel} UTC</bdi>
+        </span>
+      )}
     </time>
   );
 }

@@ -8,6 +8,7 @@ import { formatSar } from "@/modules/cash-engine/money";
 import type { ReportSource } from "@/modules/reports/report-model";
 import { storageForSession } from "@/modules/storage";
 import { loadReportSource } from "../_lib/report-source";
+import { DataIcon } from "../data/data-icon";
 
 export function ReportDownload({
   locale,
@@ -59,6 +60,7 @@ export function ReportDownload({
         disabled={state === "busy"}
         onClick={download}
       >
+        <DataIcon name="download" />
         {t(state === "busy" ? "report.preparing" : "report.download")}
       </button>
       <p role="status">{state === "started" && t("report.started")}</p>

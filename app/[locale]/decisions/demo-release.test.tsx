@@ -214,7 +214,7 @@ it("reopens the manual 2D demo, appends a reviewed rerun, and downloads unchange
       money(5_800_000),
       money(10_800_000),
       money(10_000_000),
-      "2025-06-20",
+      "2025/06/20",
       translate("decision.defer.headline", { purchaseMonth: 3 }),
     ]) {
       expect(decision).toContain(value);
@@ -284,7 +284,7 @@ it("reopens the manual 2D demo, appends a reviewed rerun, and downloads unchange
     for (const value of [
       money(5_700_000),
       money(10_700_000),
-      "2025-07-20",
+      "2025/07/20",
       translate("decision.defer.headline", { purchaseMonth: 4 }),
     ])
       expect(changedPrint).toContain(value);
