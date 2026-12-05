@@ -14,6 +14,7 @@
     "openData": "Open Company Data"
   },
   "welcome": {
+    "start": "Get started",
     "headline": "Test the decision before you spend",
     "description": "See how purchases, hiring, and delayed payments could affect your company’s cash over the next six months."
   },
@@ -42,6 +43,8 @@
     "demoPassword": "Demo password",
     "demoAccessNote": "These details are for display only and don't sign you in to an account. Open the demo without typing anything or signing up.",
     "tryDemo": "Open the demo",
+    "startSignedInDemo": "Try the demo",
+    "signedDemoNote": "Fictional data stays in this browser and is kept separate from your company workspace.",
     "signedIn": "You're signed in",
     "signOut": "Sign out",
     "settingsLink": "Open Settings",

@@ -46,6 +46,7 @@ function render(
   notice?: ComponentProps<typeof TwinPanel>["notice"],
   outcome?: TwinState["outcome"] | ClarificationReason,
   busy = false,
+  showExamples = !notice,
 ) {
   const messages = locale === "ar" ? ar : en;
   const workspace = newWorkspace(snapshot.id);
@@ -73,6 +74,7 @@ function render(
         money={(value) => formatSar(value, locale)}
         onConfirm={vi.fn()}
         onComparePurchase={vi.fn()}
+        showExamples={showExamples}
         notice={notice}
       />
     </NextIntlClientProvider>,
@@ -243,6 +245,28 @@ describe.each(["ar", "en"] as const)("Cash Twin consent (%s)", (locale) => {
     });
     expect(html).not.toContain(copy.examples.title);
     expect(exampleButtons(html)).toHaveLength(0);
+  });
+
+  it("shows the signed-in demo examples only after AI notice acceptance", () => {
+    const accept = vi.fn(async () => true);
+    const pending = render(
+      locale,
+      { accepted: false, accept },
+      undefined,
+      false,
+      true,
+    );
+    const accepted = render(
+      locale,
+      { accepted: true, accept },
+      undefined,
+      false,
+      true,
+    );
+    expect(exampleButtons(pending.html)).toHaveLength(0);
+    expect(exampleButtons(accepted.html)).toHaveLength(3);
+    expect(accepted.html).toMatch(/<textarea\b[^>]*><\/textarea>/u);
+    expect(accept).not.toHaveBeenCalled();
   });
 
   it("disables choosing another demo example while the Twin is processing", () => {

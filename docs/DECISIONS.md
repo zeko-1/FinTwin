@@ -272,6 +272,13 @@ Purpose: record anything that deviates from, or is not covered by, `PRD.md`, `AR
 - Apply the latest Cash Lab image to the 3D comparison only. Keep the clear beveled vessels, coral tested liquid, cyan alternative liquid, gold reserve and glowing pipes. The follow-up replaces the reference's brown studio with the app's own light sage glass or dark forest glass, including the 3D stage floor and lighting. Keep the surrounding app and 2D fallback palette unchanged.
 - Do not copy the reference labels or balances. Keep the equal scale, fixed camera, projected amounts, accessible HTML labels, controls, reduced-motion behavior and 2D fallback.
 
+### D-047: Sign-in required for the hosted workshop preview
+
+- After signing in and accepting the test terms, visitors can choose the existing fictional browser demo or continue to their company workspace. Do not create a company or save sample data just by signing in. Demo and company storage stay separate. The public guest demo remains available for local development only.
+- For Vercel deployments this replaces the anonymous access in D-011 and the no-account demo references in the product and architecture handoff. A demo marker cannot grant hosted access without a verified, eligible account. Hosted Fin in the demo remains subject to the signed-in notice and quota rules.
+- The approved deployment scope is the fictional workshop preview, with the Vercel server functions and dedicated preview Supabase project in Sydney. Production and real company data remain outside the approved scope.
+- The human approved assigning the existing Sydney test project to Preview, subject to checking its test-only data. A preview-only setup can omit the production origin marker. If provided, that marker must be valid and different from the preview origin. Production still requires both project markers and must never use the preview database.
+
 ## Pending human decisions (record the answer here)
 
 - **Production data region:** pending selection before creating the project. Sydney (`ap-southeast-2`) is approved for fictional tests only.
@@ -279,7 +286,7 @@ Purpose: record anything that deviates from, or is not covered by, `PRD.md`, `AR
 - **Published retention rule:** pending legal and backup-plan review. The labeled draft says active company records are kept until the owner deletes them and describes provider-managed backup retention separately. No final period has been published.
 - **Legal review of privacy policy and terms:** pending, as confirmed on 2026-12-03. Both pages remain drafts.
 - **Production backup plan:** pending the provider project/plan, retention, PITR and recovery objectives. The isolated PostgreSQL logical restore passed in T23 and does not establish hosted backup coverage.
-- **Launch sign-off:** not given. No deployment, production setup or real company data authorized.
+- **Launch sign-off:** not given. The fictional workshop preview is authorized under D-047. Production setup and real company data are not authorized.
 
 ## Dependency approvals
 (name, version, reason, task, date)

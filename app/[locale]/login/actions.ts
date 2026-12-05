@@ -5,6 +5,7 @@ import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { sessionCookieName } from "@/modules/auth/client";
+import { acceptedCompanySession } from "@/modules/auth/company-session";
 import {
   authPaths,
   parseAuthLocale,
@@ -20,7 +21,9 @@ import {
   emailCookieName,
   emailTokenSchema,
   hasServerSessionCookie,
+  isPublicDemoEnabled,
   privateCookie,
+  signedInDemoCookieName,
 } from "@/modules/auth/flow-policy";
 import { getVerifiedUser } from "@/modules/auth/identity";
 import {
@@ -74,6 +77,7 @@ function clearPreSessionState({ config, jar }: AuthStore) {
     maxAge: 0,
   };
   jar.set(demoCookieName, "", expired);
+  jar.set(signedInDemoCookieName, "", expired);
   jar.set(emailCookieName, "", expired);
 }
 
@@ -158,7 +162,10 @@ export async function confirmEmail(rawLocale: AuthLocale) {
   } catch {
     // The auth error is always localized and generic.
   }
-  if (signedIn) jar.set(demoCookieName, "", attributes);
+  if (signedIn) {
+    jar.set(signedInDemoCookieName, "", attributes);
+    jar.set(demoCookieName, "", attributes);
+  }
   finish(locale, signedIn ? undefined : "auth-error");
 }
 
@@ -186,6 +193,7 @@ export async function signOut(rawLocale: AuthLocale) {
 
 export async function tryDemo(rawLocale: AuthLocale) {
   const locale = keepLocale(rawLocale);
+  if (!isPublicDemoEnabled()) finish(locale);
   await endLocalSession();
   const origin = (await headers()).get("origin");
   (await cookies()).set(
@@ -194,6 +202,39 @@ export async function tryDemo(rawLocale: AuthLocale) {
     privateCookie(origin?.startsWith("https://") ?? false),
   );
   redirect(authPaths(locale).dashboard);
+}
+
+async function chooseAccountWorkspace(locale: AuthLocale) {
+  try {
+    const session = await acceptedCompanySession(locale, true);
+    if (session) return session;
+  } catch {
+    // Report only the localized, generic Auth status.
+  }
+  finish(locale, "auth-error");
+}
+
+export async function startSignedInDemo(rawLocale: AuthLocale) {
+  const locale = keepLocale(rawLocale);
+  const { config, jar, profile } = await chooseAccountWorkspace(locale);
+  const attributes = privateCookie(
+    new URL(config.appOrigin).protocol === "https:",
+  );
+  jar.set(demoCookieName, "", { ...attributes, maxAge: 0 });
+  jar.set(signedInDemoCookieName, profile.userId, attributes);
+  redirect(authPaths(locale).data);
+}
+
+export async function continueToCompany(rawLocale: AuthLocale) {
+  const locale = keepLocale(rawLocale);
+  const { config, jar } = await chooseAccountWorkspace(locale);
+  const attributes = {
+    ...privateCookie(new URL(config.appOrigin).protocol === "https:"),
+    maxAge: 0,
+  };
+  jar.set(demoCookieName, "", attributes);
+  jar.set(signedInDemoCookieName, "", attributes);
+  redirect(authPaths(locale).onboarding);
 }
 
 export async function acceptTestTerms(rawLocale: AuthLocale, form: FormData) {

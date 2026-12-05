@@ -129,6 +129,7 @@ export function TwinPanel({
   money,
   onConfirm,
   onComparePurchase,
+  showExamples,
   notice,
 }: {
   locale: AppLocale;
@@ -138,6 +139,7 @@ export function TwinPanel({
   money: (halalas: number) => string;
   onConfirm: (draft: LabDraft) => void;
   onComparePurchase: () => void;
+  showExamples: boolean;
   notice?: TwinNotice;
 }) {
   const t = useTranslations("lab.twin");
@@ -163,12 +165,15 @@ export function TwinPanel({
   const reset = () => change({ answer: "", outcome: { kind: "idle" } });
   const voiceField = question ? "lab-twin-answer" : "lab-twin-text";
   const voiceBlocked = busy || pending || amountManual || review !== null;
-  const examples = notice ? [] : availableTwinExamples(snapshot, draft);
+  const canChooseExample = showExamples && noticeAccepted !== false;
+  const examples = canChooseExample
+    ? availableTwinExamples(snapshot, draft)
+    : [];
 
   function fillExample(example: TwinExample) {
     const active = store.getState();
     if (
-      notice ||
+      !canChooseExample ||
       active.busy ||
       active.snapshotId !== snapshot.id ||
       active.twin.outcome.kind === "loading" ||

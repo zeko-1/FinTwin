@@ -3,12 +3,15 @@ import { activeMembership } from "./active-company";
 import { listCompanies } from "./company";
 import { authPaths, type AuthLocale } from "./config";
 import { getVerifiedUser } from "./identity";
-import { activeCompanyCookieName } from "./flow-policy";
+import { activeCompanyCookieName, signedInDemoCookieName } from "./flow-policy";
 import { authStore, isDemoWorkspace, mayUseAuthOrigin } from "./next-server";
 import { readOrCreateProfile } from "./profile";
 
-export async function companySession(locale: AuthLocale, action = false) {
-  if (await isDemoWorkspace()) return null;
+// Profile-only operations (including demo choice and AI consent) do not require a company.
+export async function acceptedCompanySession(
+  locale: AuthLocale,
+  action = false,
+) {
   const store = await authStore(action);
   if (!store || (action && !(await mayUseAuthOrigin(store.config.appOrigin))))
     return null;
@@ -17,6 +20,21 @@ export async function companySession(locale: AuthLocale, action = false) {
   const profile = await readOrCreateProfile(store.client, user.id, locale);
   if (!profile.testTermsAcceptedAt) return null;
   return { ...store, profile };
+}
+
+type AcceptedSession = NonNullable<
+  Awaited<ReturnType<typeof acceptedCompanySession>>
+>;
+
+function isSignedInDemo({ jar, profile }: AcceptedSession) {
+  // This cookie selects a mode only after Auth has verified the same user.
+  return jar.get(signedInDemoCookieName)?.value === profile.userId;
+}
+
+export async function companySession(locale: AuthLocale, action = false) {
+  if (await isDemoWorkspace()) return null;
+  const store = await acceptedCompanySession(locale, action);
+  return store && !isSignedInDemo(store) ? store : null;
 }
 
 export async function scopedCompanySession(
@@ -39,6 +57,10 @@ export async function companyPage(locale: AuthLocale) {
     return { mode: "unavailable" } as const;
   }
   if (!store) redirect(authPaths(locale).login);
+  return readCompanyPage(store);
+}
+
+async function readCompanyPage(store: AcceptedSession) {
   try {
     const current = activeMembership(
       await listCompanies(store.client),
@@ -57,7 +79,19 @@ export async function companyPage(locale: AuthLocale) {
 
 export async function workspacePage(locale: AuthLocale) {
   if (await isDemoWorkspace()) return { mode: "demo" } as const;
-  const workspace = await companyPage(locale);
+  let store: AcceptedSession | null;
+  try {
+    store = await acceptedCompanySession(locale);
+  } catch {
+    return { mode: "unavailable" } as const;
+  }
+  if (!store) redirect(authPaths(locale).login);
+  if (isSignedInDemo(store))
+    return {
+      mode: "demo",
+      aiNoticeAccepted: !!store.profile.aiNoticeAcceptedAt,
+    } as const;
+  const workspace = await readCompanyPage(store);
   if (workspace.mode === "unavailable") return workspace;
   if (!workspace.company || !workspace.role)
     redirect(authPaths(locale).onboarding);

@@ -6,7 +6,7 @@ import {
   type ReactNode,
 } from "react";
 import { createTranslator } from "next-intl";
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import type { AppLocale } from "@/app/locales";
 import ar from "@/messages/ar.json";
 import en from "@/messages/en.json";
@@ -28,9 +28,11 @@ vi.mock("next-intl/server", () => ({
 vi.mock("./actions", () => ({
   acceptTestTerms: vi.fn(),
   confirmEmail: vi.fn(),
+  continueToCompany: vi.fn(),
   signInWithPassword: vi.fn(),
   signOut: vi.fn(),
   signUpWithPassword: vi.fn(),
+  startSignedInDemo: vi.fn(),
   tryDemo: openDemo,
 }));
 
@@ -38,6 +40,7 @@ const { renderToStaticMarkup } = createRequire(import.meta.url)(
   "react-dom/server",
 ) as { renderToStaticMarkup(element: ReactElement): string };
 const messages = { ar, en };
+afterEach(() => vi.unstubAllEnvs());
 type LoginState = Awaited<ReturnType<typeof getLoginState>>;
 
 async function makeLoginPage(
@@ -300,19 +303,35 @@ describe.each(["ar", "en"] as const)("login UI in %s", (locale) => {
     expect(html).not.toContain('name="email"');
   });
 
-  it("offers the company setup link instead of prompting for consent again", async () => {
+  it("lets a consenting account choose between company setup and the separate demo", async () => {
+    vi.stubEnv("VERCEL_ENV", "preview");
     const html = await renderLogin(locale, {
       state: "signed-in",
       profileReady: true,
       hasAcceptedTestTerms: true,
     });
     expect(html).toContain(messages[locale].onboarding.continueToCompany);
-    expect(html).toContain(`href="/${locale}/onboarding"`);
+    expect(html).toContain(copy.startSignedInDemo);
+    expect(html).toContain('aria-describedby="auth-signed-demo-note"');
     expect(html).toContain(copy.testTermsAccepted);
     expect(html).toContain('role="status"');
     expect(html).toContain(copy.signOut);
     expect(html).not.toContain('name="accepted"');
     expect(html).not.toContain(copy.tryDemo);
+  });
+
+  it("hides the guest demo on a hosted sign-in page", async () => {
+    vi.stubEnv("VERCEL_ENV", "preview");
+    const html = await renderLogin(locale, {
+      state: "signed-out",
+      configured: true,
+      pendingEmail: false,
+    });
+    expect(html).toContain(copy.title);
+    expect(html).toContain(copy.goToSignUp);
+    expect(html).not.toContain('id="auth-demo-title"');
+    expect(html).not.toContain('id="auth-signed-demo-note"');
+    expect(html).not.toContain("demo@fintwin.example");
   });
 
   it("gives a targeted recovery message when sent from a different origin", async () => {

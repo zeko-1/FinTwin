@@ -5,14 +5,17 @@ import { hasLocale } from "next-intl";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { directionFor, routing } from "@/app/locales";
 import { authPaths } from "@/modules/auth/config";
+import { isPublicDemoEnabled } from "@/modules/auth/flow-policy";
 import { getLoginState } from "@/modules/auth/next-server";
 import { AuthFilm } from "./auth-film";
 import {
   acceptTestTerms,
   confirmEmail,
+  continueToCompany,
   signInWithPassword,
   signOut,
   signUpWithPassword,
+  startSignedInDemo,
   tryDemo,
 } from "./actions";
 import "./login-preview.css";
@@ -226,12 +229,23 @@ export default async function LoginPage({ params, searchParams }: Props) {
                     <p role="status" className={notice}>
                       {t("testTermsAccepted")}
                     </p>
-                    <Link
-                      href={authPaths(locale).onboarding}
-                      className={primary}
-                    >
-                      {onboarding("continueToCompany")}
-                    </Link>
+                    <form action={continueToCompany.bind(null, locale)}>
+                      <button type="submit" className={primary}>
+                        {onboarding("continueToCompany")}
+                      </button>
+                    </form>
+                    <form action={startSignedInDemo.bind(null, locale)}>
+                      <button
+                        type="submit"
+                        aria-describedby="auth-signed-demo-note"
+                        className={secondary}
+                      >
+                        {t("startSignedInDemo")}
+                      </button>
+                    </form>
+                    <p id="auth-signed-demo-note" className="ft-auth-caption">
+                      {t("signedDemoNote")}
+                    </p>
                   </>
                 )}
                 <div className="ft-auth-account-actions">
@@ -384,7 +398,7 @@ export default async function LoginPage({ params, searchParams }: Props) {
               </div>
             )}
           </section>
-          {!signedIn && (
+          {!signedIn && isPublicDemoEnabled() && (
             <section
               className="ft-auth-card ft-auth-card--demo"
               aria-labelledby="auth-demo-title"

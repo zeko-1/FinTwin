@@ -70,12 +70,13 @@ export function deploymentSupabaseUrl(
   if (isHostedStage(stage)) {
     const preview = canonicalOrigin(env.SUPABASE_PREVIEW_URL);
     const production = canonicalOrigin(env.SUPABASE_PRODUCTION_URL);
-    if (
-      !hostedHttpsOrigin(preview) ||
-      !hostedHttpsOrigin(production) ||
-      preview === production ||
-      supabaseUrl !== (stage === "preview" ? preview : production)
-    )
+    if (!hostedHttpsOrigin(preview)) return null;
+    // A workshop preview can be the first and only deployment. Once a
+    // production origin exists, still reject invalid or shared markers.
+    if (stage === "production" || env.SUPABASE_PRODUCTION_URL !== undefined) {
+      if (!hostedHttpsOrigin(production) || production === preview) return null;
+    }
+    if (supabaseUrl !== (stage === "preview" ? preview : production))
       return null;
   } else if (env.VERCEL === "1" && stage !== "development") {
     // An unlabelled hosted runtime must not use an unverified project.

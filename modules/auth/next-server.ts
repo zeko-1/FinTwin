@@ -5,12 +5,13 @@ import { authConfig, authPaths, type AuthLocale } from "./config";
 import {
   activeCompanyCookieName,
   demoCookieName,
-  demoCookieValue,
   emailCookieName,
   emailTokenSchema,
+  hasPublicDemoSession,
   hasServerSessionCookie,
   privateCookie,
   serverAuthCookie,
+  signedInDemoCookieName,
 } from "./flow-policy";
 import { getVerifiedUser } from "./identity";
 import { readOrCreateProfile } from "./profile";
@@ -40,7 +41,7 @@ export async function mayUseAuthOrigin(expected: string) {
 }
 
 export async function isDemoWorkspace() {
-  return (await cookies()).get(demoCookieName)?.value === demoCookieValue;
+  return hasPublicDemoSession((await cookies()).get(demoCookieName)?.value);
 }
 
 export async function requireDemoWorkspace(locale: AuthLocale) {
@@ -59,6 +60,7 @@ export async function forgetAuthCookies() {
       serverAuthCookie(name, sessionCookieName) ||
       name === activeCompanyCookieName ||
       name === demoCookieName ||
+      name === signedInDemoCookieName ||
       name === emailCookieName
     )
       jar.set(name, "", attributes);

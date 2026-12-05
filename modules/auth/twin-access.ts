@@ -3,7 +3,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { sessionCookieName } from "./client";
 import {
   demoCookieName,
-  demoCookieValue,
+  hasPublicDemoSession,
   hasServerSessionCookie,
 } from "./flow-policy";
 import { getVerifiedUser } from "./identity";
@@ -52,7 +52,7 @@ export async function getTwinAccess(
       sessionCookieName,
     );
     if (!hasSessionCookie) {
-      return jar.get(demoCookieName)?.value === demoCookieValue
+      return hasPublicDemoSession(jar.get(demoCookieName)?.value)
         ? { mode: "demo" }
         : { error: "auth_required" };
     }

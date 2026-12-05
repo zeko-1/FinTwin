@@ -1,16 +1,19 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   demoCookieName,
   demoCookieValue,
   emailCookieName,
+  signedInDemoCookieName,
 } from "@/modules/auth/flow-policy";
 import {
   acceptTestTerms,
   changeLoginLocale,
   confirmEmail,
+  continueToCompany,
   signInWithPassword,
   signOut,
   signUpWithPassword,
+  startSignedInDemo,
   tryDemo,
 } from "./actions";
 
@@ -32,6 +35,7 @@ const fake = vi.hoisted(() => {
     redirect: vi.fn(),
     revalidatePath: vi.fn(),
     authStore: vi.fn(),
+    acceptedCompanySession: vi.fn(),
     mayUseAuthOrigin: vi.fn(),
     forgetAuthCookies: vi.fn(),
     getVerifiedUser: vi.fn(),
@@ -51,6 +55,9 @@ vi.mock("@/modules/auth/next-server", () => ({
   authStore: fake.authStore,
   forgetAuthCookies: fake.forgetAuthCookies,
   mayUseAuthOrigin: fake.mayUseAuthOrigin,
+}));
+vi.mock("@/modules/auth/company-session", () => ({
+  acceptedCompanySession: fake.acceptedCompanySession,
 }));
 vi.mock("@/modules/auth/identity", () => ({
   getVerifiedUser: fake.getVerifiedUser,
@@ -92,6 +99,8 @@ async function goesTo(result: Promise<unknown>, destination: string) {
 describe("localized login actions", () => {
   beforeEach(() => {
     vi.resetAllMocks();
+    vi.stubEnv("VERCEL", undefined);
+    vi.stubEnv("VERCEL_ENV", undefined);
     fake.headers.mockResolvedValue(new Headers({ origin: appOrigin }));
     fake.cookies.mockResolvedValue(fake.jar);
     fake.jar.getAll.mockReturnValue([]);
@@ -105,6 +114,75 @@ describe("localized login actions", () => {
     });
     fake.mayUseAuthOrigin.mockResolvedValue(true);
     fake.getVerifiedUser.mockResolvedValue(null);
+  });
+
+  afterEach(() => vi.unstubAllEnvs());
+
+  it.each(["preview", "production", undefined])(
+    "does not open a public demo or clear an existing session when hosted (%s)",
+    async (stage) => {
+      vi.stubEnv("VERCEL", "1");
+      vi.stubEnv("VERCEL_ENV", stage);
+      await goesTo(tryDemo("ar"), "/ar/login");
+      expect(fake.authStore).not.toHaveBeenCalled();
+      expect(fake.forgetAuthCookies).not.toHaveBeenCalled();
+      expect(fake.jar.set).not.toHaveBeenCalled();
+    },
+  );
+
+  it("opens the fictional workspace after verification without signing the user out", async () => {
+    vi.stubEnv("VERCEL_ENV", "production");
+    fake.acceptedCompanySession.mockResolvedValue({
+      config,
+      jar: fake.jar,
+      profile: { userId: user.id },
+    });
+    await goesTo(startSignedInDemo("ar"), "/ar/data");
+    expect(fake.acceptedCompanySession).toHaveBeenCalledExactlyOnceWith(
+      "ar",
+      true,
+    );
+    expect(fake.jar.set).toHaveBeenCalledWith(signedInDemoCookieName, user.id, {
+      httpOnly: true,
+      secure: true,
+      sameSite: "lax",
+      path: "/",
+    });
+    expect(fake.jar.set).toHaveBeenCalledWith(
+      demoCookieName,
+      "",
+      expect.objectContaining({ maxAge: 0 }),
+    );
+    expect(fake.forgetAuthCookies).not.toHaveBeenCalled();
+    expect(fake.client.auth.signOut).not.toHaveBeenCalled();
+  });
+
+  it("exits account demo and preserves the Supabase session when opening the company", async () => {
+    fake.acceptedCompanySession.mockResolvedValue({ config, jar: fake.jar });
+    await goesTo(continueToCompany("en"), "/en/onboarding");
+    expect(fake.acceptedCompanySession).toHaveBeenCalledExactlyOnceWith(
+      "en",
+      true,
+    );
+    expect(fake.jar.set).toHaveBeenCalledWith(signedInDemoCookieName, "", {
+      httpOnly: true,
+      secure: true,
+      sameSite: "lax",
+      path: "/",
+      maxAge: 0,
+    });
+    expect(fake.forgetAuthCookies).not.toHaveBeenCalled();
+    expect(fake.client.auth.signOut).not.toHaveBeenCalled();
+  });
+
+  it("requires a verified accepted account before either choice mutates browser state", async () => {
+    fake.acceptedCompanySession
+      .mockResolvedValueOnce(null)
+      .mockRejectedValueOnce(new Error("fixture"));
+    await goesTo(startSignedInDemo("ar"), "/ar/login?status=auth-error");
+    await goesTo(continueToCompany("en"), "/en/login?status=auth-error");
+    expect(fake.jar.set).not.toHaveBeenCalled();
+    expect(fake.forgetAuthCookies).not.toHaveBeenCalled();
   });
 
   it("signs up without a session and uses the configured localized email confirmation callback", async () => {
@@ -181,6 +259,11 @@ describe("localized login actions", () => {
     );
     expect(fake.jar.set).toHaveBeenCalledWith(
       demoCookieName,
+      "",
+      expect.objectContaining({ maxAge: 0, httpOnly: true, secure: true }),
+    );
+    expect(fake.jar.set).toHaveBeenCalledWith(
+      signedInDemoCookieName,
       "",
       expect.objectContaining({ maxAge: 0, httpOnly: true, secure: true }),
     );
@@ -287,6 +370,11 @@ describe("localized login actions", () => {
       type: "email",
     });
     expect(fake.jar.set).toHaveBeenLastCalledWith(demoCookieName, "", expired);
+    expect(fake.jar.set).toHaveBeenCalledWith(
+      signedInDemoCookieName,
+      "",
+      expired,
+    );
 
     fake.jar.get.mockReturnValue({ value: "invalid" });
     await goesTo(confirmEmail("ar"), "/ar/login?status=auth-error");

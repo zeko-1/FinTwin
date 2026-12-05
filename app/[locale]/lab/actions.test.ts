@@ -16,19 +16,19 @@ import {
 } from "./actions";
 
 const {
-  companySession,
+  acceptedCompanySession,
   scopedCompanySession,
   recordAiNoticeAcceptance,
   storageForSession,
 } = vi.hoisted(() => ({
-  companySession: vi.fn(),
+  acceptedCompanySession: vi.fn(),
   scopedCompanySession: vi.fn(),
   recordAiNoticeAcceptance: vi.fn(),
   storageForSession: vi.fn(),
 }));
 
 vi.mock("@/modules/auth/company-session", () => ({
-  companySession,
+  acceptedCompanySession,
   scopedCompanySession,
 }));
 vi.mock("@/modules/auth/profile", () => ({ recordAiNoticeAcceptance }));
@@ -61,18 +61,23 @@ describe("signed-in Lab", () => {
     storageForSession.mockReturnValue(adapter);
   });
 
-  it("records the explicit notice for the verified user only", async () => {
+  it("records the explicit notice for the verified user without requiring company access", async () => {
     expect(await acceptLabAiNotice("ar", false)).toBe(false);
-    expect(companySession).not.toHaveBeenCalled();
-    companySession.mockResolvedValueOnce(null);
+    expect(acceptedCompanySession).not.toHaveBeenCalled();
+    acceptedCompanySession.mockResolvedValueOnce(null);
     expect(await acceptLabAiNotice("ar", true)).toBe(false);
     expect(recordAiNoticeAcceptance).not.toHaveBeenCalled();
-    companySession.mockResolvedValueOnce({ client, profile: { userId } });
+    acceptedCompanySession.mockResolvedValueOnce({
+      client,
+      profile: { userId },
+    });
     recordAiNoticeAcceptance.mockResolvedValueOnce({
       aiNoticeAcceptedAt: "2026-12-02T00:00:00.000Z",
     });
     expect(await acceptLabAiNotice("en", true)).toBe(true);
-    expect(companySession).toHaveBeenLastCalledWith("en", true);
+    expect(acceptedCompanySession).toHaveBeenLastCalledWith("en", true);
+    expect(scopedCompanySession).not.toHaveBeenCalled();
+    expect(storageForSession).not.toHaveBeenCalled();
     expect(recordAiNoticeAcceptance).toHaveBeenCalledExactlyOnceWith(
       client,
       userId,

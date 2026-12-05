@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { sessionCookieName } from "./client";
 import { demoCookieName, demoCookieValue } from "./flow-policy";
 import { getTwinAccess } from "./twin-access";
@@ -47,6 +47,8 @@ function request(headers: HeadersInit = { host: appHost, origin: appOrigin }) {
 describe("Twin access server gate", () => {
   beforeEach(() => {
     vi.resetAllMocks();
+    vi.stubEnv("VERCEL", undefined);
+    vi.stubEnv("VERCEL_ENV", undefined);
     jar({ [sessionCookieName]: "fixture-only" });
     fake.authStore.mockResolvedValue({
       config: { appOrigin },
@@ -56,6 +58,8 @@ describe("Twin access server gate", () => {
     fake.readProfile.mockResolvedValue(profile);
     fake.client.rpc.mockResolvedValue({ data: true, error: null });
   });
+
+  afterEach(() => vi.unstubAllEnvs());
 
   it("permits explicit demo mode without touching Auth or the quota database", async () => {
     jar({
@@ -68,6 +72,31 @@ describe("Twin access server gate", () => {
     expect(fake.authStore).not.toHaveBeenCalled();
     expect(fake.client.rpc).not.toHaveBeenCalled();
   });
+
+  it.each(["preview", "production", undefined])(
+    "requires a verified account before accessing Fin on a hosted app (%s)",
+    async (stage) => {
+      vi.stubEnv("VERCEL", "1");
+      vi.stubEnv("VERCEL_ENV", stage);
+      jar({ [demoCookieName]: demoCookieValue });
+      await expect(getTwinAccess(request(), dailyLimit)).resolves.toEqual({
+        error: "auth_required",
+      });
+      expect(fake.authStore).not.toHaveBeenCalled();
+      expect(fake.client.rpc).not.toHaveBeenCalled();
+      jar({
+        [demoCookieName]: demoCookieValue,
+        [sessionCookieName]: "fixture-only",
+      });
+      await expect(getTwinAccess(request(), dailyLimit)).resolves.toMatchObject(
+        {
+          mode: "signed-in",
+        },
+      );
+      expect(fake.getVerifiedUser).toHaveBeenCalledExactlyOnceWith(fake.client);
+      expect(fake.client.rpc).not.toHaveBeenCalled();
+    },
+  );
 
   it("does not mistake cleared session cookie chunks for a signed-in identity", async () => {
     jar({

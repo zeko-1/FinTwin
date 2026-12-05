@@ -8,11 +8,12 @@ import { authConfig, authPaths, parseAuthLocale } from "./config";
 import {
   authCallback,
   demoCookieName,
-  demoCookieValue,
   demoWorkspacePath,
   emailCookieName,
+  hasPublicDemoSession,
   hasServerSessionCookie,
   privateCookie,
+  signedInDemoCookieName,
 } from "./flow-policy";
 import { getVerifiedUser } from "./identity";
 
@@ -55,8 +56,11 @@ export async function applyAuthProxy(
   ].some((route) => path === route || path === `${route}/`);
   const workspace = demoWorkspacePath(path);
   if (!isLogin && !isInvite && !workspace && !signedInRoute) return plain();
-  const demo = request.cookies.get(demoCookieName)?.value === demoCookieValue;
-  if (workspace && demo) return plain();
+  if (
+    workspace &&
+    hasPublicDemoSession(request.cookies.get(demoCookieName)?.value)
+  )
+    return plain();
 
   const config = authConfig();
   const supplied = requestOrigin(request);
@@ -92,8 +96,8 @@ export async function applyAuthProxy(
   };
   const goToLogin = (status?: "auth-error") => {
     if (!redirectOrigin) {
-      // An unconfigured host can still use demo mode. The server page checks
-      // the demo cookie independently and redirects it to its own login page.
+      // The server page independently checks access and can redirect to the
+      // localized login without trusting a remote Host header.
       return workspace || signedInRoute
         ? plain()
         : new NextResponse(null, { status: 400 });
@@ -135,6 +139,10 @@ export async function applyAuthProxy(
           new URL(config.appOrigin).protocol === "https:",
         );
         response.cookies.set(demoCookieName, "", { ...attributes, maxAge: 0 });
+        response.cookies.set(signedInDemoCookieName, "", {
+          ...attributes,
+          maxAge: 0,
+        });
         response.cookies.set(emailCookieName, "", { ...attributes, maxAge: 0 });
       }
       return finish(response);

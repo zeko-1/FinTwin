@@ -42,14 +42,17 @@ type Load =
   | { kind: "loading" | "empty" | "error" }
   | { kind: "ready"; snapshot: Snapshot };
 
-export type SignedLabAccess = {
+type AiNoticeAccess = {
+  aiNoticeAccepted: boolean;
+  acceptAiNotice: () => Promise<boolean>;
+};
+
+export type SignedLabAccess = AiNoticeAccess & {
   companyId: string;
   storage: Omit<LabPreviewStorage, "saveRun"> &
     Pick<StorageAdapter, "listSnapshots"> & {
       saveRun: (payload: RunPayload) => Promise<void>;
     };
-  aiNoticeAccepted: boolean;
-  acceptAiNotice: () => Promise<boolean>;
   saveDecision: (
     runId: string,
   ) => Promise<{ scenarioId: string; runId: string }>;
@@ -61,10 +64,12 @@ export function LabScreen({
   locale,
   receiptId,
   access,
+  demoAiNotice,
 }: {
   locale: AppLocale;
   receiptId: string | null;
   access?: SignedLabAccess;
+  demoAiNotice?: AiNoticeAccess;
 }) {
   const t = useTranslations("lab");
   const shared = useTranslations("data");
@@ -74,8 +79,9 @@ export function LabScreen({
   const [acceptedInTab, setAcceptedInTab] = useState(false);
   const storage = access?.storage ?? demoStorage;
   const companyId = access?.companyId;
+  const consent = access ?? demoAiNotice;
   const allowRemoteExplanation =
-    !access || access.aiNoticeAccepted || acceptedInTab;
+    !consent || consent.aiNoticeAccepted || acceptedInTab;
   const workspace = useStore(store);
 
   useEffect(() => {
@@ -270,13 +276,14 @@ export function LabScreen({
     <div className="lab-flow">
       <TwinPanel
         {...{ locale, snapshot, store, busy, money }}
+        showExamples={!access}
         onComparePurchase={() => comparePurchaseDates("amount")}
         notice={
-          access
+          consent
             ? {
                 accepted: allowRemoteExplanation,
                 accept: async () => {
-                  const accepted = await access.acceptAiNotice();
+                  const accepted = await consent.acceptAiNotice();
                   if (accepted) setAcceptedInTab(true);
                   return accepted;
                 },

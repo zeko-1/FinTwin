@@ -1,11 +1,12 @@
 import { NextRequest } from "next/server";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { AuthCookies } from "./client";
 import type { AuthConfig } from "./config";
 import {
   demoCookieName,
   demoCookieValue,
   emailCookieName,
+  signedInDemoCookieName,
 } from "./flow-policy";
 import { applyAuthProxy } from "./proxy-session";
 
@@ -78,6 +79,8 @@ function refreshCookie() {
 describe("authentication proxy", () => {
   beforeEach(() => {
     vi.resetAllMocks();
+    vi.stubEnv("VERCEL", undefined);
+    vi.stubEnv("VERCEL_ENV", undefined);
     authConfig.mockReturnValue(config);
     makeAuthClient.mockReturnValue(client);
     getVerifiedUser.mockResolvedValue(identity);
@@ -86,6 +89,8 @@ describe("authentication proxy", () => {
       error: null,
     });
   });
+
+  afterEach(() => vi.unstubAllEnvs());
 
   it.each([
     "/ar/onboarding",
@@ -124,6 +129,32 @@ describe("authentication proxy", () => {
     }
     expect(makeAuthClient).not.toHaveBeenCalled();
   });
+
+  it.each(["preview", "production", undefined])(
+    "requires a verified session for hosted workspace routes (%s)",
+    async (stage) => {
+      vi.stubEnv("VERCEL", "1");
+      vi.stubEnv("VERCEL_ENV", stage);
+      for (const path of ["/ar/lab", "/en/decisions/print?run=fixture"]) {
+        const response = await request(path, {
+          headers: { cookie: `${demoCookieName}=${demoCookieValue}` },
+        });
+        expect(response.status).toBe(303);
+        expect(response.headers.get("location")).toBe(
+          new URL(`/${path.split("/")[1]}/login`, config.appOrigin).href,
+        );
+        expect(response.headers.get("cache-control")).toContain("no-store");
+      }
+      expect(getVerifiedUser).not.toHaveBeenCalled();
+      const signedIn = await request("/ar/lab", {
+        headers: {
+          cookie: `${demoCookieName}=${demoCookieValue}; fintwin-session.0=fixture`,
+        },
+      });
+      expect(signedIn.headers.get("x-middleware-next")).toBe("1");
+      expect(getVerifiedUser).toHaveBeenCalledExactlyOnceWith(client);
+    },
+  );
 
   it("does not let the demo marker open signed-in onboarding", async () => {
     const demo = await request("/ar/onboarding", {
@@ -249,6 +280,10 @@ describe("authentication proxy", () => {
       sameSite: "lax",
     });
     expect(response.cookies.get(demoCookieName)).toMatchObject({
+      value: "",
+      maxAge: 0,
+    });
+    expect(response.cookies.get(signedInDemoCookieName)).toMatchObject({
       value: "",
       maxAge: 0,
     });

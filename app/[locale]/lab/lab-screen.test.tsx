@@ -51,7 +51,10 @@ vi.mock("next-intl", async (load) => ({
   useTranslations: () => (key: string) => key,
 }));
 vi.mock("zustand", () => ({
-  useStore: (store: { getState: () => unknown }) => store.getState(),
+  useStore: (
+    store: { getState: () => unknown },
+    select?: (value: unknown) => unknown,
+  ) => (select ? select(store.getState()) : store.getState()),
 }));
 
 type ElementProps = { className?: string; children?: ReactNode };
@@ -110,6 +113,96 @@ function comparisonForCurrentRun(access?: SignedLabAccess) {
 afterEach(() => {
   vi.unstubAllGlobals();
   vi.restoreAllMocks();
+});
+
+it("requires account AI consent in the signed-in demo but keeps its sample and results local", async () => {
+  fixture.snapshot = snapshot;
+  const store = workspace.createLabWorkspace();
+  const run = runScenario(
+    snapshot,
+    {
+      id: "local-demo-notice-scenario",
+      companyId: snapshot.companyId,
+      snapshotId: snapshot.id,
+      name: "Cash Lab fixture",
+      overrides: DEMO_GROWTH_OVERRIDES,
+      createdAt: snapshot.createdAt,
+    },
+    {
+      id: "local-demo-notice-run",
+      ranAt: snapshot.createdAt,
+      confirmedByUser: true,
+    },
+  );
+  store.setState({ ...workspace.newWorkspace(snapshot.id), run });
+  const getDemoStore = vi
+    .spyOn(workspace, "getLabWorkspace")
+    .mockReturnValue(store);
+  const acceptAiNotice = vi.fn(async () => true).mockResolvedValueOnce(false);
+
+  function inspect(aiNoticeAccepted?: boolean) {
+    const screen = LabScreen({
+      locale: "ar",
+      receiptId: null,
+      demoAiNotice:
+        aiNoticeAccepted === undefined
+          ? undefined
+          : { aiNoticeAccepted, acceptAiNotice },
+    });
+    const body = elementChildren(screen.props.children);
+    const twin = body.find(({ type }) => type === TwinPanel);
+    const manual = body.find(({ type }) => type === ManualForm);
+    const results = elementChildren(
+      findContainer(screen, "lab-run")?.props.children,
+    );
+    const summary = results.find(({ type }) => type === LabResultSummary);
+    const save = results.find(({ type }) => type === SaveDecision);
+    if (
+      !isValidElement<ComponentProps<typeof TwinPanel>>(twin) ||
+      !isValidElement<ComponentProps<typeof ManualForm>>(manual) ||
+      !isValidElement<ComponentProps<typeof LabResultSummary>>(summary) ||
+      !isValidElement<ComponentProps<typeof SaveDecision>>(save)
+    )
+      throw new Error("Missing demo laboratory controls");
+    expect(getDemoStore).toHaveBeenCalled();
+    expect(manual.props.showSample).toBe(true);
+    expect(twin.props.showExamples).toBe(true);
+    expect(summary.props.signedIn).toBe(false);
+    expect(save.props.saveAction).toBeUndefined();
+    return { twin: twin.props, summary: summary.props };
+  }
+
+  const pending = inspect(false);
+  expect(pending.twin.notice?.accepted).toBe(false);
+  expect(pending.summary.allowRemoteExplanation).toBe(false);
+  expect(acceptAiNotice).not.toHaveBeenCalled();
+  expect(await pending.twin.notice?.accept()).toBe(false);
+  expect(await pending.twin.notice?.accept()).toBe(true);
+  expect(acceptAiNotice).toHaveBeenCalledTimes(2);
+
+  const accepted = inspect(true);
+  expect(accepted.twin.notice?.accepted).toBe(true);
+  expect(accepted.summary.allowRemoteExplanation).toBe(true);
+  const examples = findContainer(
+    TwinPanel(accepted.twin),
+    "lab-twin-actions lab-twin-examples",
+  );
+  const first = elementChildren(examples?.props.children).find(
+    ({ key }) => key === "earliest",
+  );
+  if (!isValidElement<ComponentProps<"button">>(first))
+    throw new Error("Missing demo example button");
+  expect(store.getState().twin.text).toBe("");
+  first.props.onClick?.(
+    {} as Parameters<NonNullable<typeof first.props.onClick>>[0],
+  );
+  expect(store.getState().twin).toMatchObject({
+    text: "example",
+    outcome: { kind: "idle" },
+  });
+  const localGuest = inspect();
+  expect(localGuest.twin.notice).toBeUndefined();
+  expect(localGuest.summary.allowRemoteExplanation).toBe(true);
 });
 
 it("keeps one result summary and one save action across repeated purchase month activations", () => {

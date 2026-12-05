@@ -2,7 +2,7 @@
 
 import { z } from "zod";
 import {
-  companySession,
+  acceptedCompanySession,
   scopedCompanySession,
 } from "@/modules/auth/company-session";
 import { parseAuthLocale, type AuthLocale } from "@/modules/auth/config";
@@ -37,7 +37,7 @@ export async function acceptLabAiNotice(
   const locale = parseAuthLocale(rawLocale);
   if (!locale || accepted !== true) return false;
   try {
-    const store = await companySession(locale, true);
+    const store = await acceptedCompanySession(locale, true);
     if (!store) return false;
     const profile = await recordAiNoticeAcceptance(
       store.client,

@@ -43,6 +43,27 @@ describe("deployed database boundaries", () => {
       expect(authConfig(changed)).toBeNull();
   });
 
+  it("allows a workshop preview before a production project exists", () => {
+    const previewOnly = { ...env, SUPABASE_PRODUCTION_URL: undefined };
+    expect(authConfig(previewOnly)?.supabaseUrl).toBe(preview);
+    expect(
+      authConfig({ ...previewOnly, SUPABASE_PREVIEW_URL: undefined }),
+    ).toBeNull();
+    expect(
+      authConfig({ ...previewOnly, NEXT_PUBLIC_SUPABASE_URL: production }),
+    ).toBeNull();
+    expect(
+      authConfig({
+        ...previewOnly,
+        VERCEL_ENV: "production",
+        NEXT_PUBLIC_SUPABASE_URL: production,
+      }),
+    ).toBeNull();
+    expect(
+      authConfig({ ...previewOnly, SUPABASE_PRODUCTION_URL: "" }),
+    ).toBeNull();
+  });
+
   it.each(["preview", "production"])(
     "requires an explicitly configured non-loopback HTTPS app origin in %s",
     (stage) => {

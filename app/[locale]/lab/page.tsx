@@ -68,6 +68,11 @@ export default async function LabPage({ params, searchParams }: Props) {
       </main>
     );
   const company = workspace.mode === "signed-in" ? workspace.company : null;
+  const acceptAiNotice = acceptLabAiNotice.bind(null, locale, true);
+  const demoAiNotice =
+    workspace.mode === "demo" && typeof workspace.aiNoticeAccepted === "boolean"
+      ? { aiNoticeAccepted: workspace.aiNoticeAccepted, acceptAiNotice }
+      : undefined;
   const receipt = idSchema.safeParse(query.receipt);
   const rerun = idSchema.safeParse(query.rerun);
   return (
@@ -138,9 +143,10 @@ export default async function LabPage({ params, searchParams }: Props) {
             />
           ) : (
             <LabScreen
-              key={company?.id ?? "demo"}
+              key={company?.id ?? (demoAiNotice ? "signed-demo" : "demo")}
               locale={locale}
               receiptId={receipt.success ? receipt.data : null}
+              demoAiNotice={demoAiNotice}
               access={
                 workspace.mode === "signed-in"
                   ? {
@@ -151,11 +157,7 @@ export default async function LabPage({ params, searchParams }: Props) {
                         locale,
                         workspace.company.id,
                       ),
-                      acceptAiNotice: acceptLabAiNotice.bind(
-                        null,
-                        locale,
-                        true,
-                      ),
+                      acceptAiNotice,
                       storage: {
                         listSnapshots: listCompanySnapshots.bind(
                           null,

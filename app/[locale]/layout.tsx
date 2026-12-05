@@ -8,7 +8,7 @@ import type { ReactNode } from "react";
 import { sessionCookieName } from "@/modules/auth/client";
 import {
   demoCookieName,
-  demoCookieValue,
+  hasPublicDemoSession,
   hasServerSessionCookie,
 } from "@/modules/auth/flow-policy";
 import { WorkspaceFlow } from "./_components/workspace-navigation";
@@ -71,7 +71,7 @@ export default async function LocaleLayout({
   const theme =
     jar.get("ft-workspace-theme")?.value === "light" ? "light" : "dark";
   const hasAccount =
-    jar.get(demoCookieName)?.value !== demoCookieValue &&
+    !hasPublicDemoSession(jar.get(demoCookieName)?.value) &&
     hasServerSessionCookie(jar.getAll(), sessionCookieName);
 
   return (

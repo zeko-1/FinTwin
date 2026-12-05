@@ -169,9 +169,13 @@ function HeroFilm({ onSettled }: { onSettled: () => void }) {
 export function LandingHero({
   locale,
   initialLight,
+  publicDemo,
+  startLabel,
 }: {
   locale: AppLocale;
   initialLight: boolean;
+  publicDemo: boolean;
+  startLabel: string;
 }) {
   const [light, setLight] = useState(initialLight);
   const [ambient, setAmbient] = useState(false);
@@ -320,9 +324,9 @@ export function LandingHero({
               <div className="hero-actions flex flex-wrap items-center justify-center gap-x-5 gap-y-2">
                 <Link
                   className="hero-cta group inline-flex items-center justify-center gap-2.5 rounded-full px-6 py-3 text-sm font-semibold md:px-8 md:py-4"
-                  href={`${login}#auth-demo-title`}
+                  href={publicDemo ? `${login}#auth-demo-title` : login}
                 >
-                  {label.demo}
+                  {publicDemo ? label.demo : startLabel}
                   <svg
                     width="17"
                     height="17"

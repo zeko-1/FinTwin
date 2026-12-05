@@ -1,11 +1,28 @@
 import { z } from "zod";
 
 export const demoCookieName = "fintwin-demo";
+export const signedInDemoCookieName = "fintwin-account-demo";
 export const activeCompanyCookieName = "fintwin-company";
 export const demoCookieValue = "fictional-v1";
 export const emailCookieName = "fintwin-email-confirmation";
 export const emailTokenSchema = z.string().regex(/^[A-Za-z0-9_-]{20,256}$/u);
 const pkceCodeSchema = z.string().regex(/^[A-Za-z0-9_-]{1,512}$/u);
+
+export function isPublicDemoEnabled(
+  env: Readonly<Record<string, string | undefined>> = process.env,
+) {
+  const stage = env.VERCEL_ENV;
+  // The local demo marker is public, so it cannot grant access to a hosted app.
+  return (
+    stage !== "preview" &&
+    stage !== "production" &&
+    (env.VERCEL !== "1" || stage === "development")
+  );
+}
+
+export function hasPublicDemoSession(value: string | undefined) {
+  return isPublicDemoEnabled() && value === demoCookieValue;
+}
 
 type Callback =
   | { kind: "code"; code: string }
