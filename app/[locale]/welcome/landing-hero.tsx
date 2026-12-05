@@ -2,13 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import {
-  useEffect,
-  useRef,
-  useState,
-  type MouseEvent,
-  type KeyboardEvent as ReactKeyboardEvent,
-} from "react";
+import { useEffect, useRef, useState, type MouseEvent } from "react";
 import type { AppLocale } from "@/app/locales";
 import { HowItWorks } from "./how-it-works";
 import { InsideFinTwin } from "./inside-fintwin";
@@ -177,10 +171,7 @@ export function LandingHero({
   const [ambient, setAmbient] = useState(false);
   const { scene, stage, showScene } = useLandingScenes();
   const [activeScene, setActiveScene] = useState(scene);
-  const [menuOpen, setMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
-  const navRef = useRef<HTMLElement>(null);
-  const menuButtonRef = useRef<HTMLButtonElement>(null);
   const label = copy[locale];
   const login = `/${locale}/login`;
   const welcome = `/${locale}/welcome`;
@@ -190,8 +181,6 @@ export function LandingHero({
     event.preventDefault();
     showScene(next);
     setActiveScene(next);
-    setMenuOpen(false);
-    if (menuOpen) requestAnimationFrame(() => menuButtonRef.current?.focus());
   };
   const toggle = () => {
     const value = light ? "dark" : "light";
@@ -242,35 +231,6 @@ export function LandingHero({
     return () => activePanel.removeEventListener("scroll", update);
   }, [scene]);
 
-  useEffect(() => {
-    if (!menuOpen) return;
-    const firstLink = navRef.current?.querySelector<HTMLAnchorElement>("a");
-    firstLink?.focus();
-    const onKeyDown = (event: globalThis.KeyboardEvent) => {
-      if (event.key === "Escape") {
-        event.preventDefault();
-        setMenuOpen(false);
-        menuButtonRef.current?.focus();
-      }
-    };
-    window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
-  }, [menuOpen]);
-
-  const trapMenuFocus = (event: ReactKeyboardEvent<HTMLElement>) => {
-    if (!menuOpen || event.key !== "Tab") return;
-    const first = navRef.current?.querySelector<HTMLAnchorElement>("a[href]");
-    const last = menuButtonRef.current;
-    if (!first || !last) return;
-    if (event.shiftKey && document.activeElement === first) {
-      event.preventDefault();
-      last.focus();
-    } else if (!event.shiftKey && document.activeElement === last) {
-      event.preventDefault();
-      first.focus();
-    }
-  };
-
   return (
     <main
       ref={stage}
@@ -280,12 +240,7 @@ export function LandingHero({
     >
       <HeroFilm onSettled={() => setAmbient(true)} />
       <div className="hero-container relative z-10 mx-auto flex w-full max-w-7xl flex-col px-5 sm:px-8 lg:px-10">
-        <header
-          className="landing-nav"
-          data-scrolled={scrolled}
-          data-menu-open={menuOpen}
-          onKeyDown={trapMenuFocus}
-        >
+        <header className="landing-nav" data-scrolled={scrolled}>
           <Link
             className="brand"
             href={welcome}
@@ -294,12 +249,7 @@ export function LandingHero({
           >
             <span className="brand-text ft-wordmark-lettering">FinTwin</span>
           </Link>
-          <nav
-            ref={navRef}
-            className="landing-scene-nav"
-            aria-label={label.scenes}
-            id="landing-scene-links"
-          >
+          <nav className="landing-scene-nav" aria-label={label.scenes}>
             {order.map((item) => (
               <a
                 key={item}
@@ -372,32 +322,6 @@ export function LandingHero({
             <Link className="landing-nav-tile landing-signin" href={login}>
               {label.login}
             </Link>
-            <button
-              ref={menuButtonRef}
-              className="landing-nav-tile landing-menu-toggle"
-              type="button"
-              aria-expanded={menuOpen}
-              aria-controls="landing-scene-links"
-              aria-label={label.scenes}
-              onClick={() => setMenuOpen((open) => !open)}
-            >
-              <svg
-                width="16"
-                height="16"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.8"
-                strokeLinecap="round"
-                aria-hidden="true"
-              >
-                {menuOpen ? (
-                  <path d="m6 6 12 12M18 6 6 18" />
-                ) : (
-                  <path d="M4 7h16M4 12h16M4 17h16" />
-                )}
-              </svg>
-            </button>
           </div>
         </header>
         <div className="landing-scenes">
