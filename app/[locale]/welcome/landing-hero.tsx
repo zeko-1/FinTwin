@@ -6,8 +6,8 @@ import {
   useEffect,
   useRef,
   useState,
-  type CSSProperties,
   type MouseEvent,
+  type KeyboardEvent as ReactKeyboardEvent,
 } from "react";
 import type { AppLocale } from "@/app/locales";
 import { HowItWorks } from "./how-it-works";
@@ -176,7 +176,11 @@ export function LandingHero({
   const [light, setLight] = useState(initialLight);
   const [ambient, setAmbient] = useState(false);
   const { scene, stage, showScene } = useLandingScenes();
-  const nextLocale = locale === "ar" ? "en" : "ar";
+  const [activeScene, setActiveScene] = useState(scene);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
+  const navRef = useRef<HTMLElement>(null);
+  const menuButtonRef = useRef<HTMLButtonElement>(null);
   const label = copy[locale];
   const login = `/${locale}/login`;
   const welcome = `/${locale}/welcome`;
@@ -185,12 +189,86 @@ export function LandingHero({
       return;
     event.preventDefault();
     showScene(next);
+    setActiveScene(next);
+    setMenuOpen(false);
+    if (menuOpen) requestAnimationFrame(() => menuButtonRef.current?.focus());
   };
   const toggle = () => {
     const value = light ? "dark" : "light";
     document.documentElement.dataset.ftTheme = value;
     document.cookie = `ft-workspace-theme=${value}; Path=/; Max-Age=31536000; SameSite=Lax`;
     setLight(!light);
+  };
+
+  useEffect(() => setActiveScene(scene), [scene]);
+
+  useEffect(() => {
+    const panels = order
+      .map((item) => document.getElementById(landingScenes[item].id))
+      .filter((panel): panel is HTMLElement => panel !== null);
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const currentScene = order.find(
+          (item) => item === stage.current?.dataset.scene,
+        );
+        const currentPanelId = currentScene
+          ? landingScenes[currentScene].id
+          : null;
+        const visible = entries
+          .filter(
+            (entry) =>
+              entry.isIntersecting &&
+              getComputedStyle(entry.target).visibility === "visible" &&
+              entry.target.id === currentPanelId,
+          )
+          .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
+        const sceneName = order.find(
+          (item) => landingScenes[item].id === visible?.target.id,
+        );
+        if (sceneName) setActiveScene(sceneName);
+      },
+      { threshold: [0.5, 0.75] },
+    );
+    panels.forEach((panel) => observer.observe(panel));
+    return () => observer.disconnect();
+  }, []);
+
+  useEffect(() => {
+    const activePanel = document.getElementById(landingScenes[scene].id);
+    if (!activePanel) return;
+    const update = () => setScrolled(activePanel.scrollTop > 24);
+    update();
+    activePanel.addEventListener("scroll", update, { passive: true });
+    return () => activePanel.removeEventListener("scroll", update);
+  }, [scene]);
+
+  useEffect(() => {
+    if (!menuOpen) return;
+    const firstLink = navRef.current?.querySelector<HTMLAnchorElement>("a");
+    firstLink?.focus();
+    const onKeyDown = (event: globalThis.KeyboardEvent) => {
+      if (event.key === "Escape") {
+        event.preventDefault();
+        setMenuOpen(false);
+        menuButtonRef.current?.focus();
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [menuOpen]);
+
+  const trapMenuFocus = (event: ReactKeyboardEvent<HTMLElement>) => {
+    if (!menuOpen || event.key !== "Tab") return;
+    const first = navRef.current?.querySelector<HTMLAnchorElement>("a[href]");
+    const last = menuButtonRef.current;
+    if (!first || !last) return;
+    if (event.shiftKey && document.activeElement === first) {
+      event.preventDefault();
+      last.focus();
+    } else if (!event.shiftKey && document.activeElement === last) {
+      event.preventDefault();
+      first.focus();
+    }
   };
 
   return (
@@ -203,8 +281,10 @@ export function LandingHero({
       <HeroFilm onSettled={() => setAmbient(true)} />
       <div className="hero-container relative z-10 mx-auto flex w-full max-w-7xl flex-col px-5 sm:px-8 lg:px-10">
         <header
-          className="site-header flex items-center justify-between gap-4"
-          dir="ltr"
+          className="landing-nav"
+          data-scrolled={scrolled}
+          data-menu-open={menuOpen}
+          onKeyDown={trapMenuFocus}
         >
           <Link
             className="brand"
@@ -214,38 +294,110 @@ export function LandingHero({
           >
             <span className="brand-text ft-wordmark-lettering">FinTwin</span>
           </Link>
-          <div className="site-header-actions">
+          <nav
+            ref={navRef}
+            className="landing-scene-nav"
+            aria-label={label.scenes}
+            id="landing-scene-links"
+          >
+            {order.map((item) => (
+              <a
+                key={item}
+                href={`${welcome}${landingScenes[item].hash}`}
+                aria-current={activeScene === item ? "true" : undefined}
+                onClick={(event) => selectScene(event, item)}
+                className="landing-scene-link"
+              >
+                {label[item]}
+              </a>
+            ))}
+          </nav>
+          <div className="landing-nav-end" lang={locale}>
             <button
-              className="hero-theme"
+              className="landing-nav-tile landing-theme-toggle"
               type="button"
               aria-label={light ? label.dark : label.light}
+              data-theme={light ? "light" : "dark"}
               onClick={toggle}
             >
               <svg
-                width="17"
-                height="17"
+                className="landing-theme-icon landing-theme-icon--moon"
+                width="16"
+                height="16"
                 viewBox="0 0 24 24"
                 fill="none"
                 stroke="currentColor"
-                strokeWidth="1.65"
+                strokeWidth="1.7"
                 strokeLinecap="round"
                 aria-hidden="true"
               >
-                {light ? (
-                  <path d="M20.7 14.3A8.5 8.5 0 0 1 9.7 3.3a8.5 8.5 0 1 0 11 11z" />
+                <path d="M20.7 14.3A8.5 8.5 0 0 1 9.7 3.3a8.5 8.5 0 1 0 11 11z" />
+              </svg>
+              <svg
+                className="landing-theme-icon landing-theme-icon--sun"
+                width="16"
+                height="16"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.7"
+                strokeLinecap="round"
+                aria-hidden="true"
+              >
+                <path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19M19 5l-1.4 1.4M6.4 17.6 5 19M16 12a4 4 0 1 1-8 0 4 4 0 0 1 8 0z" />
+              </svg>
+            </button>
+            <div className="landing-language-switch" lang={locale}>
+              <Link
+                className="landing-language-option"
+                href={`/en/welcome${landingScenes[scene].hash}`}
+                lang="en"
+                hrefLang="en"
+                aria-label="English"
+                aria-current={locale === "en" ? "true" : undefined}
+              >
+                EN
+              </Link>
+              <Link
+                className="landing-language-option"
+                href={`/ar/welcome${landingScenes[scene].hash}`}
+                lang="ar"
+                hrefLang="ar"
+                aria-label="العربية"
+                aria-current={locale === "ar" ? "true" : undefined}
+              >
+                AR
+              </Link>
+            </div>
+            <Link className="landing-nav-tile landing-signin" href={login}>
+              {label.login}
+            </Link>
+            <button
+              ref={menuButtonRef}
+              className="landing-nav-tile landing-menu-toggle"
+              type="button"
+              aria-expanded={menuOpen}
+              aria-controls="landing-scene-links"
+              aria-label={label.scenes}
+              onClick={() => setMenuOpen((open) => !open)}
+            >
+              <svg
+                width="16"
+                height="16"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.8"
+                strokeLinecap="round"
+                aria-hidden="true"
+              >
+                {menuOpen ? (
+                  <path d="m6 6 12 12M18 6 6 18" />
                 ) : (
-                  <path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19M19 5l-1.4 1.4M6.4 17.6 5 19M16 12a4 4 0 1 1-8 0 4 4 0 0 1 8 0z" />
+                  <path d="M4 7h16M4 12h16M4 17h16" />
                 )}
               </svg>
             </button>
-            <Link
-              className="language-link"
-              href={`/${nextLocale}/welcome${landingScenes[scene].hash}`}
-              lang={nextLocale}
-              hrefLang={nextLocale}
-            >
-              {label.language}
-            </Link>
           </div>
         </header>
         <div className="landing-scenes">
@@ -292,9 +444,6 @@ export function LandingHero({
                     <path d="M3 10h13m-5-5 5 5-5 5" />
                   </svg>
                 </Link>
-                <Link className="login-link text-sm font-medium" href={login}>
-                  {label.login}
-                </Link>
               </div>
             </div>
           </section>
@@ -331,28 +480,6 @@ export function LandingHero({
             <WhyFinTwin locale={locale} />
           </section>
         </div>
-        <nav
-          className="landing-scene-nav"
-          aria-label={label.scenes}
-          style={
-            {
-              "--scene-index": order.indexOf(scene),
-              "--scene-count": order.length,
-            } as CSSProperties
-          }
-        >
-          <span className="landing-nav-indicator" aria-hidden="true" />
-          {order.map((item) => (
-            <a
-              key={item}
-              href={`${welcome}${landingScenes[item].hash}`}
-              aria-current={scene === item ? "step" : undefined}
-              onClick={(event) => selectScene(event, item)}
-            >
-              {label[item]}
-            </a>
-          ))}
-        </nav>
         <span className="sr-only" role="status">
           {label[scene]}
         </span>
