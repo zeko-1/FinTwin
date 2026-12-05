@@ -58,8 +58,13 @@ it.each(["ar", "en"] as const)(
     expect(selected.payments).toBe(8_500_000);
     expect(html).toContain(formatSar(selected.payments, locale));
     expect(html).toContain(monthLabel(snapshot.asOfDate, 6, locale));
-    expect(html).toContain('id="dash-group-confirmed"');
-    expect(html).toContain('id="dash-group-assumed"');
+    expect(html).toContain('class="dash-movements"');
+    expect(html).toContain(
+      `class="dash-status dash-status-confirmed">${messages.data.values.confirmed}`,
+    );
+    expect(html).toContain(
+      `class="dash-status dash-status-assumed">${messages.data.values.assumed}`,
+    );
     expect(html).toContain(
       `<dt>${messages.dashboard.firstDueDate}</dt><dd><time dateTime="2025-04-25">`,
     );

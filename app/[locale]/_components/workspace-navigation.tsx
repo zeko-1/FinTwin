@@ -6,6 +6,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { CSSProperties, KeyboardEvent, ReactNode } from "react";
 import type { AppLocale } from "../../locales";
 import { DataIcon } from "../data/data-icon";
+import { DashboardDocks } from "../dashboard/dashboard-docks";
 import {
   rememberWorkspaceRoute,
   type WorkspaceTab,
@@ -117,7 +118,12 @@ export function WorkspaceFlow({
           />
         )}
       </div>
-      {showsDocks && <WorkspaceNavigation {...props} current={current} />}
+      {showsDocks &&
+        (current === "dashboard" ? (
+          <DashboardDocks {...props} links={links} />
+        ) : (
+          <WorkspaceNavigation {...props} current={current} />
+        ))}
     </>
   );
 }
